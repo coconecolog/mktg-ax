@@ -54,7 +54,7 @@
   @apply mt-16 scroll-mt-24 border-l-4 border-brand-600 py-0.5 pl-4 text-[1.7rem] font-extrabold leading-snug tracking-tight text-ink-950;
 }
 .prose-notion h3 {
-  @apply relative mt-10 inline-block scroll-mt-24 pb-3 text-lg font-bold tracking-tight text-ink-950;
+  @apply relative mt-10 block scroll-mt-24 pb-3 text-lg font-bold tracking-tight text-ink-950;
 }
 .prose-notion h3::after {
   content: "";
@@ -111,8 +111,19 @@
 .prose-notion hr {
   @apply my-10 border-neutral-200;
 }
+/* 表（2026-12-01）：文字は本文と同じ大きさ。外枠（neutral-300）は外側のdiv、内枠（neutral-200）はセルの右・下の線で引く */
 .prose-notion table {
-  @apply w-full border-collapse text-sm;
+  @apply w-full border-collapse;
+}
+.prose-notion table th,
+.prose-notion table td {
+  @apply border-r border-b border-neutral-200;
+}
+.prose-notion table tr > :last-child {
+  @apply border-r-0;
+}
+.prose-notion table tbody tr:last-child > * {
+  @apply border-b-0;
 }
 .prose-notion img {
   @apply rounded-xl;
