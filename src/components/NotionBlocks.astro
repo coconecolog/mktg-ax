@@ -6,12 +6,21 @@ import RichText from "./RichText.astro";
 import NotionBlocksSelf from "./NotionBlocks.astro";
 import { SITE_URL } from "@/consts";
 import { isExternalHref } from "@/lib/externalLink";
+import { citeId, collectCites, sourceNumber } from "@/lib/cite";
 
 interface Props {
   blocks: BlockNode[] | undefined;
+  // 出典の行がある番号（本文の［n］をリンクにする対象）。省略時はこのブロック内から集める
+  cites?: number[];
 }
 
 const { blocks = [] } = Astro.props;
+const cites = Astro.props.cites ?? collectCites(blocks);
+// 出典の行なら番号を返す（id を付け、行頭の［n］自体はリンクにしない）
+const srcNo = (item: BlockNode) => {
+  const n = sourceNumber(item.richText);
+  return n !== null && cites.includes(n) ? n : null;
+};
 
 // サイト内（自ドメイン）へのリンクかどうかを判定。ブックマーク埋め込みが自サイトの記事/資料を指している場合、
 // 新規タブではなく画面遷移にする（RichText.astroの同名関数と同じロジック）。
@@ -76,9 +85,9 @@ const groups = groupBlocks(blocks);
         return (
           <ul>
             {group.items.map((item) => (
-              <li>
-                <RichText items={item.richText} />
-                {item.children && item.children.length > 0 && <NotionBlocksSelf blocks={item.children} />}
+              <li id={srcNo(item) !== null ? citeId(srcNo(item)!) : undefined} class={srcNo(item) !== null ? "scroll-mt-24" : undefined}>
+                <RichText items={item.richText} cites={srcNo(item) !== null ? [] : cites} />
+                {item.children && item.children.length > 0 && <NotionBlocksSelf blocks={item.children} cites={cites} />}
               </li>
             ))}
           </ul>
@@ -88,9 +97,9 @@ const groups = groupBlocks(blocks);
         return (
           <ol>
             {group.items.map((item) => (
-              <li>
-                <RichText items={item.richText} />
-                {item.children && item.children.length > 0 && <NotionBlocksSelf blocks={item.children} />}
+              <li id={srcNo(item) !== null ? citeId(srcNo(item)!) : undefined} class={srcNo(item) !== null ? "scroll-mt-24" : undefined}>
+                <RichText items={item.richText} cites={srcNo(item) !== null ? [] : cites} />
+                {item.children && item.children.length > 0 && <NotionBlocksSelf blocks={item.children} cites={cites} />}
               </li>
             ))}
           </ol>
@@ -107,7 +116,7 @@ const groups = groupBlocks(blocks);
                 class="mt-1.5 h-4 w-4 shrink-0 rounded border-neutral-300 text-brand-600"
               />
               <span class={item.checked ? "text-neutral-400 line-through" : ""}>
-                <RichText items={item.richText} />
+                <RichText cites={cites} items={item.richText} />
               </span>
             </li>
           ))}
@@ -121,32 +130,32 @@ const groups = groupBlocks(blocks);
       case "heading_1":
         return (
           <h1 id={block.anchor} class="scroll-mt-24 text-3xl font-bold tracking-tight text-ink-950">
-            <RichText items={block.richText} />
+            <RichText cites={cites} items={block.richText} />
           </h1>
         );
       case "heading_2":
         return (
           <h2 id={block.anchor}>
-            <RichText items={block.richText} />
+            <RichText cites={cites} items={block.richText} />
           </h2>
         );
       case "heading_3":
         return (
           <h3 id={block.anchor}>
-            <RichText items={block.richText} />
+            <RichText cites={cites} items={block.richText} />
           </h3>
         );
       case "heading_4":
         return (
           <h4 id={block.anchor}>
-            <RichText items={block.richText} />
+            <RichText cites={cites} items={block.richText} />
           </h4>
         );
 
       case "paragraph":
         return (
           <p>
-            <RichText items={block.richText} />
+            <RichText cites={cites} items={block.richText} />
           </p>
         );
 
@@ -154,10 +163,10 @@ const groups = groupBlocks(blocks);
         return (
           <details class="rounded-xl border border-neutral-200 p-4 open:pb-4">
             <summary class="cursor-pointer font-semibold text-ink-950 marker:text-brand-500">
-              <RichText items={block.richText} />
+              <RichText cites={cites} items={block.richText} />
             </summary>
             <div class="prose-notion mt-3">
-              {block.children && <NotionBlocksSelf blocks={block.children} />}
+              {block.children && <NotionBlocksSelf blocks={block.children} cites={cites} />}
             </div>
           </details>
         );
@@ -171,11 +180,11 @@ const groups = groupBlocks(blocks);
           <div class="point-box border-2 border-neutral-300 bg-white px-5 py-4 not-italic">
             <p class="!m-0">
               {block.emoji && <span class="mr-1">{block.emoji}</span>}
-              <RichText items={text} />
+              <RichText cites={cites} items={text} />
             </p>
             {block.children && block.children.length > 0 && (
               <div class="mt-2 [&>p]:m-0">
-                <NotionBlocksSelf blocks={block.children} />
+                <NotionBlocksSelf blocks={block.children} cites={cites} />
               </div>
             )}
           </div>
@@ -186,8 +195,8 @@ const groups = groupBlocks(blocks);
         // 引用: 枠線＋斜体（コールアウトとは見た目を区別する）
         return (
           <blockquote class="border-l-4 border-brand-300 pl-4 italic text-neutral-700">
-            <RichText items={block.richText} />
-            {block.children && block.children.length > 0 && <NotionBlocksSelf blocks={block.children} />}
+            <RichText cites={cites} items={block.richText} />
+            {block.children && block.children.length > 0 && <NotionBlocksSelf blocks={block.children} cites={cites} />}
           </blockquote>
         );
 
@@ -228,7 +237,7 @@ const groups = groupBlocks(blocks);
                   <tr class="bg-neutral-50">
                     {headerRow.cells.map((cell) => (
                       <th scope="col" class="border-b border-neutral-200 p-3 text-left align-top font-semibold">
-                        <RichText items={cell} />
+                        <RichText cites={cites} items={cell} />
                       </th>
                     ))}
                   </tr>
@@ -240,11 +249,11 @@ const groups = groupBlocks(blocks);
                     {row.cells.map((cell, cellIndex) =>
                       block.hasRowHeader && cellIndex === 0 ? (
                         <th scope="row" class="bg-neutral-50 p-3 text-left align-top font-semibold">
-                          <RichText items={cell} />
+                          <RichText cites={cites} items={cell} />
                         </th>
                       ) : (
                         <td class="p-3 align-top">
-                          <RichText items={cell} />
+                          <RichText cites={cites} items={cell} />
                         </td>
                       ),
                     )}
@@ -299,12 +308,12 @@ const groups = groupBlocks(blocks);
       case "column_list":
         return (
           <div class="grid gap-6" style={`grid-template-columns: repeat(${block.children?.length || 1}, minmax(0, 1fr))`}>
-            {block.children && <NotionBlocksSelf blocks={block.children} />}
+            {block.children && <NotionBlocksSelf blocks={block.children} cites={cites} />}
           </div>
         );
 
       case "column":
-        return <div>{block.children && <NotionBlocksSelf blocks={block.children} />}</div>;
+        return <div>{block.children && <NotionBlocksSelf blocks={block.children} cites={cites} />}</div>;
 
       default:
         return null;
