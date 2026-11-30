@@ -3,12 +3,32 @@ import type { RichTextItem } from "@/lib/types";
 import { notionColorToStyle } from "@/lib/colors";
 import { SITE_URL } from "@/consts";
 import { isExternalHref } from "@/lib/externalLink";
+import { CITE_RE, citeId } from "@/lib/cite";
 
 interface Props {
   items: RichTextItem[] | undefined;
+  // 出典の行がある番号。本文中の［n］をその行へのリンクにする（省略時はリンクにしない）
+  cites?: number[];
 }
 
-const { items = [] } = Astro.props;
+const { items = [], cites = [] } = Astro.props;
+
+// 1行の文字列を「普通の文字」と「出典番号のリンク」に分ける
+type Seg = { text: string; cite?: number };
+function splitCites(line: string, enabled: boolean): Seg[] {
+  if (!enabled || cites.length === 0) return [{ text: line }];
+  const segs: Seg[] = [];
+  let last = 0;
+  for (const m of line.matchAll(CITE_RE)) {
+    const n = Number(m[1]);
+    if (!cites.includes(n)) continue;
+    if (m.index! > last) segs.push({ text: line.slice(last, m.index) });
+    segs.push({ text: m[0], cite: n });
+    last = m.index! + m[0].length;
+  }
+  if (last < line.length) segs.push({ text: line.slice(last) });
+  return segs;
+}
 
 function classesFor(item: RichTextItem): string {
   const classes: string[] = [];
@@ -48,7 +68,9 @@ function isInternalHref(href: string): boolean {
         {lines.map((line, i) => (
           <Fragment>
             {i > 0 && <br />}
-            {line}
+            {splitCites(line, !item.code).map((seg) =>
+              seg.cite !== undefined ? <a href={`#${citeId(seg.cite)}`} class="cite-ref">{seg.text}</a> : seg.text,
+            )}
           </Fragment>
         ))}
       </span>
