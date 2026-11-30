@@ -3,6 +3,7 @@ import BaseLayout from "./BaseLayout.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import ArticleToc from "@/components/ArticleToc.astro";
 import NotionBlocks from "@/components/NotionBlocks.astro";
+import { collectCites } from "@/lib/cite";
 import ContactCta from "@/components/ContactCta.astro";
 import ResourceCta from "@/components/ResourceCta.astro";
 import ToolCta from "@/components/ToolCta.astro";
@@ -51,6 +52,8 @@ const firstH2Index = bodyBlocks.findIndex((b) => b.type === "heading_2");
 const ctaSplitIndex = Math.max(firstH2Index, 0);
 const leadBlocks = ctaSplitIndex > 0 ? bodyBlocks.slice(0, ctaSplitIndex) : [];
 const restBlocks = ctaSplitIndex > 0 ? bodyBlocks.slice(ctaSplitIndex) : bodyBlocks;
+// 出典の番号リンク：リード文と本文で出典の行を共有する
+const cites = collectCites(bodyBlocks);
 const hasTopCta = !!(ctaResource || ctaTool);
 
 // 右カラムの「関連するKit」（CTAツールがKitならそれ、なければカテゴリで決める）
@@ -174,9 +177,9 @@ const relatedTags = getRelatedTagsBySubcategories(post.subcategoryIds || []);
         <ArticleToc items={toc} />
 
         <div class="prose-notion article-body mt-10 w-full">
-          {leadBlocks.length > 0 && <NotionBlocks blocks={leadBlocks} />}
+          {leadBlocks.length > 0 && <NotionBlocks blocks={leadBlocks} cites={cites} />}
           {hasTopCta && <ArticleTopCta resource={ctaResource} tool={ctaTool} />}
-          <NotionBlocks blocks={restBlocks} />
+          <NotionBlocks blocks={restBlocks} cites={cites} />
         </div>
 
         {ctaResource && <ResourceCta resource={ctaResource} kits={sideKits} />}
