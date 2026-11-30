@@ -1,7 +1,7 @@
 ---
 // Notionのブロック配列を再帰的にHTMLへレンダリングするコンポーネント。
 // 自分自身をインポートして再帰的に呼び出しています（Astroの標準的な再帰コンポーネントの書き方）。
-import type { BlockNode } from "@/lib/types";
+import type { BlockNode, RichTextItem } from "@/lib/types";
 import RichText from "./RichText.astro";
 import NotionBlocksSelf from "./NotionBlocks.astro";
 import { SITE_URL } from "@/consts";
@@ -17,6 +17,27 @@ const { blocks = [] } = Astro.props;
 // 新規タブではなく画面遷移にする（RichText.astroの同名関数と同じロジック）。
 function isInternalHref(href: string): boolean {
   return !isExternalHref(href, SITE_URL);
+}
+
+// 「ポイント」の囲み（2026-11-30〜）：Notionのコールアウトで、1行目が「ポイント：」（全角・半角コロン可）で始まるもの。
+// 先頭の「ポイント：」はラベルにして本文からは外す。それ以外のコールアウト（😄など）は今までどおり。
+const POINT_PREFIX = /^\s*ポイント\s*[：:]\s*/;
+function splitPointCallout(items: RichTextItem[] | undefined): RichTextItem[] | null {
+  if (!items || items.length === 0) return null;
+  const plain = items.map((r) => r.text).join("");
+  const m = plain.match(POINT_PREFIX);
+  if (!m) return null;
+  let remove = m[0].length;
+  const rest: RichTextItem[] = [];
+  for (const item of items) {
+    if (remove >= item.text.length) {
+      remove -= item.text.length;
+      continue;
+    }
+    rest.push(remove > 0 ? { ...item, text: item.text.slice(remove) } : item);
+    remove = 0;
+  }
+  return rest;
 }
 
 type ListKind = "bulleted" | "numbered" | "todo";
@@ -141,7 +162,24 @@ const groups = groupBlocks(blocks);
           </details>
         );
 
-      case "callout":
+      case "callout": {
+        const pointText = splitPointCallout(block.richText);
+        if (pointText) {
+          // 「ポイント」の囲み：黒の太い左線＋薄いグレーの背景＋上に「ポイント」のラベル。絵文字は出さない
+          return (
+            <div class="point-box border-l-4 border-ink-950 bg-neutral-100 px-5 py-4 not-italic">
+              <p class="!m-0 text-xs font-bold tracking-wider text-ink-950">ポイント</p>
+              <div class="mt-1 min-w-0 [&>p]:m-0">
+                <RichText items={pointText} />
+                {block.children && block.children.length > 0 && (
+                  <div class="mt-2">
+                    <NotionBlocksSelf blocks={block.children} />
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        }
         // コールアウト: 枠線・斜体なしの背景ボックス（引用ブロックとは見た目を区別する）
         return (
           <div class="flex gap-3 border border-neutral-300 bg-white p-4 not-italic">
@@ -156,6 +194,7 @@ const groups = groupBlocks(blocks);
             </div>
           </div>
         );
+      }
 
       case "quote":
         // 引用: 枠線＋斜体（コールアウトとは見た目を区別する）
