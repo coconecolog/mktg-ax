@@ -29,20 +29,20 @@ const numbered = items.map((item) => {
 {
   numbered.length > 0 && (
     <nav aria-label="目次" class={`${spacing} article-toc border border-neutral-300 bg-white px-5 py-4 sm:px-6 sm:py-5`}>
-      <p class="text-sm font-bold text-ink-950">目次</p>
-      <ol class="mt-3 space-y-2 text-[15px] leading-relaxed">
+      <p class="text-base font-bold text-ink-950">目次</p>
+      <ol class="mt-3 space-y-2.5 text-[17px] leading-relaxed">
         {numbered.map(({ item, number, children }) => (
           <li>
             <a href={`#${item.anchor}`} class="flex gap-2 font-medium text-ink-950 no-underline hover:underline">
-              {number && <span class="w-6 shrink-0 tabular-nums text-neutral-500">{number}</span>}
+              {number && <span class="w-7 shrink-0 whitespace-nowrap tabular-nums text-neutral-500">{number}</span>}
               <span class="min-w-0">{item.text}</span>
             </a>
             {children.length > 0 && (
-              <ol class="mt-1.5 space-y-1.5 pl-8 text-sm">
+              <ol class="mt-2 space-y-1.5 pl-9 text-[15px]">
                 {children.map((child) => (
                   <li>
                     <a href={`#${child.item.anchor}`} class="flex gap-2 text-neutral-600 no-underline hover:text-ink-950 hover:underline">
-                      <span class="w-7 shrink-0 tabular-nums text-neutral-400">{child.number}</span>
+                      <span class="w-9 shrink-0 whitespace-nowrap tabular-nums text-neutral-400">{child.number}</span>
                       <span class="min-w-0">{child.item.text}</span>
                     </a>
                   </li>
