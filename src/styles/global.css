@@ -118,6 +118,27 @@
   @apply rounded-xl;
 }
 
+/* 記事ページの本文（2026-11-30〜）：文字サイズは revool.design の記事ページに合わせる。
+   本文 19px（768px以下は18px）、見出し2＝本文の1.8倍、見出し3＝本文の1.4倍。行間・余白は今のまま。
+   .prose-notion は資料・カテゴリ・タグページでも使うので、記事ページだけ .article-body で上書きする。 */
+.prose-notion.article-body {
+  font-size: 19px;
+}
+.prose-notion.article-body h2 {
+  font-size: 1.8em;
+}
+.prose-notion.article-body h3 {
+  font-size: 1.4em;
+}
+.prose-notion.article-body h4 {
+  font-size: 1.15em;
+}
+@media (max-width: 768px) {
+  .prose-notion.article-body {
+    font-size: 18px;
+  }
+}
+
 /* 外部リンクのマーク（四角＋矢印）。src/scripts/external-links.ts が .is-external を付ける */
 a.is-external::after {
   content: "";
