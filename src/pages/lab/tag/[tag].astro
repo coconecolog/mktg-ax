@@ -22,6 +22,7 @@ import ResourceCta from "@/components/ResourceCta.astro";
 import RelatedTagsNav from "@/components/RelatedTagsNav.astro";
 import { getAllSubcategories, getTagByName, getTagPath, getTagSlug } from "@/lib/posts";
 import { getAllResources } from "@/lib/resources";
+import { getAllTools } from "@/lib/tools";
 import { buildFaqSchema, buildTagPageSchema } from "@/lib/schema";
 import { autoLinkRelatedTerms } from "@/lib/relatedTermLinks";
 import { getAllLibraryTagNames, getLibraryItemsByTag, getRelatedTagsBySubcategories } from "@/lib/library";
@@ -52,6 +53,8 @@ const resources = resourceItems.map((item) => resourceBySlug.get(item.slug)).fil
 const representativeResource = tagInfo?.representativeResourceId
   ? getAllResources().find((r) => r.id === tagInfo.representativeResourceId) || null
   : null;
+// 2026-12-01：このタグがついたツール（ツールDBの「タグ」）。記事・資料の下に出す
+const tagTools = getAllTools().filter((t) => (t.tags || []).includes(tagName));
 const filters = [
   { key: "all", label: "すべて", count: items.length },
   { key: "post", label: "記事", count: posts.length },
@@ -227,6 +230,29 @@ const breadcrumbItems = [
             )
           }
         </section>
+
+        {/* ツール（2026-12-01） */}
+        {
+          tagTools.length > 0 && (
+            <section class="mt-16">
+              <h2 class="text-[1.6rem] font-bold leading-snug tracking-tight text-ink-950">{tagName}に使えるツール</h2>
+              <ul class="mt-6 border-t border-neutral-300">
+                {tagTools.map((t) => (
+                  <li class="border-b border-neutral-300">
+                    <a href={t.href} class="group grid grid-cols-1 gap-3 px-3 py-6 sm:grid-cols-[100px_minmax(0,1fr)] sm:gap-6">
+                      <span class="text-xs leading-relaxed text-neutral-500">{t.duration || "無料"}</span>
+                      <span class="min-w-0">
+                        <span class="inline-flex items-center border border-ink-950 bg-ink-950 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">ツール</span>
+                        <span class="mt-2 block text-base font-bold leading-relaxed text-ink-950 group-hover:underline">{t.title}</span>
+                        {(t.shortDescription || t.description) && <span class="mt-2 line-clamp-2 block text-[13px] leading-relaxed text-neutral-500">{t.shortDescription || t.description}</span>}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
 
         {/* 関連用語 */}
         {
