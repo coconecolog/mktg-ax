@@ -1,0 +1,28 @@
+---
+// WebOpsKit（開発中）のティザーページへの帯。/tools・トップ・/service に置く（2026-12-02）。
+// 無料ツール（FREE_TOOLS）とは分けて表示する。公開後は FREE_TOOLS 側に移すか、この帯を差し替える。
+interface Props {
+  class?: string;
+}
+const { class: className = "" } = Astro.props;
+---
+
+<a
+  href="/tools/webopskit"
+  class={`group flex flex-col gap-4 border border-ink-950 bg-white px-6 py-5 md:flex-row md:items-center md:justify-between ${className}`}
+>
+  <div class="min-w-0">
+    <p class="flex items-center gap-3 text-xs font-bold text-brand-700">
+      <span class="border border-brand-700 px-2 py-0.5">開発中</span>
+      Webマスターのための実務ツール
+    </p>
+    <p class="mt-2 text-lg font-bold text-ink-950 group-hover:underline">WebOpsKit by MeerKitLab</p>
+    <p class="mt-1 text-sm leading-relaxed text-neutral-600">
+      サーチコンソール・GA4・クロール・ヒートマップを「ページ×日付」で重ね、検査・修正依頼・効果測定まで1つで回す。
+    </p>
+  </div>
+  <span class="flex shrink-0 items-center gap-4 text-sm font-bold text-ink-950">
+    開発の予定を見る
+    <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+  </span>
+</a>
