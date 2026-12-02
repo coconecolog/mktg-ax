@@ -2,7 +2,7 @@
 // ツールを増やす・文言を変えるときは、このファイルを編集する（Notionのツールは参照しない）。
 // アイコンは lucide（https://lucide.dev）の線画。ICONS に同じ形式で追加すれば使える。
 // 2026-12-02：Kit（予算作成Kit・予算案診断Kit・KPI管理表作成Kit・KPI妥当性診断Kit・施策効果診断Kit・SEO月次分析Kit）と、
-//   ROAS/CACシミュレーター・広告宣伝費ベンチマーク診断・MAツール選定チェックを廃止。旧URLは public/_redirects で /tools へ転送。
+//   ROAS/CACシミュレーター・広告宣伝費ベンチマーク診断を廃止。旧URLは public/_redirects で /tools へ転送。
 
 // lucide アイコンの中身（<svg> の内側）。
 export const ICONS: Record<string, string> = {
@@ -68,6 +68,13 @@ export function getKitsForCategory(_categoryName: string): Kit[] {
 
 // /tools に並べる無料ツール。
 export const OTHER_TOOLS = [
+  {
+    icon: "clipboard-check",
+    category: "MAツール",
+    title: "MAツール選定チェック",
+    description: "リードと体制、受注1件の粗利から、MAを入れてよいか、合う製品と出せる費用の上限を出します。",
+    href: "/tools/ma-selection",
+  },
   {
     icon: "list-checks",
     category: "SEO・AI検索",

@@ -35,8 +35,6 @@
 /tools/roas-cac-simulator/*        /tools 301
 /tools/kpi-benchmark               /tools 301
 /tools/kpi-benchmark/*             /tools 301
-/tools/ma-selection                /tools 301
-/tools/ma-selection/*              /tools 301
 
 # 記事スラッグ変更に伴う301リダイレクト
 /blog/ma-roi                                /lab/blog/marketing-roi 301

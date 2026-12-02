@@ -120,6 +120,37 @@ const L: Record<string, NextLink> = {
 };
 
 export const TOOL_NEXT_STEPS: Record<string, ToolNextStepData> = {
+  "/tools/ma-selection": {
+    guide: {
+      text: "MAを入れてよいかと、合う製品を出すツールです。10製品を同じ項目で比べるなら",
+      label: "MAツール比較資料2026",
+      href: "/lab/whitepapers/ma-tool-comparison-2026",
+    },
+    defaultVariant: "ok",
+    variants: {
+      ok: {
+        title: "MAの費用を、メールの年間予算に入れて判定する",
+        body: "出せる上限は {cap} です。MAの費用と運用の人件費をメールのチャネルに入れると、リード1件・受注1件あたりの費用が上限に収まるかを判定できます。",
+        cta: { label: "年間予算表を見る", href: WP.annualBudget.href, type: "resource" },
+        feature: L.annualBudget,
+        links: [L.budgetWhy, L.cacPayback],
+      },
+      nocap: {
+        title: "受注1件にかけてよい額から、出せる費用を決め直す",
+        body: "いまの条件では、MAに出せる額がありません。受注1件の粗利と回収期間から、新規1社にいくらまでかけてよいかを出し、MAに回せる額を決めます。",
+        cta: { label: "年間予算表を見る", href: WP.annualBudget.href, type: "resource" },
+        feature: L.annualBudget,
+        links: [L.cacPayback, L.unitEconomics],
+      },
+      none: {
+        title: "MAより先に、リードと受注の計画を作る",
+        body: "いまは手で追うか、メール配信で足ります。売上目標から必要なリード数を逆算し、どのチャネルで集めるかを先に決めます。",
+        cta: { label: "年間予算表を見る", href: WP.annualBudget.href, type: "resource" },
+        feature: L.annualBudget,
+        links: [L.unitEconomics, L.cacPayback],
+      },
+    },
+  },
   "/tools/seo-aeo-aio-check": {
     guide: {
       text: "自社サイトの対応状況を、自分でチェックする簡易ツールです。AIの回答に使われるコンテンツを作るなら",

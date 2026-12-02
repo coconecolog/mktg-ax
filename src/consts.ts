@@ -37,6 +37,12 @@ export const DEFAULT_OG_IMAGE = "/open-graph/default.png";
 // ここに追加すればヘッダーのプルダウン・モバイルメニューの両方に自動で反映される。
 export const TOOLS_NAV_ITEMS = [
   {
+    href: "/tools/ma-selection",
+    icon: "/images/tool-icons/icon-ma-selection.svg",
+    label: "MAツール選定チェック",
+    description: "MAを入れてよいかと費用の上限を出す",
+  },
+  {
     href: "/tools/seo-aeo-aio-check",
     icon: "/images/tool-icons/icon-seo-aeo-aio-check.svg",
     label: "SEO・AEO・AIO診断チェック",
