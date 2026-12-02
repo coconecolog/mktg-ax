@@ -21,9 +21,9 @@ export const HOME_HERO = {
   secondaryCta: { label: "無料ツールを見る", href: "/tools" },
   problemsHeading: "こんなことに、困っていませんか？",
   problems: [
-    { label: "方針を決めたい", title: "目標から、追う数字を整理する", link: { label: "KPIツリーの作り方と例", href: "/lab/blog/kpi-tree" } },
+    { label: "方針を決めたい", title: "KPI、何から決める？", link: { label: "KGI→CSF→KPIの手順と失敗例", href: "/lab/blog/kpi-settings" } },
     { label: "日々の仕事を進めたい", title: "展示会の名刺、その後どうする？", link: { label: "取り込みから営業への引き継ぎまで", href: "/lab/blog/trade-show-business-card-hubspot" } },
-    { label: "社内に説明したい", title: "予算の理由を、1枚にまとめる", link: { label: "予算の根拠整理シート", href: "/lab/whitepapers/budget-justification-sheet" } },
+    { label: "ツールを選びたい", title: "MAツール、どれを選ぶ？", link: { label: "導入数TOP10と、HubSpotを選んだ理由", href: "/lab/blog/ma-tool-ranking" } },
   ],
 };
 

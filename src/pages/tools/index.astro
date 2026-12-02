@@ -1,7 +1,7 @@
 ---
 // 無料ツール一覧（/tools）。
 // 2026-12-02：Figmaのモックで作り直し。見出しの右に3つの特長（登録不要・すべて無料・ブラウザで使える）を並べる。
-//   構成：見出し → 開発中のツール → 困りごとから選ぶ（横並びのカード） → 記事・資料へ → よくある質問 → ご要望・ご質問
+//   構成：見出し（開発ログ付き） → 開発中のツール → 困りごとから選ぶ（横並びのカード） → 記事・資料へ → よくある質問 → ご要望・ご質問
 // 文言は src/data/tools.ts の FREE_TOOLS（ツール）と TOOLS_PAGE（ページの文言）を編集する。
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import WebOpsKitBanner from "@/components/WebOpsKitBanner.astro";
@@ -9,6 +9,7 @@ import Breadcrumb from "@/components/Breadcrumb.astro";
 import ContactCta from "@/components/ContactCta.astro";
 import { buildCollectionPageSchema, buildFaqSchemaFromItems } from "@/lib/schema";
 import { FREE_TOOLS, TOOLS_PAGE } from "@/data/tools";
+import { NOTE_URL, X_URL } from "@/data/social";
 
 const breadcrumbItems = [
   { name: "トップ", href: "/" },
@@ -42,6 +43,15 @@ const faqSchema = buildFaqSchemaFromItems(TOOLS_PAGE.faq.items.map((f) => ({ que
               <span class="lg:block">{line}</span>
             ))}
           </p>
+          {/* 開発ログ（2026-12-02：ファーストビューに表示） */}
+          <div class="mt-8">
+            <p class="font-bold">開発ログ</p>
+            <p class="mt-2 text-sm text-paper-sub">作っている様子は、noteで毎週土曜に、Xでは作業した日に公開しています。</p>
+            <div class="mt-4 flex flex-wrap gap-3">
+              <a href={NOTE_URL} class="inline-flex items-center border border-ink-950 bg-white px-5 py-3 text-sm font-bold text-ink-950 hover:bg-neutral-50">noteの開発ログを読む</a>
+              <a href={X_URL} class="inline-flex items-center bg-ink-950 px-5 py-3 text-sm font-bold text-white hover:opacity-90">Xで @MeerKitLab をフォロー</a>
+            </div>
+          </div>
         </div>
         <ul class="grid flex-[1_1_400px] grid-cols-3 gap-2">
           {TOOLS_PAGE.features.map((f) => (
