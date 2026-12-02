@@ -140,10 +140,10 @@ export const FREE_TOOLS: FreeTool[] = [
 export const OTHER_TOOLS = FREE_TOOLS.map((t) => ({ title: t.title, description: t.description, href: t.href }));
 
 // /tools ページの文言（2026-12-02：Figmaのモックで作り直し）。
-// features は見出しの右に並べる3つ。learn は「じっくり考えたいときは、記事・資料へ。」の3枚（各ツールに合う記事・資料を1つずつ）。
+// features は見出しの右に並べる3つ。learn は「ツールに関連する記事・資料」の3枚（各ツールに合う記事・資料を1つずつ）。
 export const TOOLS_PAGE = {
   eyebrow: "FREE TOOLS",
-  heading: "迷ったら、自社の条件で確かめる。",
+  heading: "無料ツール",
   descriptionLines: [
     "Web担当者の「導入すべき？」「対応できている？」「いくらかかる？」を整理する無料ツール。",
     "いま気になっていることから選んで、日々の判断や社内の相談に役立ててください。",
@@ -155,7 +155,7 @@ export const TOOLS_PAGE = {
   note: "計算・診断結果は、入力した前提に基づく参考情報です。社内の実績や条件に照らし合わせてご判断ください。",
   learn: {
     eyebrow: "LEARN & DO",
-    heading: "じっくり考えたいときは、記事・資料へ。",
+    heading: "ツールに関連する記事・資料",
     items: [
       // MAツール選定チェック → 導入前に、無料で試せる範囲を知る
       { type: "記事", scene: "MAの導入前に知る", title: "HubSpot無料版でできること", description: "無料で使える範囲と、有料にする時期の判断を確認。", cta: "記事を読む", href: "/lab/blog/hubspot-free-features" },
