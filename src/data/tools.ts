@@ -66,27 +66,112 @@ export function getKitsForCategory(_categoryName: string): Kit[] {
   return [];
 }
 
-// /tools に並べる無料ツール。
-export const OTHER_TOOLS = [
+// /tools とトップの「無料ツール」に並べるツール（2026-12-02：Figmaのモックで情報を追加）。
+// ・titleLines は /tools の見出し（配列の要素ごとに改行）。title は1行の正式名（トップ・llms.txt・構造化データ）
+// ・inputs は「入力・チェックすること」（要素ごとに改行）、outcomes は「わかること」
+// ・related は カード下の「あわせて使う資料／あわせて読む」
+// ・home はトップのカード（問いかけ・短い名前・短い説明）
+// ・image は public/images/tools/ のミーアキャット
+export type FreeTool = {
+  slug: string;
+  href: string;
+  image: string;
+  theme: string;
+  lead: string;
+  title: string;
+  titleLines: string[];
+  description: string;
+  cta: string;
+  inputs: string[];
+  outcomes: string[];
+  related: { label: string; name: string; href: string };
+  home: { question: string; name: string; description: string };
+};
+
+export const FREE_TOOLS: FreeTool[] = [
   {
-    icon: "clipboard-check",
-    category: "MAツール",
-    title: "MAツール選定チェック",
-    description: "リードと体制、受注1件の粗利から、MAを入れてよいか、合う製品と出せる費用の上限を出します。",
+    slug: "ma-selection",
     href: "/tools/ma-selection",
+    image: "/images/tools/meerkat-ma-selection.svg",
+    theme: "MA・顧客フォロー",
+    lead: "MAを入れる前に、必要性と予算を整理したい。",
+    title: "MAツール選定チェック",
+    titleLines: ["MAツール選定チェック"],
+    description: "MA（マーケティングの自動化ツール）を導入してよいか、自社に合う製品と出せる費用の上限を確認できます。",
+    cta: "選定チェックを始める",
+    inputs: ["見込み顧客の件数・対応できる件数、運用体制、", "受注1件の粗利や運用の人件費など"],
+    outcomes: ["MA導入の向き不向き", "自社の条件に合うMAの候補", "導入費用にかけられる上限"],
+    related: { label: "あわせて使う資料", name: "MAツール比較資料2026", href: "/lab/whitepapers/ma-tool-comparison-2026" },
+    home: { question: "MAを導入するべき？", name: "MAツール選定チェック", description: "導入の向き不向きと、費用の上限を整理。" },
   },
   {
-    icon: "list-checks",
-    category: "SEO・AI検索",
-    title: "簡易SEO・AEO・AIO診断チェックリスト",
-    description: "全15項目を自分でチェック。SEO・AI検索への対応状況を簡易診断します。",
+    slug: "seo-aeo-aio-check",
     href: "/tools/seo-aeo-aio-check",
+    image: "/images/tools/meerkat-seo-aeo-aio-check.svg",
+    theme: "検索・AI検索",
+    lead: "自社サイト、何から直せばいいかわからない。",
+    title: "簡易SEO・AEO・AIO診断チェックリスト",
+    titleLines: ["簡易SEO・AEO・AIO診断", "チェックリスト"],
+    description: "検索エンジンやAI検索への対応状況を、15項目で確認。できていること・見直すことを整理できます。",
+    cta: "15項目をチェックする",
+    inputs: ["自社サイトの対応状況を15項目でチェック", "※サイトを自動で調べる診断ではありません。"],
+    outcomes: ["SEO／AEO／AIO・GEOの分類別スコア", "まだ対応していない項目", "次に取り組むことのヒント"],
+    related: { label: "あわせて読む", name: "SEO・AI検索に関する記事", href: "/lab/tag/seo" },
+    home: { question: "検索への対応、できている？", name: "簡易SEO・AEO・AIO診断", description: "15項目で、検索・AI検索への対応を確認。" },
   },
   {
-    icon: "scale",
-    category: "体制・コスト",
-    title: "内製 vs 外注 コスト比較シミュレーター",
-    description: "新規採用と、代理店・フリーランスへの外注。累計コストを比較します。",
+    slug: "inhouse-vs-outsource",
     href: "/tools/inhouse-vs-outsource",
+    image: "/images/tools/meerkat-inhouse-vs-outsource.svg",
+    theme: "体制・コスト",
+    lead: "人を採用するか、外注するかを相談したい。",
+    title: "内製 vs 外注 コスト比較シミュレーター",
+    titleLines: ["内製 vs 外注", "コスト比較シミュレーター"],
+    description: "担当者を新たに採用する場合と、代理店・フリーランスに外注する場合の累計コストを比べられます。",
+    cta: "コストを比べる",
+    inputs: ["想定年収・採用初期費用、外注の月額・初期費用、", "比較したい期間"],
+    outcomes: ["比較期間内の累計コスト", "内製と外注のコスト差", "費用が逆転する時期の目安"],
+    related: { label: "あわせて使う資料", name: "予算の根拠整理シート", href: "/lab/whitepapers/budget-justification-sheet" },
+    home: { question: "採用と外注、どちらがよい？", name: "内製 vs 外注 コスト比較", description: "比較期間を決めて、累計コストを試算。" },
   },
-] as const;
+];
+
+// llms.txt 用（名前・説明・URL）。
+export const OTHER_TOOLS = FREE_TOOLS.map((t) => ({ title: t.title, description: t.description, href: t.href }));
+
+// /tools ページの文言（2026-12-02：Figmaのモックで作り直し）。
+// features は見出しの右に並べる3つ。learn は「じっくり考えたいときは、記事・資料へ。」の3枚（各ツールに合う記事・資料を1つずつ）。
+export const TOOLS_PAGE = {
+  eyebrow: "FREE TOOLS",
+  heading: "迷ったら、自社の条件で確かめる。",
+  descriptionLines: [
+    "Web担当者の「導入すべき？」「対応できている？」「いくらかかる？」を整理する無料ツール。",
+    "いま気になっていることから選んで、日々の判断や社内の相談に役立ててください。",
+  ],
+  features: ["登録不要", "すべて無料", "ブラウザで使える"],
+  listHeading: "3つのツールから選ぶ",
+  inputsLabel: "入力・チェックすること",
+  outcomesLabel: "わかること",
+  note: "計算・診断結果は、入力した前提に基づく参考情報です。社内の実績や条件に照らし合わせてご判断ください。",
+  learn: {
+    eyebrow: "LEARN & DO",
+    heading: "じっくり考えたいときは、記事・資料へ。",
+    items: [
+      // MAツール選定チェック → 導入前に、無料で試せる範囲を知る
+      { type: "記事", scene: "MAの導入前に知る", title: "HubSpot無料版でできること", description: "無料で使える範囲と、有料にする時期の判断を確認。", cta: "記事を読む", href: "/lab/blog/hubspot-free-features" },
+      // 簡易SEO・AEO・AIO診断 → 見直す項目を、10分野42項目で深掘り
+      { type: "無料資料", scene: "検索改善に使う", title: "SEO・AIO対策ガイド", description: "10分野42項目で、自社サイトの対策を整理。", cta: "資料の内容を見る", href: "/lab/whitepapers/seo-measures-guide" },
+      // 内製 vs 外注 → 社内でやること・任せることの線引き
+      { type: "記事", scene: "体制を決める前に読む", title: "マーケティング部の役割の決め方", description: "社内でやること・任せることの分け方と、組織図の決め方。", cta: "記事を読む", href: "/lab/blog/marketing-department-roles-org-chart" },
+    ],
+  },
+  faq: {
+    eyebrow: "FAQ",
+    headingLines: ["使う前の、", "よくある質問。"],
+    items: [
+      { q: "登録や料金は必要ですか？", a: "登録不要・無料で利用できます。ブラウザから、各ツールを開いてお使いください。" },
+      { q: "専門知識がなくても使えますか？", a: "入力欄の説明を見ながら使えます。数値の試算は、社内の実績や見積もりがあると比較しやすくなります。" },
+      { q: "診断や試算の結果だけで決めてよいですか？", a: "結果は入力した条件に基づく参考情報です。実際の運用体制や業務内容も含め、社内で検討するための材料としてお使いください。" },
+    ],
+  },
+};

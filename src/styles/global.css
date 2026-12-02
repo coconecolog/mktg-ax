@@ -30,6 +30,13 @@
   --color-std-line: #dedee2; /* 罫線 */
   --color-std-bar: #dddee1; /* 費用バーの人件費 */
   --color-std-bg: #f5f5f6; /* 囲み・表の見出し行 */
+
+  /* トップ・/tools（2026-12-02 Figmaモック）の、少し暖かいグレー */
+  --color-paper: #f5f5f2; /* セクション背景・囲み */
+  --color-paper-line: #dcdcd7; /* 罫線 */
+  --color-paper-border: #c8c8c2; /* 白ボタンの枠 */
+  --color-paper-sub: #62625b; /* 説明文・ラベル */
+  --color-paper-ink: #151519; /* 本文 */
 }
 
 @layer base {
