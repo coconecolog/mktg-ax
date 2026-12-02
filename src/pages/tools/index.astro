@@ -52,6 +52,11 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
       </div>
     </section>
 
+    {/* ===== 開発中のツール（モックの「まずはこれ」枠の位置） ===== */}
+    <div class="mx-auto max-w-6xl px-5 pb-10">
+      <WebOpsKitBanner />
+    </div>
+
     {/* ===== 3つのツールから選ぶ ===== */}
     <section class="bg-paper">
       <div class="mx-auto max-w-6xl px-5 pb-12 pt-14">
@@ -111,7 +116,6 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
             </li>
           ))}
         </ul>
-        <WebOpsKitBanner class="mt-6" />
 
         <p class="mt-8 text-[0.8rem] leading-[1.9] text-paper-sub">{TOOLS_PAGE.note}</p>
       </div>
