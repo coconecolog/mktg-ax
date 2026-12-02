@@ -5,6 +5,7 @@
 // ・困りごとから探す: Notionのカテゴリ（並び順）を自動で表示。見出し・説明は HOME_ISSUES.questions。
 // ・新着記事・資料: 左に記事、右に資料を新しい順に自動表示（件数は HOME_LATEST.count）。
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import WebOpsKitBanner from "@/components/WebOpsKitBanner.astro";
 import ContactCta from "@/components/ContactCta.astro";
 import { getLibraryItems } from "@/lib/library";
 import { getAllCategories, getCategoryPath } from "@/lib/posts";
@@ -256,6 +257,7 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
             </a>
           ))}
         </div>
+        <WebOpsKitBanner class="mt-5" />
       </div>
     </section>
   </div>

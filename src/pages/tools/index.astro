@@ -4,6 +4,7 @@
 //   構成：見出し → 3つのツールから選ぶ（入力すること・わかること・あわせて使う資料） → 記事・資料へ → よくある質問 → ご要望・ご質問
 // 文言は src/data/tools.ts の FREE_TOOLS（ツール）と TOOLS_PAGE（ページの文言）を編集する。
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import WebOpsKitBanner from "@/components/WebOpsKitBanner.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import ContactCta from "@/components/ContactCta.astro";
 import { buildCollectionPageSchema, buildFaqSchemaFromItems } from "@/lib/schema";
@@ -110,6 +111,7 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
             </li>
           ))}
         </ul>
+        <WebOpsKitBanner class="mt-6" />
 
         <p class="mt-8 text-[0.8rem] leading-[1.9] text-paper-sub">{TOOLS_PAGE.note}</p>
       </div>

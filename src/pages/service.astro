@@ -7,6 +7,7 @@
 // - 運営者：執筆者リストDB（Notion）から取得。アイコンは執筆者画像
 // - 末尾は全ページ共通の ContactCta（ご要望）。カテゴリ一覧・タグ一覧はテーマ一覧と重なるため出さない
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import WebOpsKitBanner from "@/components/WebOpsKitBanner.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import ContactCta from "@/components/ContactCta.astro";
 import { SITE_NAME, SITE_NAME_KANA, SITE_NAME_PARTS, SITE_NAME_WITH_KANA } from "@/consts";
@@ -161,6 +162,7 @@ const heroMeerkats = ALL_MEERKATS.slice(0, 3);
             ツール（Kit）を使ってみる<span class="text-xl font-normal" aria-hidden="true">→</span>
           </a>
         </div>
+        <WebOpsKitBanner />
       </div>
     </div>
 
