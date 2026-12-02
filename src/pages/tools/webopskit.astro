@@ -3,6 +3,7 @@
 // 決定事項は claude.ai の全体設計ドキュメント「ティザーページ案」「決定ログ」タブが正。
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
+import { NOTE_URL, X_URL } from "@/data/social";
 
 const breadcrumbItems = [
   { name: "トップ", href: "/" },
@@ -14,8 +15,6 @@ const title = "WebOpsKit｜サーチコンソール×GA4×ヒートマップのS
 const description =
   "サーチコンソール・GA4・クロール・独自のヒートマップを「ページ×日付」で重ねて分析し、検査・修正依頼・効果測定まで1つで回すWebマスター向けの実務ツール。開発の様子を公開中。";
 
-const X_URL = "https://x.com/MeerKitLab";
-const NOTE_URL = "https://note.com/meerkitlab";
 
 const features = [
   {
