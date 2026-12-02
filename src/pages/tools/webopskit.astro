@@ -1,0 +1,135 @@
+---
+// WebOpsKit のティザーページ（事前登録なし。2026-12-04 Day0 公開）
+// 決定事項は claude.ai の全体設計ドキュメント「ティザーページ案」「決定ログ」タブが正。
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+
+const breadcrumbItems = [
+  { name: "トップ", href: "/" },
+  { name: "無料ツール", href: "/tools" },
+  { name: "WebOpsKit", href: "/tools/webopskit" },
+];
+
+const title = "WebOpsKit｜サーチコンソール×GA4×ヒートマップのSEO分析ツール｜MeerKitLab";
+const description =
+  "サーチコンソール・GA4・クロール・独自のヒートマップを「ページ×日付」で重ねて分析し、検査・修正依頼・効果測定まで1つで回すWebマスター向けの実務ツール。開発の様子を公開中。";
+
+const X_URL = "https://x.com/MeerKitLab";
+const NOTE_URL = "https://note.com/meerkitlab";
+
+const features = [
+  {
+    no: "01",
+    title: "バラバラのデータを1本の時間軸で",
+    body: "サーチコンソール・GA4・クロール・ヒートマップを「ページ×日付」に重ねて表示。改修した日・クロールの日・アルゴリズム更新の日も同じグラフに載せます。",
+  },
+  {
+    no: "02",
+    title: "検査から修正依頼まで",
+    body: "検査の指摘が最初から貼られた修正依頼書を作り、制作会社にはログイン不要の共有URLで渡せます。",
+  },
+  {
+    no: "03",
+    title: "無料ツールでは取れない数字",
+    body: "見出しごとの到達率や、実際のユーザーの表示速度を、独自タグで計測します。",
+  },
+];
+
+// R2以降は時期を出さず順番だけ（2026-12-02決定）
+const roadmap = [
+  { id: "R1", name: "現状分析", when: "2027年1月" },
+  { id: "R2", name: "企画・クラスター" },
+  { id: "R3", name: "提案・指示書" },
+  { id: "R4", name: "実行・効果測定" },
+  { id: "R5", name: "CRM連携" },
+];
+
+// Stitchで作った画面のイメージ（注記つきで載せる。2026-12-02決定）
+// 画像は public/images/tools/webopskit/ に置き、ここに足す。空なら欄ごと出さない。
+const screens: { src: string; alt: string }[] = [];
+---
+
+<BaseLayout title={title} description={description} noToolSchema>
+  <Breadcrumb items={breadcrumbItems} />
+
+  <section class="mx-auto max-w-6xl px-5 py-12">
+    <p class="inline-block border border-brand-700 px-2.5 py-1 text-xs font-bold text-brand-700">開発中</p>
+    <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-ink-950 md:text-4xl">WebOpsKit by MeerKitLab</h1>
+    <p class="mt-3 text-lg font-bold text-ink-950">Webマスターのための実務ツール</p>
+    <p class="mt-4 max-w-3xl leading-relaxed text-neutral-600">
+      サーチコンソール・GA4・クロール・ヒートマップを「ページ×日付」の1本の軸に重ねて、
+      問題を見つける → 直す（修正依頼）→ 効果を確かめる、までを1つのツールで回します。
+    </p>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 pb-12">
+    <h2 class="text-xl font-bold text-ink-950">できること</h2>
+    <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+      {
+        features.map((f) => (
+          <div class="border border-neutral-200 bg-white p-6">
+            <p class="text-sm font-bold text-brand-700">{f.no}</p>
+            <h3 class="mt-2 font-bold text-ink-950">{f.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-neutral-600">{f.body}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  {
+    screens.length > 0 && (
+      <section class="mx-auto max-w-6xl px-5 pb-12">
+        <h2 class="text-xl font-bold text-ink-950">画面のイメージ</h2>
+        <p class="mt-2 text-sm text-neutral-500">
+          開発中のイメージです（デザインツールで作った案）。実際の画面とは異なります。
+        </p>
+        <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+          {screens.map((s) => (
+            <figure class="border border-neutral-200 bg-white p-2">
+              <img src={s.src} alt={s.alt} loading="lazy" class="h-auto w-full" />
+              <figcaption class="mt-2 px-1 text-xs text-neutral-500">{s.alt}（イメージ）</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="mx-auto max-w-6xl px-5 pb-12">
+    <h2 class="text-xl font-bold text-ink-950">開発の予定</h2>
+    <ol class="mt-5 grid grid-cols-1 gap-3 md:grid-cols-5">
+      {
+        roadmap.map((r, i) => (
+          <li class={`border p-4 ${i === 0 ? "border-ink-950 bg-white" : "border-neutral-200 bg-neutral-50"}`}>
+            <p class="text-xs font-bold text-brand-700">{r.id}</p>
+            <p class="mt-1 font-bold text-ink-950">{r.name}</p>
+            <p class="mt-1 text-xs text-neutral-500">{r.when ?? "順次"}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="mt-3 text-xs text-neutral-500">R2以降の時期は、開発の進み具合に合わせて開発ログでお知らせします。</p>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 pb-16">
+    <h2 class="text-xl font-bold text-ink-950">開発ログ</h2>
+    <p class="mt-2 text-sm text-neutral-600">
+      作っている様子は、noteで毎週土曜に、Xでは作業した日に公開しています。
+    </p>
+    <div class="mt-5 flex flex-wrap gap-3">
+      <a
+        href={NOTE_URL}
+        class="inline-flex items-center border border-ink-950 bg-white px-5 py-3 text-sm font-bold text-ink-950 hover:bg-neutral-50"
+      >
+        noteの開発ログを読む
+      </a>
+      <a
+        href={X_URL}
+        class="inline-flex items-center bg-ink-950 px-5 py-3 text-sm font-bold text-white hover:opacity-90"
+      >
+        Xで @MeerKitLab をフォロー
+      </a>
+    </div>
+  </section>
+</BaseLayout>
