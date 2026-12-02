@@ -2,124 +2,93 @@
 // 文言を変えたいときは、このファイルの "" の中だけを書き換えてください（index.astro は触らなくてOK）。
 // ・改行したい見出しは、配列 [ "1行目", "2行目" ] の要素を増やす・減らすだけで反映されます。
 // ・href はリンク先のURLです。サイト内なら "/service" のように / から書きます。
+// 2026-12-02：トップを作り直し（Figmaのモック）。
+//   構成：ヒーロー（右に「困っていませんか？」） → 3つの入口（黒い帯） → 困りごとから探す → 新着記事・資料 → 無料ツール → ご要望・ご質問
 
 // ------------------------------------------------------------
 // ヒーロー（ページ最上部）
+// problems は右の「こんなことに、困っていませんか？」の3つ。行を増やす・消すときは { ... }, のまとまりごと操作してください。
 // ------------------------------------------------------------
 export const HOME_HERO = {
-  eyebrow: "少人数でマーケティングを担う、BtoB企業へ",
-  titleLines: ["KPIも予算も", "自社の数字で判断する。"],
+  eyebrow: "限られたリソースで成果を出す、企業のWeb担当者へ",
+  titleLines: ["Webサイトを、", "成果につながる資産に"],
   descriptionLines: [
-    "少人数でマーケティングを担う方に、予算とKPIの判断基準を。",
+    "少人数や兼務でWeb・マーケティングを担う方に、予算とKPIの判断基準を。",
     "戦略の立案から運用・改善、社内への提案まで、",
     "施策の優先順位と投資の成果を見える化する実務メディアです。",
   ],
-  primaryCta: { label: "Lab（記事・資料）を見る", href: "/lab" },
-  secondaryCta: { label: "ツール（Kit）を使ってみる", href: "/tools" },
-  // 右側の画像（public/images/home/ に置いたファイル）。画像もリンクになります（リンク先は imageLink.href）
-  image: {
-    src: "/images/home/kpi-illustration.svg",
-    alt: "KPIツリーのイメージ。売上目標（KGI）からリード獲得・商談転換（CSF）、MQL数・CPL・商談率・受注率（KPI）に分け、月次で追う。",
-  },
-  // 画像の下のリンク（線つきのテキストリンク）
-  imageLink: { label: "KPIツリーの作り方と例を読む", href: "/lab/blog/kpi-tree" },
-};
-
-// ------------------------------------------------------------
-// 共通基準（ファーストビューの下の黒い帯）
-// items は右の3つ。行を増やす・消すときは { ... }, のまとまりごと操作してください。
-// ------------------------------------------------------------
-export const HOME_STANDARDS = {
-  eyebrow: "共通基準",
-  headingLines: ["すべての記事・資料・ツールは、", "同じ定義で計算しています。"],
-  items: [
-    { label: "前提の共有", title: "架空の製造業の前提", link: { label: "モデル企業を見る", href: "/standards" } },
-    { label: "具体のシミュレーション", title: "予算・リード・受注の内訳", link: { label: "施策と数字を見る", href: "/standards/model" } },
-    { label: "判断の基準", title: "CAC・回収期間・上限コストの基準", link: { label: "数字の定義を見る", href: "/standards/metrics" } },
+  primaryCta: { label: "記事・資料を探す", href: "/lab" },
+  secondaryCta: { label: "無料ツールを見る", href: "/tools" },
+  problemsHeading: "こんなことに、困っていませんか？",
+  problems: [
+    { label: "方針を決めたい", title: "目標から、追う数字を整理する", link: { label: "KPIツリーの作り方と例", href: "/lab/blog/kpi-tree" } },
+    { label: "日々の仕事を進めたい", title: "展示会の名刺、その後どうする？", link: { label: "取り込みから営業への引き継ぎまで", href: "/lab/blog/trade-show-business-card-hubspot" } },
+    { label: "社内に説明したい", title: "予算の理由を、1枚にまとめる", link: { label: "予算の根拠整理シート", href: "/lab/whitepapers/budget-justification-sheet" } },
   ],
 };
 
 // ------------------------------------------------------------
-// 01 注力テーマ（時期に合わせて差し替えるエリア）
-// ・STEP 01〜03 は、category の「サブカテゴリ」（Notionの並び順）と、その「代表記事」から自動で表示します。
-//   代表記事が未設定のときは「代表資料」→ そのサブカテゴリの新しい記事・資料 の順で埋めます。
-// ・下の一覧は、category の記事・資料を新しい順に latestCount 件表示します。
-// ・テーマを変えるときは、category・見出し・tools を書き換えます。
+// 3つの入口（ファーストビューの下の黒い帯）
+// icon は src/assets/icons/start-*.svg（article＝記事、resource＝資料、tool＝ツール）
 // ------------------------------------------------------------
-export const HOME_FOCUS = {
-  // false にするとトップページに表示しません（中身は残るので true に戻せばそのまま出ます）
-  visible: false,
-  eyebrow: "注力テーマ",
-  badge: "KPI設計と運用",
-  heading: "目標から逆算するKPI設計と、回し続けるための運用・管理手法",
-  // Notionのカテゴリ名（マスターカテゴリDBの名前と同じにする）
-  category: "分析・レポート",
-  stepCount: 3,
-  stepLabel: "STEP",
-  // Kit（左から順に表示）。行を増やす・消すときは { ... }, のまとまりごと操作してください。
-  // 2026-12-02：Kit廃止にあわせて空にした（空なら表示しない）
-  tools: [] as { label: string; name: string; description: string; note: string; resourceSlug: string | null; cta: { label: string; href: string } }[],
-
-  // Kitの下の関連資料の文言
-  resourceTypeLabel: "無料資料",
-  resourceCtaLabel: "無料で資料をもらう",
-  postTag: "記事",
-  resourceTag: "資料",
-  latestLabel: "このテーマの新着",
-  latestCount: 3,
-  categoryLinkLabel: "このテーマの記事・資料をすべて見る",
+export const HOME_START = {
+  eyebrow: "START HERE",
+  headingLines: ["いま必要な形で、", "ひとつ進める。"],
+  sub: "読むだけで終わらせない、3つの入口。",
+  items: [
+    { icon: "article", label: "01 / 記事", title: "まず、知りたい", description: "基本や手順を、実務の例で理解する。", link: { label: "記事を探す", href: "/lab/blog" } },
+    { icon: "resource", label: "02 / 無料資料", title: "手元で、進めたい", description: "テンプレートや比較資料を仕事に使う。", link: { label: "資料を探す", href: "/lab/whitepapers" } },
+    { icon: "tool", label: "03 / 無料ツール", title: "自社で、試したい", description: "診断・試算で判断のヒントを見つける。", link: { label: "3つのツールを見る", href: "/tools" } },
+  ] as { icon: "article" | "resource" | "tool"; label: string; title: string; description: string; link: { label: string; href: string } }[],
 };
 
 // ------------------------------------------------------------
-// 02 課題から探す（カテゴリは Notion から自動。カード全体がカテゴリトップへのリンク）
-// descriptions はカテゴリ名ごとの説明文。ここにないカテゴリは Notion のカテゴリ説明文を表示します。
+// 困りごとから探す（カテゴリは Notion から自動。並び順もNotion）
+// questions はカテゴリ名ごとの見出し（問いかけ）と説明文。ここにないカテゴリは、カテゴリ名とNotionの説明文を出します。
 // ------------------------------------------------------------
 export const HOME_ISSUES = {
-  heading: "マーケティングの課題から探す。",
-  descriptions: {
-    "戦略・計画": "戦略を立て、予算と体制を決める",
-    "リード獲得": "見込み顧客を集める",
-    "ナーチャリング・商談化": "リードを育て、営業に渡す",
-    "分析・レポート": "KPIを設計し、成果を測って報告する",
-  } as Record<string, string>,
+  eyebrow: "FIND BY TASK",
+  heading: "いまの困りごとから、探す。",
+  questions: {
+    "戦略・計画": { title: "何から始めればいい？", description: "目標・予算・やることの順番を整理したい。" },
+    "リード獲得": { title: "問い合わせを増やしたい", description: "検索やコンテンツから、見込み顧客を集めたい。" },
+    "ナーチャリング・商談化": { title: "営業につながらない", description: "名刺や問い合わせを、次の商談につなげたい。" },
+    "分析・レポート": { title: "成果をどう伝える？", description: "数字を振り返り、改善や社内報告に使いたい。" },
+  } as Record<string, { title: string; description: string }>,
 };
 
 // ------------------------------------------------------------
-// メインのKit（3枚のカード）
-// ・resource は「あわせて使う資料」（1つ）。href を null にするとリンクなしで「準備中」と出ます
-// ・resource.label は資料の上の見出し（カードごとに変えられる）。coverTitle は表紙に出す名前（改行は \n）。guide は資料の下の案内文（空なら出さない）
-// ・2026-11-15：カードはメインのKit（SEO月次分析Kit・施策効果診断Kit・KPI妥当性診断Kit）。/tools の「01 分析する」と同じ3つ
-// ------------------------------------------------------------
-export const HOME_PDCA = {
-  heading: "毎月の数字を、Kitで分析する。",
-  sub: "GA4・Search Console・KPI管理表をつなぐ、3つのKit",
-  lead: "毎月の数字をつなぐ・読み込むだけで、悪化したところと次に直すところが出ます。",
-  note: "Kitと資料は同じ項目・同じ数字の定義でそろえています。",
-  relatedLabel: "あわせて使う資料",
-  comingSoonLabel: "準備中",
-  listLink: { label: "無料ツール", href: "/tools" },
-  // 2026-12-02：Kit廃止にあわせて空にした（空ならセクションごと表示しない）。トップの作り直しで新しいツールの枠に置き換える
-  steps: [] as { step: string; phase: string; purpose: string; name: string; description: string; href: string; resource: { label: string; name: string; coverTitle: string; typeLabel: string; href: string | null; guide: string } }[],
-
-};
-
-// ------------------------------------------------------------
-// 03 新着記事・資料（左に記事、右に資料。それぞれ自動で新しい順に count 件。ここは見出しまわりの文言だけ）
-// 資料のファイル形式は、資料DBの「ファイル形式」（テキスト。例：PDF・スプレッドシート/Excel）を表示。未入力なら資料ファイルの拡張子
+// 新着記事・資料（左に記事、右に資料。それぞれ自動で新しい順に count 件。ここは見出しまわりの文言だけ）
+// 資料のファイル形式は、資料DBの「ファイル形式」を表示。未入力なら資料ファイルの拡張子
 // ------------------------------------------------------------
 export const HOME_LATEST = {
-  eyebrow: "新着記事・資料",
-  heading: "いまの実務に、必要な知識を。",
+  eyebrow: "ARTICLES & RESOURCES",
+  heading: "知ることも、手を動かすことも。",
   count: 3,
-  postsHeading: "新着記事",
-  resourcesHeading: "新着資料",
-  allLink: { label: "Lab（記事・資料）をすべて見る", href: "/lab" },
+  postsHeading: "記事で、基本と手順を知る",
+  postsSub: "実務の場面に沿って、やることを整理。",
+  postsLink: { label: "記事をすべて見る", href: "/lab/blog" },
+  resourcesHeading: "資料で、実務を進める",
+  resourcesSub: "手順の確認や、社内への提案に。",
+  resourcesLink: { label: "無料資料をすべて見る", href: "/lab/whitepapers" },
 };
 
 // ------------------------------------------------------------
-// 04 ご要望・ご質問（ボタンはお問い合わせフォームへ）
-// examples は箇条書きの例。行を増やす・消すときは "…", の単位で操作してください。
-// ※ components/ContactCta.astro からも使っています
+// 無料ツール（カードの中身は src/data/tools.ts の FREE_TOOLS の home を使う）
+// ------------------------------------------------------------
+export const HOME_TOOLS = {
+  eyebrow: "FREE TOOLS",
+  eyebrowNote: "登録不要・無料",
+  heading: "自社の状況を、ちょっと確かめる。",
+  sub: "診断や試算を、検討のきっかけに。ブラウザだけで使える3つのツールです。",
+  listLink: { label: "無料ツール一覧を見る", href: "/tools" },
+  ctaLabel: "ツールを使う",
+};
+
+// ------------------------------------------------------------
+// ご要望・ご質問（ボタンはお問い合わせフォームへ）
+// ・トップ・/tools は simple（見出し＋2行の説明＋ボタン、背景グレー）を使う
+// ・それ以外のページは components/ContactCta.astro の通常版（heading・description・examples）
 // ------------------------------------------------------------
 export const HOME_REQUEST = {
   eyebrow: "ご要望・ご質問",
@@ -131,4 +100,11 @@ export const HOME_REQUEST = {
     "資料の記入例や、記事の内容についてもっと知りたい",
   ],
   link: { label: "要望・質問を送る", href: "/contact" },
+  simple: {
+    heading: "「ここがわからない」も、次のテーマに。",
+    descriptionLines: [
+      "記事や資料で知りたいこと、ツールの使い方など、お気軽にお寄せください。",
+      "いただいた声は、今後のコンテンツづくりの参考にします。",
+    ],
+  },
 };
