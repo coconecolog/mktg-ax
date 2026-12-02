@@ -1,7 +1,7 @@
 ---
 // 無料ツール一覧（/tools）。
 // 2026-12-02：Figmaのモックで作り直し。見出しの右に3つの特長（登録不要・すべて無料・ブラウザで使える）を並べる。
-//   構成：見出し → 開発中のツール → 困りごとから選ぶ（横並びのカード・絞り込み） → 記事・資料へ → よくある質問 → ご要望・ご質問
+//   構成：見出し → 開発中のツール → 困りごとから選ぶ（横並びのカード） → 記事・資料へ → よくある質問 → ご要望・ご質問
 // 文言は src/data/tools.ts の FREE_TOOLS（ツール）と TOOLS_PAGE（ページの文言）を編集する。
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import WebOpsKitBanner from "@/components/WebOpsKitBanner.astro";
@@ -25,8 +25,6 @@ const toolsSchema = buildCollectionPageSchema({
 });
 const faqSchema = buildFaqSchemaFromItems(TOOLS_PAGE.faq.items.map((f) => ({ question: f.q, answer: f.a })));
 
-// 絞り込みボタン（「すべて」＋ツールのテーマ）
-const scenes = ["すべて", ...new Set(FREE_TOOLS.map((t) => t.theme))];
 ---
 
 <BaseLayout title="無料ツール" description={pageDescription} ogImage="/open-graph/tools.png" jsonLd={[toolsSchema, faqSchema]} pagefindIgnore>
@@ -58,35 +56,23 @@ const scenes = ["すべて", ...new Set(FREE_TOOLS.map((t) => t.theme))];
       <WebOpsKitBanner />
     </div>
 
-    {/* ===== 困りごとから選ぶ（2026-12-02：/tools作り直しモックに合わせ、横並びのカード＋絞り込みボタン） ===== */}
+    {/* ===== 困りごとから選ぶ（2026-12-02：/tools作り直しモックに合わせ、横並びのカード） ===== */}
     <section class="bg-paper">
       <div class="mx-auto max-w-6xl px-5 pb-12 pt-14">
         <h2 class="text-[1.4rem] font-bold">{TOOLS_PAGE.listHeading}</h2>
-        <div class="mt-4 flex flex-wrap gap-2" data-tool-filters>
-          {scenes.map((s, i) => (
-            <button
-              type="button"
-              data-scene={s}
-              aria-pressed={i === 0 ? "true" : "false"}
-              class="min-h-[44px] border border-[#dedee2] bg-white px-4 text-[13px] font-bold text-ink-950 aria-pressed:border-ink-950 aria-pressed:bg-ink-950 aria-pressed:text-white"
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-
         <ul class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {FREE_TOOLS.map((tool) => (
-            <li data-tool-scene={tool.theme} class="flex flex-col gap-3 border border-[#dedee2] bg-white p-5">
+            <li class="flex flex-col gap-3 border border-[#dedee2] bg-white p-5">
+              <img src={tool.image} alt="" width="120" height="90" class="h-[72px] w-auto self-start" loading="lazy" />
               <p class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
                 <span class="bg-ink-950 px-2 py-0.5 text-white">公開中</span>
                 <span class="text-[#74757c]">／ {tool.theme}</span>
               </p>
-              <p class="text-[13px] font-bold text-[#4f5057]">{tool.lead}</p>
-              <h3 class="text-lg font-extrabold leading-snug">
-                <a href={tool.href} class="hover:underline">{tool.title}</a>
+              <p class="text-sm font-bold text-[#4f5057]">{tool.lead}</p>
+              <h3 class="text-xl font-extrabold leading-snug">
+                <a href={tool.href} class="hover:underline">{tool.titleLines.map((line) => <span class="block">{line}</span>)}</a>
               </h3>
-              <div class="text-[13px] leading-[1.7]">
+              <div class="text-[15px] leading-[1.75]">
                 <p class="font-bold">{TOOLS_PAGE.outcomesLabel}</p>
                 <ul class="mt-0.5 text-[#4f5057]">
                   {tool.outcomes.map((o) => <li>・{o}</li>)}
@@ -94,10 +80,10 @@ const scenes = ["すべて", ...new Set(FREE_TOOLS.map((t) => t.theme))];
                 <p class="mt-2 font-bold">{TOOLS_PAGE.inputsLabel}</p>
                 <p class="mt-0.5 text-[#4f5057]">{tool.inputs.join("")}</p>
               </div>
-              <a href={tool.related.href} class="text-xs text-[#74757c] hover:underline">
+              <a href={tool.related.href} class="text-sm font-bold text-[#4f5057] hover:underline">
                 {tool.related.label}：{tool.related.name} →
               </a>
-              <a href={tool.href} class="mt-auto flex min-h-[44px] items-center justify-center bg-ink-950 text-[13px] font-bold text-white hover:bg-neutral-800">
+              <a href={tool.href} class="mt-auto flex min-h-[48px] items-center justify-center bg-ink-950 text-sm font-bold text-white hover:bg-neutral-800">
                 {tool.cta} →
               </a>
             </li>
@@ -108,18 +94,6 @@ const scenes = ["すべて", ...new Set(FREE_TOOLS.map((t) => t.theme))];
       </div>
     </section>
 
-    <script>
-      const box = document.querySelector("[data-tool-filters]");
-      box?.addEventListener("click", (e) => {
-        const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-scene]");
-        if (!btn) return;
-        const scene = btn.dataset.scene;
-        box.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-        document.querySelectorAll<HTMLElement>("[data-tool-scene]").forEach((li) => {
-          li.hidden = scene !== "すべて" && li.dataset.toolScene !== scene;
-        });
-      });
-    </script>
 
     {/* ===== じっくり考えたいときは、記事・資料へ ===== */}
     <section class="bg-paper">
