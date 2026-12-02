@@ -56,7 +56,7 @@ function fallback(
   };
 }
 
-const FALLBACK_TOOLS: Tool[] = [
+const FALLBACK_TOOLS_ALL: Tool[] = [
   fallback(
     "budget-simulator",
     "予算作成Kit",
@@ -108,6 +108,8 @@ const FALLBACK_TOOLS: Tool[] = [
     "/images/tool-icons/icon-inhouse-vs-outsource.svg",
   ),
 ];
+// 2026-12-02：廃止したKit・ツールは出さない（ページが残っているものだけ）。
+const FALLBACK_TOOLS = FALLBACK_TOOLS_ALL.filter((t) => ["seo-aeo-aio-check", "inhouse-vs-outsource"].includes(t.slug));
 
 /** 「並び順」昇順の全ツール。DBが空のときは組み込みの初期ツール一覧。 */
 export function getAllTools(): Tool[] {
@@ -170,7 +172,7 @@ export function getToolNavItems(): ToolNavItem[] {
   }));
 }
 
-// ---- 記事ページ右カラムの「関連するKit」（2026-11-02） ----
+// ---- 記事ページ右カラムの「関連するKit」（2026-11-02。2026-12-02にKitを廃止したので常に空） ----
 // 1. 記事DBの「CTAツール」がKitなら、そのKit 1つ
 // 2. なければカテゴリで決める：「予算」を含む→予算のKit、「KPI」「分析」を含む→KPIのKit
 // 3. どれにも当たらないカテゴリ（戦略・組織など）→ 作成Kit（予算作成Kit・KPI管理表作成Kit）

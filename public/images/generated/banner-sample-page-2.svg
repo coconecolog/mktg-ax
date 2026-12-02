@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" viewBox="0 0 1200 280">
+  <defs>
+    <linearGradient id="bgrad-sample-page-2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5c5c5c" />
+      <stop offset="100%" stop-color="#1a1a1a" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="280" fill="url(#bgrad-sample-page-2)" />
+  <circle cx="1090" cy="40" r="150" fill="#ffffff" opacity="0.08" />
+  <text font-family="'Hiragino Sans','Yu Gothic',sans-serif" font-size="26" font-weight="500" fill="#ffffff" opacity="0.8"><tspan x="56" y="114.9">一覧・タグ確認用</tspan></text>
+  <text font-family="'Hiragino Sans','Yu Gothic',sans-serif" font-size="50" font-weight="700" fill="#ffffff"><tspan x="56" y="182.0">2件目のサンプル記事</tspan></text>
+</svg>
