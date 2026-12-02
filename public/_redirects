@@ -69,12 +69,12 @@
 /library/resources     /lab?type=resource 301
 
 # 2026-10-28 KPI妥当性診断キットの作り直しで廃止したURL
-/api/kpi-check-unsubscribe    /tools/kpi-check 302
+/api/kpi-check-unsubscribe    /tools 302
 
 # 2026-11-07 マーケ月次報告メーカーを廃止（報告はKPI管理表の月次レポートシートで完結）
-/tools/monthly-report             /tools/kpi-analysis 301
-/api/monthly-report-register      /tools/kpi-analysis 302
-/api/monthly-report-unsubscribe   /tools/kpi-analysis 302
+/tools/monthly-report             /tools 301
+/api/monthly-report-register      /tools 302
+/api/monthly-report-unsubscribe   /tools 302
 
 # ===== 動的ルール（上ほど優先。細かい条件を先に書く） =====
 
@@ -130,10 +130,10 @@
 /authors/:author/:page         /authors/:author 301
 
 # 2026-10-28 KPI妥当性診断Kitの作り直しで廃止したURL（ステップのページ）。/tools/kpi-check/input・/sample は今のページなので転送しない
-/tools/kpi-check/setup     /tools/kpi-check 301
-/tools/kpi-check/setup/*   /tools/kpi-check 301
-/tools/kpi-check/monthly   /tools/kpi-check 301
-/tools/kpi-check/monthly/* /tools/kpi-check 301
+/tools/kpi-check/setup     /tools 301
+/tools/kpi-check/setup/*   /tools 301
+/tools/kpi-check/monthly   /tools 301
+/tools/kpi-check/monthly/* /tools 301
 
 # 末尾スラッシュ付きURLを、スラッシュなしの正規URLへ301で統一する（必ず最後に書く）
 /*/ /:splat 301
