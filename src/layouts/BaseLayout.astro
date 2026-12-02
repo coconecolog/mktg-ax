@@ -25,15 +25,18 @@ interface Props {
   ogType?: "website" | "article" | "profile";
   publishedTime?: string;
   modifiedTime?: string;
+  // true にすると /tools/xxx でも WebApplication（無料ツール）の構造化データを自動で付けない。
+  // 未公開ツールのティザーページなど、まだ使えない・価格未定のページ向け。
+  noToolSchema?: boolean;
 }
 
-const { title, description, ogImage, ogImageWidth, ogImageHeight, noindex, jsonLd, pagefindIgnore, canonicalPath, ogType, publishedTime, modifiedTime } =
+const { title, description, ogImage, ogImageWidth, ogImageHeight, noindex, jsonLd, pagefindIgnore, canonicalPath, ogType, publishedTime, modifiedTime, noToolSchema } =
   Astro.props;
 
 // /tools/xxx（ツール本体ページ。一覧の /tools は除く）には、各ページを個別に編集しなくても
 // 自動でWebApplication（無料の診断・シミュレーションツール）の構造化データを付ける。
 const toolPath = Astro.url.pathname.replace(/\/index(\.html)?$/, "").replace(/\.html$/, "").replace(/\/+$/, "");
-const toolSchema = /^\/tools\/[^/]+$/.test(toolPath)
+const toolSchema = !noToolSchema && /^\/tools\/[^/]+$/.test(toolPath)
   ? buildToolSchema({
       name: title.replace(/\s*[|｜]\s*(MeerKitLab|MKTG\.AX)\s*$/, ""),
       description,
