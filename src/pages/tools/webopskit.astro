@@ -46,7 +46,10 @@ const roadmap = [
 
 // Stitchで作った画面のイメージ（注記つきで載せる。2026-12-02決定）
 // 画像は public/images/tools/webopskit/ に置き、ここに足す。空なら欄ごと出さない。
-const screens: { src: string; alt: string }[] = [];
+const screens: { src: string; alt: string }[] = [
+  { src: "/images/tools/webopskit/screen-site.webp", alt: "サイト全体・ページ一覧の画面" },
+  { src: "/images/tools/webopskit/screen-page.webp", alt: "ページの詳細・修正依頼の画面" },
+];
 ---
 
 <BaseLayout title={title} description={description} noToolSchema>
