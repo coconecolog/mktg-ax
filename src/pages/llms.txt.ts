@@ -5,7 +5,7 @@
 import type { APIRoute } from "astro";
 import { SITE_NAME, SITE_NAME_KANA, SITE_NAME_PARTS, SITE_URL, SITE_DESCRIPTION, SITE_TAGLINE } from "@/consts";
 import { getStandardPages } from "@/lib/standards";
-import { KIT_GROUPS, OTHER_TOOLS } from "@/data/tools";
+import { OTHER_TOOLS } from "@/data/tools";
 import { getAllCategories, getAllPosts, getCategoryPath } from "@/lib/posts";
 import { getAllResources } from "@/lib/resources";
 
@@ -17,7 +17,6 @@ export const GET: APIRoute = ({ site }) => {
     `- [${oneLine(title)}](${siteUrl}${path})${note ? `: ${oneLine(note)}` : ""}`;
 
   const standards = getStandardPages().map((p) => link(p.title, p.path, p.description));
-  const kits = KIT_GROUPS.flatMap((g) => g.kits.map((k) => link(k.name, k.href, `${k.situation}方向け。${k.description}`)));
   const otherTools = OTHER_TOOLS.map((t) => link(t.title, t.href, t.description));
   const categories = getAllCategories().map((c) => link(c.name, getCategoryPath(c.name), c.description));
   const posts = getAllPosts().map((p) => link(p.title, `/lab/blog/${p.slug}`, p.description));
@@ -30,20 +29,19 @@ export const GET: APIRoute = ({ site }) => {
 
   const body = `# ${SITE_NAME}（${SITE_NAME_KANA}）
 
-> ${SITE_TAGLINE.replace(/\s+/g, "")}。${SITE_DESCRIPTION}。中小企業のBtoBマーケティング責任者向けに、予算・KPIを作る／診断する無料のKitと、記事・ダウンロード資料を提供しています。
+> ${SITE_TAGLINE.replace(/\s+/g, "")}。${SITE_DESCRIPTION}。中小企業のBtoBマーケティング責任者向けに、登録不要の無料ツールと、記事・ダウンロード資料を提供しています。
 
 サイト名の読み方は「${SITE_NAME_KANA}」です（「ミールキットラボ」ではありません）。${parts}を組み合わせた名前です。
 
-記事・資料・Kitの数字は、架空のモデル企業（BtoBの製造業）を基準にしています。数字の定義（リード数・有効リード率・商談化率・受注率・CPL・CACなど）は「数字の基準」のページが正です。Kitはすべて無料で、メールアドレスの登録なしで使えます。
+記事・資料の数字は、架空のモデル企業（BtoBの製造業）を基準にしています。数字の定義（リード数・有効リード率・商談化率・受注率・CPL・CACなど）は「数字の基準」のページが正です。ツールはすべて無料で、メールアドレスの登録なしで使えます。
 
 ${section("数字の基準", standards)}
-${section("Kit（予算・KPIの作成と診断）", kits)}
 ${section("Labのカテゴリ", categories)}
 ${section("記事", posts)}
 ${section("無料ダウンロード資料", resources)}
 ## Optional
 
-${[link("Kit一覧", "/tools", "予算・KPIのKitの一覧"), link("Lab（記事・資料）", "/lab", "記事とダウンロード資料の一覧"), link("サービスについて", "/service", "運営とサイト名の由来"), ...otherTools].join("\n")}
+${[link("無料ツール", "/tools", "登録不要で使える無料ツールの一覧"), link("Lab（記事・資料）", "/lab", "記事とダウンロード資料の一覧"), link("サービスについて", "/service", "運営とサイト名の由来"), ...otherTools].join("\n")}
 `;
   return new Response(body.replace(/\n{3,}/g, "\n\n"), {
     headers: { "Content-Type": "text/plain; charset=utf-8" },

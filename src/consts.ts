@@ -29,25 +29,13 @@ export const SITE_DESCRIPTION =
 // トップページの meta description（検索結果・SNSのシェアに出る説明文）。2026-11-01 追加。
 // SITE_DESCRIPTION（キャッチコピー）は20文字と短く、検索結果の説明として何のサイトかが伝わらないため、トップだけこちらを使う。
 export const HOME_META_DESCRIPTION =
-  `${SITE_NAME_WITH_KANA}は、中小企業のBtoBマーケティング責任者のための分析ツール＆情報メディアです。売上目標から年間予算表・KPI管理表を作るKit、予算案・KPI・施策の効果を診断するKit、実務の記事と資料を無料で提供しています。`;
+  `${SITE_NAME_WITH_KANA}は、中小企業のBtoBマーケティング責任者のための分析ツール＆情報メディアです。登録不要の無料ツールと、実務の記事・資料を無料で提供しています。`;
 
 export const DEFAULT_OG_IMAGE = "/open-graph/default.png";
 
-// ヘッダーの「便利Kit」プルダウンに表示するKit一覧。
+// ヘッダーの「無料ツール」プルダウンに表示するツール一覧。
 // ここに追加すればヘッダーのプルダウン・モバイルメニューの両方に自動で反映される。
 export const TOOLS_NAV_ITEMS = [
-  {
-    href: "/tools/budget-simulator",
-    icon: "/images/tool-icons/icon-budget-simulator.svg",
-    label: "予算作成Kit",
-    description: "売上目標から年間予算表を作成",
-  },
-  {
-    href: "/tools/roas-cac-simulator",
-    icon: "/images/tool-icons/icon-roas-cac-simulator.svg",
-    label: "ROAS/CACシミュレーター",
-    description: "LTV/CAC比率と投資回収期間を診断",
-  },
   {
     href: "/tools/seo-aeo-aio-check",
     icon: "/images/tool-icons/icon-seo-aeo-aio-check.svg",
@@ -62,18 +50,18 @@ export const TOOLS_NAV_ITEMS = [
   },
 ] as const;
 
-// トップページ「便利Kit」セクションに表示するKit（最大3つ）。
+// トップページの無料ツール欄に表示するツール。
 // TOOLS_NAV_ITEMS（ヘッダーのプルダウン・モバイルメニュー用、全Kit掲載）とは別に管理する。
 // TOOLS_NAV_ITEMSの先頭（マーケティング予算策定・投資計画書）を活かしつつ、ROAS/CACシミュレーターだけを表示から外している。
 export const HOME_TOOLS_ITEMS = [
-  ...TOOLS_NAV_ITEMS.filter((tool) => tool.href !== "/tools/roas-cac-simulator"),
+  ...TOOLS_NAV_ITEMS,
 ] as const;
 
 // グローバルナビゲーション。children を持つ項目はヘッダーでプルダウンとして表示される
 // （Footer.astroは独自の3カラム構成のため、この配列は参照していません。フッターのリンクを変えたい場合はFooter.astroを直接編集してください）。
 export const NAV_LINKS = [
   { href: "/", label: "トップ", children: [] },
-  { href: "/tools", label: "Kit一覧", children: TOOLS_NAV_ITEMS },
+  { href: "/tools", label: "無料ツール", children: TOOLS_NAV_ITEMS },
   { href: "/lab", label: "Lab（記事・資料）", children: [] },
   { href: "/service", label: "サービスについて", children: [] },
   { href: "/contact", label: "お問い合わせ", children: [] },

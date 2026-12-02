@@ -31,7 +31,7 @@ export const HOME_HERO = {
 // ------------------------------------------------------------
 export const HOME_STANDARDS = {
   eyebrow: "共通基準",
-  headingLines: ["すべての記事・資料・ツール（Kit）は、", "同じ定義で計算しています。"],
+  headingLines: ["すべての記事・資料・ツールは、", "同じ定義で計算しています。"],
   items: [
     { label: "前提の共有", title: "架空の製造業の前提", link: { label: "モデル企業を見る", href: "/standards" } },
     { label: "具体のシミュレーション", title: "予算・リード・受注の内訳", link: { label: "施策と数字を見る", href: "/standards/model" } },
@@ -57,27 +57,9 @@ export const HOME_FOCUS = {
   stepCount: 3,
   stepLabel: "STEP",
   // Kit（左から順に表示）。行を増やす・消すときは { ... }, のまとまりごと操作してください。
-  tools: [
-    {
-      label: "Kit",
-      name: "施策効果診断Kit",
-      description:
-        "毎月の実績と施策ログから、続いている課題と、打ち手が効いたかどうかを確率つきのグラフで示します。画面で直すと、そのまま翌月も使えるKPI管理表（Excel）になります。",
-      note: "",
-      // 関連資料（資料DBのSlug）。資料を出さないときは null
-      resourceSlug: "kpi-management-template",
-      cta: { label: "KPIを分析する", href: "/tools/kpi-analysis" },
-    },
-    {
-      label: "Kit",
-      name: "KPI妥当性診断Kit",
-      description:
-        "自分で作ったKPIが売上目標とつながっているか、率やコストに無理がないかを診断します。画面で直すと、そのままKPI管理表（Excel）になります。",
-      note: "期のはじめにKPIを決めるときに。",
-      resourceSlug: null,
-      cta: { label: "KPIを診断する", href: "/tools/kpi-check" },
-    },
-  ],
+  // 2026-12-02：Kit廃止にあわせて空にした（空なら表示しない）
+  tools: [] as { label: string; name: string; description: string; note: string; resourceSlug: string | null; cta: { label: string; href: string } }[],
+
   // Kitの下の関連資料の文言
   resourceTypeLabel: "無料資料",
   resourceCtaLabel: "無料で資料をもらう",
@@ -115,57 +97,10 @@ export const HOME_PDCA = {
   note: "Kitと資料は同じ項目・同じ数字の定義でそろえています。",
   relatedLabel: "あわせて使う資料",
   comingSoonLabel: "準備中",
-  listLink: { label: "Kit一覧", href: "/tools" },
-  steps: [
-    {
-      step: "01",
-      phase: "SEO",
-      purpose: "検索からの流入を確かめる",
-      name: "SEO月次分析Kit（データポータル）",
-      description: "GA4とSearch Consoleをつなぐだけで、毎月の悪化の判定と、ページごとの対策事項が出ます。",
-      href: "/tools/seo-monthly-report",
-      resource: {
-        label: "あわせて使う資料",
-        name: "SEOの月次分析と改修の手順",
-        coverTitle: "SEO\n月次分析",
-        typeLabel: "スライド",
-        href: "/lab/whitepapers/seo-monthly-analysis",
-        guide: "判定の見方と、原因の調べ方・直し方をまとめた手順書です。",
-      },
-    },
-    {
-      step: "02",
-      phase: "施策",
-      purpose: "打ち手が効いたかを確かめる",
-      name: "施策効果診断Kit",
-      description: "毎月の実績と施策ログから、続いている課題と、打ち手が効いたかを確率つきで示します。",
-      href: "/tools/kpi-analysis",
-      resource: {
-        label: "あわせて使う資料",
-        name: "KPI管理表",
-        coverTitle: "KPI\n管理表",
-        typeLabel: "スプレッドシート",
-        href: "/lab/whitepapers/kpi-management-template",
-        guide: "毎月の実績をKPI管理表に入れて、このKitにアップするだけで診断が終わります。",
-      },
-    },
-    {
-      step: "03",
-      phase: "KPI",
-      purpose: "追う数字を確かめる",
-      name: "KPI妥当性診断Kit",
-      description: "自分で作ったKPIが売上目標とつながっているか、率やコストに無理がないかを診断します。直したKPIはKPI管理表（Excel）でダウンロードできます。",
-      href: "/tools/kpi-check",
-      resource: {
-        label: "あわせて使う資料",
-        name: "KPI管理表",
-        coverTitle: "KPI\n管理表",
-        typeLabel: "スプレッドシート",
-        href: "/lab/whitepapers/kpi-management-template",
-        guide: "KPI管理表の「はじめに入力」に計画を入れて、このKitにアップするだけで診断できます。",
-      },
-    },
-  ],
+  listLink: { label: "無料ツール", href: "/tools" },
+  // 2026-12-02：Kit廃止にあわせて空にした（空ならセクションごと表示しない）。トップの作り直しで新しいツールの枠に置き換える
+  steps: [] as { step: string; phase: string; purpose: string; name: string; description: string; href: string; resource: { label: string; name: string; coverTitle: string; typeLabel: string; href: string | null; guide: string } }[],
+
 };
 
 // ------------------------------------------------------------
@@ -189,10 +124,10 @@ export const HOME_LATEST = {
 export const HOME_REQUEST = {
   eyebrow: "ご要望・ご質問",
   heading: "取り上げてほしいテーマや、使い方の質問を。",
-  description: "記事・資料・各種ツール（Kit）へのご要望やご質問を受け付けています。いただいた内容は、今後のコンテンツづくりの参考にします。",
+  description: "記事・資料・ツールへのご要望やご質問を受け付けています。いただいた内容は、今後のコンテンツづくりの参考にします。",
   examples: [
     "こんなテーマの記事や資料を読みたい",
-    "分析Kitの使い方・入力のしかたがわからない",
+    "ツールの使い方・入力のしかたがわからない",
     "資料の記入例や、記事の内容についてもっと知りたい",
   ],
   link: { label: "要望・質問を送る", href: "/contact" },

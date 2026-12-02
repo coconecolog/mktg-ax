@@ -17,6 +17,27 @@
 
 # ===== 静的ルール =====
 
+# 2026-12-02 Kit・ツールの廃止（予算作成Kit・予算案診断Kit・KPI管理表作成Kit・KPI妥当性診断Kit・施策効果診断Kit・SEO月次分析Kit、
+#   ROAS/CACシミュレーター・広告宣伝費ベンチマーク診断・MAツール選定チェック）→ 無料ツール一覧へ
+/tools/budget-simulator            /tools 301
+/tools/budget-simulator/*          /tools 301
+/tools/budget-checker              /tools 301
+/tools/budget-checker/*            /tools 301
+/tools/kpi-sheet-maker             /tools 301
+/tools/kpi-sheet-maker/*           /tools 301
+/tools/kpi-check                   /tools 301
+/tools/kpi-check/*                 /tools 301
+/tools/kpi-analysis                /tools 301
+/tools/kpi-analysis/*              /tools 301
+/tools/seo-monthly-report          /tools 301
+/tools/seo-monthly-report/*        /tools 301
+/tools/roas-cac-simulator          /tools 301
+/tools/roas-cac-simulator/*        /tools 301
+/tools/kpi-benchmark               /tools 301
+/tools/kpi-benchmark/*             /tools 301
+/tools/ma-selection                /tools 301
+/tools/ma-selection/*              /tools 301
+
 # 記事スラッグ変更に伴う301リダイレクト
 /blog/ma-roi                                /lab/blog/marketing-roi 301
 /blog/ma-roi/                               /lab/blog/marketing-roi 301
