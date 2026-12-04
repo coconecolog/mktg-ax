@@ -7,7 +7,7 @@
 //                         （名前・肩書・一文の列には入れ子にしない）
 //   丸型アイコン         → 執筆者リストDBの「執筆者画像」（files & media）。1:1のアイコンとして表示
 import type { Author } from "@/lib/types";
-import { toRouteSlug } from "@/lib/routeSlug";
+import { getAuthorPath } from "@/lib/posts";
 
 interface Props {
   author: Author;
@@ -16,7 +16,7 @@ interface Props {
 }
 
 const { author, showBio = true } = Astro.props;
-const authorHref = `/authors/${encodeURIComponent(toRouteSlug(author.name))}`;
+const authorHref = getAuthorPath(author.name);
 ---
 
 <div class="mt-12 border border-neutral-200 bg-white p-6 sm:p-8">

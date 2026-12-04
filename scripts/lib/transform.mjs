@@ -124,6 +124,8 @@ export const TAG_PROP = {
 // 「執筆者リスト」DB（記事DB・資料DBの「執筆者」リレーション先）自体のプロパティ名。
 export const AUTHOR_PROP = {
   name: "名前",
+  // 2026-12-04 執筆者ページのURL（/authors/{スラッグ}）。空なら名前をそのまま使う。名前を変えてもURLを変えないためのもの
+  slug: "スラッグ",
   title: "肩書",
   expertise: "主な経験分野",
   bio: "執筆者紹介文",

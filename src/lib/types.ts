@@ -131,6 +131,8 @@ export interface Tag {
 // 執筆者リストDB（Notion）1件分。記事DB・資料DBの「執筆者」リレーション先そのもの。
 export interface Author {
   name: string;
+  /** 執筆者ページのURLに使う文字（「スラッグ」プロパティ。空なら名前）。2026-12-04追加 */
+  slug: string;
   /** 「肩書」プロパティ（例: Consultant）。未設定なら空文字 */
   title: string;
   /** 「主な経験分野」プロパティ（複数行テキスト）。改行を含んだまま保持し、表示側で white-space: pre-line 的に扱う。未設定なら空文字 */

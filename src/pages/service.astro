@@ -11,10 +11,9 @@ import WebOpsKitBanner from "@/components/WebOpsKitBanner.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import ContactCta from "@/components/ContactCta.astro";
 import { SITE_NAME, SITE_NAME_KANA, SITE_NAME_PARTS, SITE_NAME_WITH_KANA } from "@/consts";
-import { getAllAuthors, getAllCategories, getCategoryPath } from "@/lib/posts";
+import { getAllAuthors, getAuthorPath, getAllCategories, getCategoryPath } from "@/lib/posts";
 import { getCategoryGuide } from "@/lib/library";
 import { getCategoryMeerkat, ALL_MEERKATS } from "@/lib/categoryMeerkat";
-import { toRouteSlug } from "@/lib/routeSlug";
 
 const breadcrumbItems = [
   { name: "トップ", href: "/" },
@@ -386,7 +385,7 @@ const heroMeerkats = ALL_MEERKATS.slice(0, 3);
               {m.image && <img src={m.image} alt={m.name} class="aspect-square h-20 w-20 shrink-0 rounded-full object-cover sm:h-24 sm:w-24" />}
             </div>
             {m.bio && <p class="mt-5 whitespace-pre-line text-sm leading-[1.9] text-[#4f5057]">{m.bio}</p>}
-            <a href={`/authors/${encodeURIComponent(toRouteSlug(m.name))}`} class="mt-5 text-sm font-bold text-ink-950 hover:underline">
+            <a href={getAuthorPath(m.name)} class="mt-5 text-sm font-bold text-ink-950 hover:underline">
               {m.name}のプロフィールを見る<span class="ml-4" aria-hidden="true">→</span>
             </a>
           </div>

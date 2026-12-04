@@ -334,6 +334,7 @@ async function fetchAuthors(token) {
   const authors = [];
   for (const page of rawPages) {
     const name = getTitleText(page, AUTHOR_PROP.name) || "(無題)";
+    const slug = getRichTextPlain(page, AUTHOR_PROP.slug).trim() || name;
     const title = getRichTextPlain(page, AUTHOR_PROP.title).trim();
     // 「主な経験分野」は複数行入力を想定し、改行はそのまま保持する（表示側でwhitespace-pre-line）。
     const expertise = getRichTextPlain(page, AUTHOR_PROP.expertise);
@@ -357,7 +358,7 @@ async function fetchAuthors(token) {
       .filter((p) => p.title || p.body);
     const message = getRichTextPlain(page, AUTHOR_PROP.message).trim();
 
-    authors.push({ name, title, expertise, bio, image, order, catchcopy, tags, career, achievements, policyHeading, policies, message });
+    authors.push({ name, slug, title, expertise, bio, image, order, catchcopy, tags, career, achievements, policyHeading, policies, message });
   }
 
   // 表示順は「並び順」プロパティ（数値、小さい順）を正としてソートする。マスターカテゴリDBと同じ理由
