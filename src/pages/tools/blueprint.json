@@ -1,0 +1,273 @@
+{
+ "title": "WebOpsKit 開拓マップ",
+ "regions": [
+  {
+   "id": "R1",
+   "label": "R1 現状分析",
+   "x": 80,
+   "y": 214,
+   "w": 772,
+   "h": 358,
+   "open": true
+  },
+  {
+   "id": "R2+",
+   "label": "R2以降（霧）",
+   "x": 866,
+   "y": 214,
+   "w": 254,
+   "h": 358,
+   "open": false
+  }
+ ],
+ "columns": [
+  {
+   "label": "データの元",
+   "x": 96,
+   "w": 150
+  },
+  {
+   "label": "取り込み・貯める",
+   "x": 284,
+   "w": 160
+  },
+  {
+   "label": "検査・判定",
+   "x": 482,
+   "w": 160
+  },
+  {
+   "label": "画面",
+   "x": 676,
+   "w": 160
+  }
+ ],
+ "nodes": [
+  {
+   "id": "src-gsc",
+   "col": 0,
+   "row": 0,
+   "label": "Search Console"
+  },
+  {
+   "id": "src-ga4",
+   "col": 0,
+   "row": 1,
+   "label": "GA4"
+  },
+  {
+   "id": "src-urli",
+   "col": 0,
+   "row": 2,
+   "label": "URL検査"
+  },
+  {
+   "id": "src-crawl",
+   "col": 0,
+   "row": 3,
+   "label": "クロール"
+  },
+  {
+   "id": "src-psi",
+   "col": 0,
+   "row": 4,
+   "label": "PageSpeed Insights"
+  },
+  {
+   "id": "src-notion",
+   "col": 0,
+   "row": 5,
+   "label": "変更ログ（Notion）"
+  },
+  {
+   "id": "src-algo",
+   "col": 0,
+   "row": 6,
+   "label": "アップデート情報"
+  },
+  {
+   "id": "src-tag",
+   "col": 0,
+   "row": 7,
+   "label": "独自タグ"
+  },
+  {
+   "id": "in-actions",
+   "col": 1,
+   "row": 1,
+   "label": "GitHub Actions",
+   "sub": "毎日APIから取り込む",
+   "span": 2
+  },
+  {
+   "id": "in-d1",
+   "col": 1,
+   "row": 4,
+   "label": "D1",
+   "sub": "全期間を貯める",
+   "span": 1
+  },
+  {
+   "id": "in-worker",
+   "col": 1,
+   "row": 7,
+   "label": "受け口（Workers）"
+  },
+  {
+   "id": "jd-rules",
+   "col": 2,
+   "row": 1,
+   "label": "判定のルール"
+  },
+  {
+   "id": "jd-check",
+   "col": 2,
+   "row": 2,
+   "label": "サイト検査 13項目"
+  },
+  {
+   "id": "jd-low",
+   "col": 2,
+   "row": 4,
+   "label": "アクセス少ないモード"
+  },
+  {
+   "id": "jd-alert",
+   "col": 2,
+   "row": 5,
+   "label": "変動アラート"
+  },
+  {
+   "id": "sc-site",
+   "col": 3,
+   "row": 1,
+   "label": "サイト画面"
+  },
+  {
+   "id": "sc-page",
+   "col": 3,
+   "row": 2,
+   "label": "ページ画面"
+  },
+  {
+   "id": "sc-heat",
+   "col": 3,
+   "row": 3,
+   "label": "ヒートマップ"
+  },
+  {
+   "id": "sc-req",
+   "col": 3,
+   "row": 5,
+   "label": "修正依頼メーカー"
+  },
+  {
+   "id": "sc-set",
+   "col": 3,
+   "row": 7,
+   "label": "前提・計測設定"
+  }
+ ],
+ "edges": [
+  [
+   "src-gsc",
+   "in-actions"
+  ],
+  [
+   "src-ga4",
+   "in-actions"
+  ],
+  [
+   "src-urli",
+   "in-actions"
+  ],
+  [
+   "src-crawl",
+   "in-actions"
+  ],
+  [
+   "src-psi",
+   "in-actions"
+  ],
+  [
+   "src-notion",
+   "in-actions"
+  ],
+  [
+   "src-algo",
+   "in-actions"
+  ],
+  [
+   "src-tag",
+   "in-worker"
+  ],
+  [
+   "in-actions",
+   "in-d1"
+  ],
+  [
+   "in-worker",
+   "in-d1"
+  ],
+  [
+   "in-d1",
+   "jd-rules"
+  ],
+  [
+   "in-d1",
+   "jd-check"
+  ],
+  [
+   "in-d1",
+   "jd-low"
+  ],
+  [
+   "in-d1",
+   "jd-alert"
+  ],
+  [
+   "jd-rules",
+   "sc-site"
+  ],
+  [
+   "jd-check",
+   "sc-page"
+  ],
+  [
+   "jd-alert",
+   "sc-site"
+  ],
+  [
+   "sc-page",
+   "sc-heat"
+  ],
+  [
+   "sc-heat",
+   "sc-req"
+  ],
+  [
+   "jd-check",
+   "sc-req"
+  ]
+ ],
+ "fog": [
+  {
+   "x": 886,
+   "y": 256,
+   "w": 214,
+   "h": 84
+  },
+  {
+   "x": 886,
+   "y": 360,
+   "w": 214,
+   "h": 84
+  },
+  {
+   "x": 886,
+   "y": 464,
+   "w": 214,
+   "h": 84
+  }
+ ]
+}
