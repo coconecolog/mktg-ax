@@ -14,20 +14,19 @@ import type { Author } from "@/lib/types";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import ContactCta from "@/components/ContactCta.astro";
-import { getAllAuthors } from "@/lib/posts";
+import { getAllAuthors, getAuthorPath } from "@/lib/posts";
 import { toRouteSlug } from "@/lib/routeSlug";
 import { buildAuthorSchema } from "@/lib/schema";
 
 export const getStaticPaths = (() =>
   getAllAuthors().map((author) => ({
-    params: { author: toRouteSlug(author.name) },
+    params: { author: toRouteSlug(author.slug) },
     props: { author },
   }))) satisfies GetStaticPaths;
 
 const { author } = Astro.props as { author: Author };
 
-const authorPath = (name: string) => `/authors/${encodeURIComponent(toRouteSlug(name))}`;
-const authorBasePath = authorPath(author.name);
+const authorBasePath = getAuthorPath(author.name);
 
 const lead = author.catchcopy || author.expertise;
 // 経歴は空行で段落に分ける（1行の改行は段落内の改行として残す）
@@ -175,7 +174,7 @@ const breadcrumbItems = [
     <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
       <div class="grid gap-4">
         {otherAuthors.map((o) => (
-          <a href={authorPath(o.name)} class="flex flex-wrap items-center gap-6 border border-[#dedee2] bg-white px-7 py-6 transition-colors hover:border-ink-950">
+          <a href={getAuthorPath(o.name)} class="flex flex-wrap items-center gap-6 border border-[#dedee2] bg-white px-7 py-6 transition-colors hover:border-ink-950">
             {o.image && <img src={o.image} alt="" class="aspect-square h-[72px] w-[72px] shrink-0 rounded-full object-cover" />}
             <div class="min-w-0 flex-1">
               <p>

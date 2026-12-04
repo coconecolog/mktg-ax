@@ -12,9 +12,8 @@ import Breadcrumb from "@/components/Breadcrumb.astro";
 import ContactCta from "@/components/ContactCta.astro";
 import NotionBlocks from "@/components/NotionBlocks.astro";
 import { getAllResources } from "@/lib/resources";
-import { getAuthorByName, getCategoryPath, getCategorySlug, getTagPath } from "@/lib/posts";
+import { getAuthorByName, getAuthorPath, getCategoryPath, getCategorySlug, getTagPath } from "@/lib/posts";
 import { getAllLibraryTagNames } from "@/lib/library";
-import { toRouteSlug } from "@/lib/routeSlug";
 import { DEFAULT_OG_IMAGE } from "@/consts";
 import { buildFaqSchema, buildResourceSchema } from "@/lib/schema";
 
@@ -210,7 +209,7 @@ const resourceTags = (resource.tags || []).filter((t) => tagPages.has(t));
         {
           author && (
             <a
-              href={`/authors/${encodeURIComponent(toRouteSlug(author.name))}`}
+              href={getAuthorPath(author.name)}
               class="group mt-12 flex items-center gap-3 border-y border-neutral-300 py-3 no-underline"
             >
               {author.image && (

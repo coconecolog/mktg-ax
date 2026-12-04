@@ -35,6 +35,7 @@ function loadCache(): PostsCache {
     // 執筆者一覧（執筆者リストDB）も後から追加したフィールドなので、古いキャッシュにも耐えるようにする
     const authors = (parsed.authors || []).map((a) => ({
       ...a,
+      slug: a.slug || a.name,
       catchcopy: a.catchcopy ?? "",
       tags: a.tags ?? [],
       career: a.career ?? "",
@@ -205,6 +206,12 @@ export function getAllAuthors(): Author[] {
 
 export function getAuthorByName(name: string): Author | undefined {
   return cache.authors.find((a) => a.name === name);
+}
+
+/** 執筆者ページのパス（/authors/{スラッグ}）。執筆者リストDBに無い名前は、名前をそのまま使う。 */
+export function getAuthorPath(name: string): string {
+  const slug = getAuthorByName(name)?.slug || name;
+  return `/authors/${encodeURIComponent(toRouteSlug(slug))}`;
 }
 
 /** 指定執筆者が書いた記事（公開日の新しい順）。 */

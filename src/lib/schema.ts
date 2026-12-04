@@ -1,5 +1,6 @@
 import { SITE_NAME, SITE_NAME_KANA, SITE_NAME_WITH_KANA, SITE_TAGLINE, SITE_URL, SITE_DESCRIPTION } from "@/consts";
 import type { BlockNode, Post } from "./types";
+import { getAuthorPath } from "./posts";
 
 export interface BreadcrumbEntry {
   name: string;
@@ -47,7 +48,7 @@ function organizationRef() {
 // 「誰が書いたか」を検索エンジン・生成AIに結びつける（E-E-A-T）。執筆者が無い記事は運営者を著者にする。
 export function personRef(authorName: string | null | undefined) {
   if (!authorName) return organizationRef();
-  const url = new URL(`/authors/${encodeURIComponent(authorName.replaceAll("/", "／"))}`, SITE_URL).toString();
+  const url = new URL(getAuthorPath(authorName), SITE_URL).toString();
   return { "@type": "Person", "@id": `${url}#person`, name: authorName, url };
 }
 
