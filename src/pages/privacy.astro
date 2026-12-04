@@ -11,7 +11,7 @@ const breadcrumbItems = [
   { name: "個人情報保護方針", href: "/privacy" },
 ];
 
-const lastUpdated = "2026年10月12日";
+const lastUpdated = "2026年12月4日";
 
 const intro = `${SITE_NAME}（以下「当サイト」といいます）は、ご利用いただく皆様の個人情報の重要性を認識し、個人情報の保護に関する法律その他の関連法令等を遵守し、個人情報を適切に取得・利用・管理いたします。`;
 
@@ -67,6 +67,17 @@ const analyticsTools = [
     policyUrl: "https://privacy.microsoft.com/ja-jp/privacystatement",
     optOutLabel: "",
     optOutUrl: "",
+  },
+  {
+    name: "当サイト独自の計測タグ",
+    company: "当サイト（保存先は Cloudflare, Inc. のサービス）",
+    info: "閲覧したページのURL、参照元のドメイン、クリックした位置（ページ内の要素と、その中の位置）、スクロールの深さ、見出しごとの閲覧時間、ページの表示速度、端末の種類と画面の幅、初めての訪問かどうか（ブラウザのローカルストレージに記録）。入力した内容・IPアドレス・検索キーワードは記録しません",
+    purpose: "ページの使いやすさの分析・改善",
+    policyLabel: "",
+    policyUrl: "",
+    optOutLabel: "",
+    optOutUrl: "",
+    optOutText: "ブラウザの「トラッキング拒否」（Global Privacy Control または Do Not Track）を有効にすると、送信しません。",
   },
 ];
 
@@ -140,7 +151,7 @@ const sectionsAfterSecurity = [
     <div class="mt-10">
       <h2 class="text-lg font-bold text-ink-950">4. Cookie・アクセス解析ツールについて</h2>
       <p class="mt-3 leading-relaxed text-neutral-600">
-        当サイトでは、サービス向上のため、以下のアクセス解析ツールを利用しています。これらのツールは、Cookie等を利用して、ご利用者の端末から以下の事業者に情報を送信します。送信される情報は、それだけで特定の個人を識別するものではありません。取得されたデータは、各ツール提供事業者のプライバシーポリシーに基づいて管理されます。
+        当サイトでは、サービス向上のため、以下のアクセス解析ツールを利用しています。これらのツールは、Cookie等を利用して、ご利用者の端末から以下の事業者に情報を送信します。送信される情報は、それだけで特定の個人を識別するものではありません。取得されたデータは、各ツール提供事業者のプライバシーポリシーに基づいて管理されます。当サイト独自の計測タグで取得したデータは、当サイトが本方針に基づいて管理します。
       </p>
       <ul class="mt-3 list-disc space-y-4 pl-5 text-sm leading-relaxed text-neutral-600">
         {
@@ -160,13 +171,15 @@ const sectionsAfterSecurity = [
                   <dt class="inline font-bold text-neutral-700">利用目的：</dt>
                   <dd class="inline">{tool.purpose}</dd>
                 </div>
-                <div>
-                  <dt class="inline font-bold text-neutral-700">詳細：</dt>
-                  <dd class="inline">
-                    <a href={tool.policyUrl} target="_blank" rel="noopener noreferrer" class="text-brand-700 hover:underline">{tool.policyLabel}</a>
-                    をご確認ください。
-                  </dd>
-                </div>
+                {tool.policyUrl && (
+                  <div>
+                    <dt class="inline font-bold text-neutral-700">詳細：</dt>
+                    <dd class="inline">
+                      <a href={tool.policyUrl} target="_blank" rel="noopener noreferrer" class="text-brand-700 hover:underline">{tool.policyLabel}</a>
+                      をご確認ください。
+                    </dd>
+                  </div>
+                )}
                 {tool.optOutUrl && (
                   <div>
                     <dt class="inline font-bold text-neutral-700">送信の停止：</dt>
@@ -174,6 +187,12 @@ const sectionsAfterSecurity = [
                       <a href={tool.optOutUrl} target="_blank" rel="noopener noreferrer" class="text-brand-700 hover:underline">{tool.optOutLabel}</a>
                       で停止できます。
                     </dd>
+                  </div>
+                )}
+                {tool.optOutText && (
+                  <div>
+                    <dt class="inline font-bold text-neutral-700">送信の停止：</dt>
+                    <dd class="inline">{tool.optOutText}</dd>
                   </div>
                 )}
               </dl>

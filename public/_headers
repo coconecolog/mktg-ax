@@ -1,0 +1,4 @@
+# ページを iframe で表示してよい相手を、このサイト自身と WebOpsKit（app.meerkitlab.com）だけにする
+# WebOpsKit のヒートマップは、本物のページを iframe で出して重ねて描く（2026-12-04）
+/*
+  Content-Security-Policy: frame-ancestors 'self' https://app.meerkitlab.com
