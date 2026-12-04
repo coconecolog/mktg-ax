@@ -1,3 +1,28 @@
+// WebOpsKit のヒートマップ用：mk-tag.js のいちばん上に足す（iframe の判定で止まるより前）
+// app.meerkitlab.com の枠の中で開かれたときだけ、ページの高さとクリック場所の位置を返す。計測は送らない
+(function () {
+  var APP = "https://app.meerkitlab.com";
+  if (window.top === window.self) return;
+  window.addEventListener("message", function (e) {
+    if (e.origin !== APP || !e.data || e.data.type !== "mk-heat-req") return;
+    var de = document.documentElement;
+    var rects = {};
+    (e.data.selectors || []).slice(0, 50).forEach(function (s) {
+      try {
+        var el = document.querySelector(s);
+        if (!el) return;
+        var r = el.getBoundingClientRect();
+        rects[s] = { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height };
+      } catch (_) {}
+    });
+    e.source.postMessage(
+      { type: "mk-heat", width: de.clientWidth, height: Math.max(de.scrollHeight, document.body ? document.body.scrollHeight : 0), rects: rects },
+      APP
+    );
+  });
+})();
+
+
 /*
  * MeerKitLab 独自タグ（WebOpsKit）
  * 1ページビューにつき1回だけ、ページを離れるときにまとめて送る。
