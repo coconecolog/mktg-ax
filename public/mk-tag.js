@@ -19,6 +19,15 @@
   } catch (e) {
     return;
   }
+  // 運営者のアクセスは取らない：一度 ?mk-optout=1 を付けて開くと、そのブラウザでは送らなくなる（?mk-optout=0 で戻す）
+  try {
+    var opt = new URLSearchParams(location.search).get("mk-optout");
+    if (opt === "1") localStorage.setItem("mk_optout", "1");
+    if (opt === "0") localStorage.removeItem("mk_optout");
+    if (localStorage.getItem("mk_optout") === "1") return;
+  } catch (e) {
+    /* ローカルストレージが使えないときは続ける */
+  }
   // ブラウザの「トラッキング拒否」を尊重する（個人情報保護方針に記載）
   if (navigator.globalPrivacyControl || navigator.doNotTrack === "1" || window.doNotTrack === "1") return;
   if (navigator.webdriver || /bot|crawler|spider|headless|lighthouse/i.test(navigator.userAgent)) return;
