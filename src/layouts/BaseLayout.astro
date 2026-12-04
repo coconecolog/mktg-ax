@@ -63,6 +63,8 @@ const mergedJsonLd = toolSchema ? [...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd 
       modifiedTime={modifiedTime}
     />
     <Analytics />
+    {/* 独自タグ（WebOpsKit）。ページビューごとに1回、離脱時に app.meerkitlab.com/collect へ送る。中身は public/mk-tag.js */}
+    <script is:inline src="/mk-tag.js" defer data-endpoint="https://app.meerkitlab.com/collect" data-host="meerkitlab.com"></script>
   </head>
   <body class="flex min-h-screen flex-col">
     {
