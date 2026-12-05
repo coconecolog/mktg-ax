@@ -41,7 +41,7 @@ ${section("記事", posts)}
 ${section("無料ダウンロード資料", resources)}
 ## Optional
 
-${[link("無料ツール", "/tools", "登録不要で使える無料ツールの一覧"), link("Lab（記事・資料）", "/lab", "記事とダウンロード資料の一覧"), link("サービスについて", "/service", "運営とサイト名の由来"), ...otherTools].join("\n")}
+${[link("無料ツール", "/tools", "登録不要で使える無料ツールの一覧"), link("Lab（記事・資料）", "/lab", "記事とダウンロード資料の一覧"), link("サービスについて", "/service", "運営とサイト名の由来"), link("全文版（llms-full.txt）", "/llms-full.txt", "記事・資料の本文をまとめたもの"), ...otherTools].join("\n")}
 `;
   return new Response(body.replace(/\n{3,}/g, "\n\n"), {
     headers: { "Content-Type": "text/plain; charset=utf-8" },

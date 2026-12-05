@@ -1,6 +1,10 @@
 import { SITE_NAME, SITE_NAME_KANA, SITE_NAME_WITH_KANA, SITE_TAGLINE, SITE_URL, SITE_DESCRIPTION } from "@/consts";
-import type { BlockNode, Post } from "./types";
-import { getAuthorPath } from "./posts";
+import type { BlockNode, Post, RichTextItem } from "./types";
+import { getAuthorPath, getTagPath } from "./posts";
+import { NOTE_URL, X_URL } from "@/data/social";
+
+// 運営の外部プロフィール（sameAs）。AI・検索エンジンが「同じ運営者のアカウント」だと結びつけるために使う（2026-12-06）。
+const ORGANIZATION_SAME_AS = [X_URL, NOTE_URL];
 
 export interface BreadcrumbEntry {
   name: string;
@@ -41,6 +45,7 @@ function organizationRef() {
     alternateName: SITE_NAME_KANA,
     url: `${SITE_URL}/`,
     logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png`, width: 512, height: 512 },
+    sameAs: ORGANIZATION_SAME_AS,
   };
 }
 
@@ -52,10 +57,53 @@ export function personRef(authorName: string | null | undefined) {
   return { "@type": "Person", "@id": `${url}#person`, name: authorName, url };
 }
 
+// 記事が扱うテーマ（about）。タグ＝タグページ（ピラー）の DefinedTerm と同じ @id にそろえ、記事とテーマを結びつける。
+export function tagTermRef(tagName: string) {
+  const url = new URL(getTagPath(tagName), SITE_URL).toString();
+  return { "@type": "DefinedTerm", "@id": `${url}#term`, name: tagName, url };
+}
+
+// 本文中の外部リンク（出典・参照先）を mentions にする。自サイトへのリンクは除く。多すぎると読みにくいので最大20件。
+function collectExternalLinks(blocks: BlockNode[], out = new Map<string, string>()): Map<string, string> {
+  const siteHost = new URL(SITE_URL).host;
+  const add = (items: RichTextItem[] | undefined) => {
+    for (const r of items || []) {
+      if (!r.href || !/^https?:\/\//.test(r.href)) continue;
+      try {
+        const u = new URL(r.href);
+        if (u.host === siteHost || u.host.endsWith(`.${siteHost}`)) continue;
+        u.hash = "";
+        const key = u.toString();
+        const name = r.text.trim();
+        if (!out.has(key) || (!out.get(key) && name)) out.set(key, name);
+      } catch {
+        /* 不正なURLは無視 */
+      }
+    }
+  };
+  for (const b of blocks) {
+    add(b.richText);
+    for (const row of b.rows || []) for (const cell of row.cells) add(cell);
+    if (b.type === "bookmark" || b.type === "link_preview" || b.type === "embed") {
+      if (b.url && /^https?:\/\//.test(b.url)) add([{ text: b.caption || "", href: b.url } as RichTextItem]);
+    }
+    if (b.children) collectExternalLinks(b.children, out);
+  }
+  return out;
+}
+
+function buildMentions(blocks: BlockNode[] | undefined) {
+  if (!blocks) return [];
+  return [...collectExternalLinks(blocks).entries()]
+    .slice(0, 20)
+    .map(([url, name]) => ({ "@type": "WebPage", url, ...(name ? { name } : {}) }));
+}
+
 export function buildArticleSchema(post: Post, imagePath?: string) {
   const url = new URL(`/lab/blog/${post.slug}`, SITE_URL).toString();
   // 構造化データの image はSVG非対応のため、PNG（OGP画像）を使う
   const imageUrl = imagePath ? new URL(imagePath, SITE_URL).toString() : undefined;
+  const mentions = buildMentions(post.blocks);
 
   return {
     "@context": "https://schema.org",
@@ -69,6 +117,8 @@ export function buildArticleSchema(post: Post, imagePath?: string) {
     inLanguage: "ja",
     ...(post.category ? { articleSection: post.category } : {}),
     ...(post.tags && post.tags.length > 0 ? { keywords: post.tags.join(",") } : {}),
+    ...(post.tags && post.tags.length > 0 ? { about: post.tags.map(tagTermRef) } : {}),
+    ...(mentions.length > 0 ? { mentions } : {}),
     author: personRef(post.author),
     publisher: organizationRef(),
     isPartOf: { "@id": `${SITE_URL}/#website` },
@@ -95,6 +145,7 @@ export function buildOrganizationSchema() {
       alternateName: SITE_NAME_KANA,
       url: homeUrl,
       logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png`, width: 512, height: 512 },
+      sameAs: ORGANIZATION_SAME_AS,
       description,
     },
     {
@@ -107,6 +158,12 @@ export function buildOrganizationSchema() {
       inLanguage: "ja",
       description,
       publisher: { "@id": `${SITE_URL}/#organization` },
+      // サイト内検索（/search?q=）。2026-12-06 追加。
+      potentialAction: {
+        "@type": "SearchAction",
+        target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/search?q={search_term_string}` },
+        "query-input": "required name=search_term_string",
+      },
     },
   ];
 }
@@ -273,6 +330,7 @@ export function buildTagPageSchema(params: {
     isPartOf: { "@id": `${SITE_URL}/#website` },
     about: {
       "@type": "DefinedTerm",
+      "@id": `${url}#term`,
       name: tagName,
       description,
       url,
