@@ -2,64 +2,76 @@
 // 文言を変えたいときは、このファイルの "" の中だけを書き換えてください（index.astro は触らなくてOK）。
 // ・改行したい見出しは、配列 [ "1行目", "2行目" ] の要素を増やす・減らすだけで反映されます。
 // ・href はリンク先のURLです。サイト内なら "/service" のように / から書きます。
-// 2026-12-02：トップを作り直し（Figmaのモック）。
-//   構成：ヒーロー（右に「困っていませんか？」） → 3つの入口（黒い帯） → 困りごとから探す → 新着記事・資料 → 無料ツール → ご要望・ご質問
+// 2026-12-09：新戦略に合わせてコピーと並び順を差し替え（デザインは現行のまま）。
+//   構成：ブランド（ヒーロー） → 課題入口 → 実践記事 → 道具（無料ツール → WebOpsKit） → 運営者情報 → ご要望・ご質問
 
 // ------------------------------------------------------------
 // ヒーロー（ページ最上部）
-// problems は右の「こんなことに、困っていませんか？」の3つ。行を増やす・消すときは { ... }, のまとまりごと操作してください。
+// 2026-12-09：新戦略のブランドコピーに差し替え（正本：notes meerkitlab/now/MK-全体像の見直し_トップページ要素指定.md）
+// ボタンは、実践記事が1本でも公開されたら practiceCtas（ページ内アンカー）に自動で切り替わる。
+// それまでは現行の fallbackCtas を出す（中身のないセクションへ飛ばさないため）。
 // ------------------------------------------------------------
 export const HOME_HERO = {
-  eyebrow: "限られたリソースで成果を出す、企業のWeb担当者へ",
-  titleLines: ["Webサイトを、", "成果につながる資産に"],
+  eyebrow: "ひとり・兼務のWeb担当者のための実践・検証ラボ",
+  titleLines: ["Webの仕事を、もっと簡単に。", "もっと事業の力に。"],
   descriptionLines: [
-    "少人数や兼務でWeb・マーケティングを担う方に、予算とKPIの判断基準を。",
-    "戦略の立案から運用・改善、社内への提案まで、",
-    "施策の優先順位と投資の成果を見える化する実務メディアです。",
+    "サイト改善やアクセス解析、問い合わせ管理。",
+    "実際に試して分かったことを、日々の業務に役立つ知見とツールに。",
   ],
-  primaryCta: { label: "記事・資料を探す", href: "/lab" },
-  secondaryCta: { label: "無料ツールを見る", href: "/tools" },
-  problemsHeading: "こんなことに、困っていませんか？",
-  problems: [
-    { label: "方針を決めたい", title: "KPI、何から決める？", link: { label: "KGI→CSF→KPIの手順と失敗例", href: "/lab/blog/kpi-settings" } },
-    { label: "日々の仕事を進めたい", title: "展示会の名刺、その後どうする？", link: { label: "取り込みから営業への引き継ぎまで", href: "/lab/blog/trade-show-business-card-hubspot" } },
-    { label: "ツールを選びたい", title: "MAツール、どれを選ぶ？", link: { label: "導入数TOP10と、HubSpotを選んだ理由", href: "/lab/blog/ma-tool-ranking" } },
-  ],
+  practiceCtas: {
+    primary: { label: "課題から探す", href: "#issues" },
+    secondary: { label: "実践記事を読む", href: "#practice" },
+  },
+  fallbackCtas: {
+    primary: { label: "記事・資料を探す", href: "/lab" },
+    secondary: { label: "無料ツールを見る", href: "/tools" },
+  },
 };
 
 // ------------------------------------------------------------
-// 3つの入口（ファーストビューの下の黒い帯）
-// icon は src/assets/icons/start-*.svg（article＝記事、resource＝資料、tool＝ツール）
+// 実践記事（主役。最大3件）
+// slug に Notion 記事DBのスラッグを入れ、公開（チェックON）されたものだけ表示される。
+// 1本も公開されていない間は、このセクションも「課題入口」も出さない（空カード・近日公開は出さない）。
+// line は「何を試して、何が分かったか」の1行。公開時に実測で確定して書く。
 // ------------------------------------------------------------
-export const HOME_START = {
-  eyebrow: "START HERE",
-  headingLines: ["いま必要な形で、", "ひとつ進める。"],
-  sub: "読むだけで終わらせない、3つの入口。",
+export const HOME_PRACTICE = {
+  heading: "実際に試して、分かったこと。",
+  label: "実践・検証",
+  articles: [
+    // 例：{ slug: "search-console-pick-pages", line: "選べなかった条件と、選ぶための判断基準" },
+  ] as { slug: string; line: string }[],
+};
+
+// ------------------------------------------------------------
+// 課題入口（4件で固定。実践記事が1本以上公開されてから表示）
+// practiceSlug の記事が公開済みならその記事へ、未公開なら実践記事セクション（#practice）へ。
+// ------------------------------------------------------------
+export const HOME_ISSUE_ENTRIES = {
+  heading: "いまの困りごとから、ひとつ進める。",
   items: [
-    { icon: "article", label: "01 / 記事", title: "まず、知りたい", description: "基本や手順を、実務の例で理解する。", link: { label: "記事を探す", href: "/lab/blog" } },
-    { icon: "resource", label: "02 / 無料資料", title: "手元で、進めたい", description: "テンプレートや比較資料を仕事に使う。", link: { label: "資料を探す", href: "/lab/whitepapers" } },
-    { icon: "tool", label: "03 / 無料ツール", title: "自社で、試したい", description: "診断・試算で判断のヒントを見つける。", link: { label: "3つのツールを見る", href: "/tools" } },
-  ] as { icon: "article" | "resource" | "tool"; label: string; title: string; description: string; link: { label: string; href: string } }[],
+    { title: "何から手をつければいいか分からない", description: "サイト改善の優先順位を、実測から決めた記録", practiceSlug: "" },
+    { title: "数字を見ても、次に何を直すか決められない", description: "表示・順位・反応の数字を、次の行動に変えた判断の記録", practiceSlug: "" },
+    { title: "直した効果を、どう確かめればいいか分からない", description: "修正前後で何を見て、どう判定したかの記録", practiceSlug: "" },
+    { title: "解析と報告に時間がかかりすぎる", description: "抽出・突合・報告の手間を減らした試行錯誤", practiceSlug: "" },
+  ],
 };
 
 // ------------------------------------------------------------
-// 困りごとから探す（カテゴリは Notion から自動。並び順もNotion）
-// questions はカテゴリ名ごとの見出し（問いかけ）と説明文。ここにないカテゴリは、カテゴリ名とNotionの説明文を出します。
+// 運営者情報（文字だけ。顔写真・実名・社名・経歴の詳細は置かない）
 // ------------------------------------------------------------
-export const HOME_ISSUES = {
-  eyebrow: "FIND BY TASK",
-  heading: "いまの困りごとから、探す。",
-  questions: {
-    "戦略・計画": { title: "何から始めればいい？", description: "目標・予算・やることの順番を整理したい。" },
-    "リード獲得": { title: "問い合わせを増やしたい", description: "検索やコンテンツから、見込み顧客を集めたい。" },
-    "ナーチャリング・商談化": { title: "営業につながらない", description: "名刺や問い合わせを、次の商談につなげたい。" },
-    "分析・レポート": { title: "成果をどう伝える？", description: "数字を振り返り、改善や社内報告に使いたい。" },
-  } as Record<string, { title: string; description: string }>,
+export const HOME_ABOUT = {
+  heading: "運営者について",
+  lines: [
+    "2人で運営しています（記事・資料・ツール開発担当と、相方1名）。",
+    "企業のWebサイト運営やデジタルマーケティングに携わってきた経験が土台です。",
+    "知識を実践し、実際にどうなったのかを確かめる。うまくいったことも、失敗したことも、次の判断に役立つ知見として残す。",
+    "繰り返し使える解決方法は、WebOpsKitという道具にしていきます。",
+    "顔出し・実名なしで運営しています。",
+  ],
 };
 
 // ------------------------------------------------------------
-// 新着記事・資料（左に記事、右に資料。それぞれ自動で新しい順に count 件。ここは見出しまわりの文言だけ）
-// 資料のファイル形式は、資料DBの「ファイル形式」を表示。未入力なら資料ファイルの拡張子
+// 新着記事・資料：2026-12-09からトップでは一覧を出さない。postsLink・resourcesLink だけ実践記事セクションの下で使う
 // ------------------------------------------------------------
 export const HOME_LATEST = {
   eyebrow: "ARTICLES & RESOURCES",

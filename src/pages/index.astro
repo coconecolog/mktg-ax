@@ -1,23 +1,17 @@
 ---
 // トップページ。文言・リンクは src/data/home.ts（ツールのカードは src/data/tools.ts の FREE_TOOLS）にまとめています。
-// 2026-12-02：Figmaのモックで作り直し。
-// 構成: ヒーロー（右に「困っていませんか？」） → 3つの入口（黒い帯） → 困りごとから探す → 新着記事・資料 → 無料ツール → ご要望・ご質問
-// ・困りごとから探す: Notionのカテゴリ（並び順）を自動で表示。見出し・説明は HOME_ISSUES.questions。
-// ・新着記事・資料: 左に記事、右に資料を新しい順に自動表示（件数は HOME_LATEST.count）。
+// 2026-12-09：新戦略に合わせてコピーと並び順を差し替え（デザインは2026-12-02のFigmaモックのまま）。
+// 構成: ブランド（ヒーロー） → 課題入口 → 実践記事 → 道具（無料ツール → WebOpsKit） → 運営者情報 → ご要望・ご質問
+// ・実践記事: HOME_PRACTICE.articles のうち公開済みの記事だけ。1本もなければ、実践記事と課題入口は出さない。
+// ・正本: notes meerkitlab/now/MK-全体像の見直し_トップページ要素指定.md
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import WebOpsKitBanner from "@/components/WebOpsKitBanner.astro";
 import ContactCta from "@/components/ContactCta.astro";
 import { getLibraryItems } from "@/lib/library";
-import { getAllCategories, getCategoryPath } from "@/lib/posts";
 import { HOME_TITLE, HOME_META_DESCRIPTION } from "@/consts";
 import { buildOrganizationSchema } from "@/lib/schema";
-import { HOME_HERO, HOME_START, HOME_ISSUES, HOME_LATEST, HOME_TOOLS } from "@/data/home";
+import { HOME_HERO, HOME_PRACTICE, HOME_ISSUE_ENTRIES, HOME_ABOUT, HOME_LATEST, HOME_TOOLS } from "@/data/home";
 import { FREE_TOOLS } from "@/data/tools";
-import iconArticle from "@/assets/icons/start-article.svg?raw";
-import iconResource from "@/assets/icons/start-resource.svg?raw";
-import iconTool from "@/assets/icons/start-tool.svg?raw";
-
-const START_ICONS = { article: iconArticle, resource: iconResource, tool: iconTool };
 
 const organizationSchema = buildOrganizationSchema();
 
@@ -28,31 +22,33 @@ function formatDate(iso: string): string {
   return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`;
 }
 
-// ===== 困りごとから探す =====
-const issueCategories = [...getAllCategories()]
-  .sort((a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER))
-  .map((c) => {
-    const q = HOME_ISSUES.questions[c.name];
-    return {
-      name: c.name,
-      href: getCategoryPath(c.name),
-      title: q?.title ?? c.name,
-      description: q?.description ?? c.description ?? "",
-    };
-  });
+// ===== 実践記事（公開済みのものだけ。最大3件） =====
+const publishedPosts = getLibraryItems("post");
+const practiceArticles = HOME_PRACTICE.articles
+  .map((a) => {
+    const post = publishedPosts.find((p) => p.href === `/lab/blog/${a.slug}`);
+    return post ? { ...post, line: a.line } : null;
+  })
+  .filter((a): a is NonNullable<typeof a> => a !== null)
+  .slice(0, 3);
+const showPractice = practiceArticles.length > 0;
 
-// ===== 新着記事・資料 =====
-const latestPosts = getLibraryItems("post").slice(0, HOME_LATEST.count);
-const latestResources = getLibraryItems("resource").slice(0, HOME_LATEST.count);
+// ===== 課題入口（実践記事があるときだけ） =====
+const issueEntries = HOME_ISSUE_ENTRIES.items.map((item) => {
+  const post = item.practiceSlug ? publishedPosts.find((p) => p.href === `/lab/blog/${item.practiceSlug}`) : undefined;
+  return { ...item, href: post ? post.href : "#practice" };
+});
+
+const heroCtas = showPractice ? HOME_HERO.practiceCtas : HOME_HERO.fallbackCtas;
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 ---
 
 <BaseLayout title={HOME_TITLE} description={HOME_META_DESCRIPTION} ogImage="/open-graph/default.png" pagefindIgnore jsonLd={organizationSchema}>
   <div class="bg-white text-paper-ink">
-    {/* ===== ヒーロー ===== */}
+    {/* ===== ブランド（ヒーロー） ===== */}
     <section>
-      <div class="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-12 md:pb-16 md:pt-20 lg:grid-cols-[minmax(0,1fr)_454px] lg:gap-16">
+      <div class="mx-auto max-w-6xl px-5 pb-16 pt-12 md:pb-16 md:pt-20">
         <div>
           <p class="text-[0.8rem] font-bold text-paper-sub">{HOME_HERO.eyebrow}</p>
           <h1 class="mt-6 text-[2rem] font-bold leading-[1.4] tracking-tight md:text-[3.25rem] md:leading-[1.38]">
@@ -66,85 +62,33 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
             ))}
           </p>
           <div class="mt-8 flex flex-wrap gap-3">
-            <a href={HOME_HERO.primaryCta.href} class="inline-flex min-h-[51px] items-center gap-6 bg-ink-950 px-5 text-sm font-bold text-white transition-colors hover:bg-neutral-800">
-              {HOME_HERO.primaryCta.label}
+            <a href={heroCtas.primary.href} class="inline-flex min-h-[51px] items-center gap-6 bg-ink-950 px-5 text-sm font-bold text-white transition-colors hover:bg-neutral-800">
+              {heroCtas.primary.label}
               <span aria-hidden="true">→</span>
             </a>
-            <a href={HOME_HERO.secondaryCta.href} class="inline-flex min-h-[51px] items-center gap-6 border border-paper-border bg-white px-5 text-sm font-bold transition-colors hover:border-ink-950">
-              {HOME_HERO.secondaryCta.label}
+            <a href={heroCtas.secondary.href} class="inline-flex min-h-[51px] items-center gap-6 border border-paper-border bg-white px-5 text-sm font-bold transition-colors hover:border-ink-950">
+              {heroCtas.secondary.label}
               <span aria-hidden="true">→</span>
             </a>
           </div>
         </div>
-
-        {/* 右：こんなことに、困っていませんか？ */}
-        <div class="border border-[#dedee2] bg-white px-7 pb-7 pt-8">
-          <p class="font-bold">{HOME_HERO.problemsHeading}</p>
-          <ul class="mt-5">
-            {HOME_HERO.problems.map((item, i) => (
-              <li class="border-t border-paper-line py-5 last:pb-0">
-                <p class="text-[0.7rem] font-bold text-paper-sub">
-                  <span class="mr-3">{pad2(i + 1)}</span>{item.label}
-                </p>
-                <p class="mt-2.5 text-lg font-bold leading-snug">{item.title}</p>
-                <a href={item.link.href} class="group mt-2.5 inline-flex items-center gap-4 text-[0.8rem] text-paper-sub hover:text-paper-ink">
-                  <span class="group-hover:underline">{item.link.label}</span>
-                  <span aria-hidden="true">→</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
       </div>
     </section>
 
-    {/* ===== 3つの入口（黒い帯） ===== */}
-    <section class="bg-ink-950 text-white">
-      <div class="mx-auto grid max-w-6xl gap-10 px-5 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] lg:gap-10">
-        <div>
-          <p class="text-[0.7rem] font-bold text-white/70">{HOME_START.eyebrow}</p>
-          <p class="mt-4 text-2xl font-bold leading-[1.5]">
-            {HOME_START.headingLines.map((line) => (
-              <span class="block">{line}</span>
-            ))}
-          </p>
-          <p class="mt-4 text-[0.8rem] text-white/70">{HOME_START.sub}</p>
-        </div>
-        <div class="grid divide-y divide-white/20 sm:grid-cols-3 sm:divide-y-0">
-          {HOME_START.items.map((item) => (
-            <a href={item.link.href} class="group flex flex-col py-5 sm:border-l sm:border-white/20 sm:py-0 sm:pl-5 sm:pr-4">
-              <p class="flex items-center gap-2 text-[0.7rem] font-bold text-white/70">
-                <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center text-white [&>svg]:h-full [&>svg]:w-full" aria-hidden="true" set:html={START_ICONS[item.icon]} />
-                {item.label}
-              </p>
-              <p class="mt-3 text-xl font-bold">{item.title}</p>
-              <p class="mt-3 text-[0.8rem] leading-relaxed text-white/70">{item.description}</p>
-              <span class="mt-auto inline-flex items-center gap-4 pt-5 text-[0.8rem] font-bold">
-                <span class="group-hover:underline">{item.link.label}</span>
-                <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
-              </span>
-            </a>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    {/* ===== 困りごとから探す ===== */}
+    {/* ===== 課題入口（4件。実践記事が1本以上公開されてから表示） ===== */}
     {
-      issueCategories.length > 0 && (
+      showPractice && (
         <section id="issues" class="scroll-mt-20 bg-paper">
           <div class="mx-auto max-w-6xl px-5 py-10 md:pb-14">
-            <p class="text-[0.7rem] font-bold text-paper-sub">{HOME_ISSUES.eyebrow}</p>
-            <h2 class="mt-4 text-2xl font-bold tracking-tight md:text-[2rem]">{HOME_ISSUES.heading}</h2>
+            <h2 class="text-2xl font-bold tracking-tight md:text-[2rem]">{HOME_ISSUE_ENTRIES.heading}</h2>
             <div class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {issueCategories.map((cat, i) => (
-                <a href={cat.href} class="group flex flex-col bg-white p-6">
+              {issueEntries.map((item, i) => (
+                <a href={item.href} class="group flex flex-col bg-white p-6">
                   <p class="text-xs font-bold text-paper-sub">{pad2(i + 1)}</p>
-                  <h3 class="mt-4 text-lg font-bold leading-snug">{cat.title}</h3>
-                  {cat.description && <p class="mt-4 text-sm leading-[1.7] text-paper-sub">{cat.description}</p>}
+                  <h3 class="mt-4 text-lg font-bold leading-snug">{item.title}</h3>
+                  <p class="mt-4 text-sm leading-[1.7] text-paper-sub">{item.description}</p>
                   <span class="mt-auto pt-5">
-                    <span class="flex items-center gap-4 border-t border-paper-line pt-4 text-[0.8rem] font-bold">
-                      <span class="group-hover:underline">{cat.name}</span>
+                    <span class="flex items-center justify-end border-t border-paper-line pt-4 text-[0.8rem] font-bold">
                       <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
                     </span>
                   </span>
@@ -156,69 +100,45 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
       )
     }
 
-    {/* ===== 新着記事・資料（左に記事、右に資料） ===== */}
+    {/* ===== 実践記事（主役。公開済みのものだけ） ===== */}
     {
-      (latestPosts.length > 0 || latestResources.length > 0) && (
-        <section>
+      showPractice && (
+        <section id="practice" class="scroll-mt-20">
           <div class="mx-auto max-w-6xl px-5 pb-16 pt-16">
-            <p class="text-[0.7rem] font-bold text-paper-sub">{HOME_LATEST.eyebrow}</p>
-            <h2 class="mt-4 text-2xl font-bold tracking-tight md:text-[2rem]">{HOME_LATEST.heading}</h2>
-            <div class="mt-9 grid gap-12 md:grid-cols-2 md:gap-12">
-              <div>
-                <h3 class="text-xl font-bold">{HOME_LATEST.postsHeading}</h3>
-                <p class="mt-1.5 text-sm text-paper-sub">{HOME_LATEST.postsSub}</p>
-                <ul class="mt-6">
-                  {latestPosts.map((post) => (
-                    <li class="border-t border-paper-line">
-                      <a href={post.href} class="group block pb-6 pt-4">
-                        <p class="flex flex-wrap items-center gap-x-4 text-xs text-paper-sub">
-                          <span>{formatDate(post.publishedAt)}</span>
-                          {post.readMinutes && (
-                            <>
-                              <span aria-hidden="true">／</span>
-                              <span>読了{post.readMinutes}分</span>
-                            </>
-                          )}
-                        </p>
-                        <p class="mt-3 font-bold leading-[1.75] md:text-[1.05rem]">
-                          <span class="group-hover:underline">{post.title}</span>
-                          <span class="ml-3 inline-block transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
-                        </p>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-                <a href={HOME_LATEST.postsLink.href} class="group inline-flex items-center gap-4 text-sm font-bold">
-                  <span class="group-hover:underline">{HOME_LATEST.postsLink.label}</span>
-                  <span aria-hidden="true">→</span>
-                </a>
-              </div>
-              <div>
-                <h3 class="text-xl font-bold">{HOME_LATEST.resourcesHeading}</h3>
-                <p class="mt-1.5 text-sm text-paper-sub">{HOME_LATEST.resourcesSub}</p>
-                <ul class="mt-6 space-y-4">
-                  {latestResources.map((res) => (
-                    <li>
-                      <a href={res.href} class="group block bg-paper px-6 py-5">
-                        <p class="flex flex-wrap items-center gap-x-4 text-xs font-bold text-paper-sub">
-                          {res.fileFormat && <span>{res.fileFormat}</span>}
-                          {res.fileFormat && res.category && <span aria-hidden="true">／</span>}
-                          {res.category && <span>{res.category}</span>}
-                        </p>
-                        <p class="mt-3 text-lg font-bold leading-snug">
-                          <span class="group-hover:underline">{res.title}</span>
-                          <span class="ml-3 inline-block transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
-                        </p>
-                        {res.description && <p class="mt-3 line-clamp-2 text-[0.8rem] leading-relaxed text-paper-sub">{res.description}</p>}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-                <a href={HOME_LATEST.resourcesLink.href} class="group mt-6 inline-flex items-center gap-4 text-sm font-bold">
-                  <span class="group-hover:underline">{HOME_LATEST.resourcesLink.label}</span>
-                  <span aria-hidden="true">→</span>
-                </a>
-              </div>
+            <h2 class="text-2xl font-bold tracking-tight md:text-[2rem]">{HOME_PRACTICE.heading}</h2>
+            <ul class="mt-9">
+              {practiceArticles.map((post) => (
+                <li class="border-t border-paper-line">
+                  <a href={post.href} class="group block pb-6 pt-4">
+                    <p class="flex flex-wrap items-center gap-x-4 text-xs text-paper-sub">
+                      <span>{formatDate(post.publishedAt)}</span>
+                      <span aria-hidden="true">／</span>
+                      <span class="font-bold">{HOME_PRACTICE.label}</span>
+                      {post.readMinutes && (
+                        <>
+                          <span aria-hidden="true">／</span>
+                          <span>読了{post.readMinutes}分</span>
+                        </>
+                      )}
+                    </p>
+                    <p class="mt-3 font-bold leading-[1.75] md:text-[1.05rem]">
+                      <span class="group-hover:underline">{post.title}</span>
+                      <span class="ml-3 inline-block transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+                    </p>
+                    {post.line && <p class="mt-2 text-sm leading-relaxed text-paper-sub">{post.line}</p>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <div class="mt-4 flex flex-wrap gap-x-10 gap-y-3">
+              <a href={HOME_LATEST.postsLink.href} class="group inline-flex items-center gap-4 text-sm font-bold">
+                <span class="group-hover:underline">{HOME_LATEST.postsLink.label}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <a href={HOME_LATEST.resourcesLink.href} class="group inline-flex items-center gap-4 text-sm font-bold">
+                <span class="group-hover:underline">{HOME_LATEST.resourcesLink.label}</span>
+                <span aria-hidden="true">→</span>
+              </a>
             </div>
           </div>
         </section>
@@ -257,7 +177,19 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
             </a>
           ))}
         </div>
-        <WebOpsKitBanner class="mt-5" />
+        <WebOpsKitBanner class="mt-5" status="開発・検証中" note="いまは運営者の実践・検証に使っています。実践で固まったものから、順に公開します。" />
+      </div>
+    </section>
+
+    {/* ===== 運営者情報（文字だけ） ===== */}
+    <section>
+      <div class="mx-auto max-w-6xl px-5 pb-16 pt-14">
+        <h2 class="text-2xl font-bold tracking-tight md:text-[1.75rem]">{HOME_ABOUT.heading}</h2>
+        <div class="mt-6 max-w-3xl space-y-3 text-[0.95rem] leading-[1.8] text-paper-sub">
+          {HOME_ABOUT.lines.map((line) => (
+            <p>{line}</p>
+          ))}
+        </div>
       </div>
     </section>
   </div>

@@ -2,20 +2,28 @@
 // WebOpsKit（開発中）のティザーページへの帯。/tools・トップ・/service に置く（2026-12-02）。
 // レイアウトは /tools 作り直しモック（claude.ai/artifact/3ZUmnPUqYLDjSyGrmqT9Dv）の「まずはこれ」枠に合わせる。
 // 枠線は薄いグレー。無料ツール（FREE_TOOLS）とは分けて表示し、公開後は「まずはこれ：WebOpsKit」に差し替える。
+// 2026-12-09：トップ用に status（状態バッジ）と note（補足1行）を追加。省略時は従来どおり（/tools・/service は変わらない）。
 interface Props {
   class?: string;
+  status?: string;
+  note?: string;
 }
-const { class: className = "" } = Astro.props;
+const { class: className = "", status, note } = Astro.props;
 ---
 
 <section aria-label="開発中のツール" class={`border border-[#dedee2] bg-white px-6 py-5 ${className}`}>
   <a href="/tools/webopskit" class="group flex flex-wrap items-center justify-between gap-4">
     <div class="min-w-0 flex-[999_1_420px]">
-      <p class="text-[11px] font-bold text-[#74757c]">開発中｜Webマスターのための実務ツール</p>
+      {status ? (
+        <p><span class="inline-block bg-[#f5f5f6] px-2 py-0.5 text-[11px] font-bold text-[#4f5057]">{status}</span></p>
+      ) : (
+        <p class="text-[11px] font-bold text-[#74757c]">開発中｜Webマスターのための実務ツール</p>
+      )}
       <p class="mt-1.5 text-xl font-extrabold text-ink-950 group-hover:underline">WebOpsKit</p>
       <p class="mt-1.5 text-sm leading-[1.7] text-[#4f5057]">
         サーチコンソール・GA4・クロール・ヒートマップを「ページ×日付」で重ね、検査・修正依頼・効果測定まで1つで回す。
       </p>
+      {note && <p class="mt-1.5 text-[13px] leading-[1.7] text-[#74757c]">{note}</p>}
     </div>
     <span class="bg-[#f5f5f6] px-[18px] py-3 text-[13px] font-bold text-[#4f5057] group-hover:text-ink-950">開発の予定を見る →</span>
   </a>
