@@ -1,12 +1,27 @@
-// 記事・資料の分類（2026-12-17〜）。課題6つと施策8つ。
+// 記事・資料の分類（2026-12-17〜）。課題6つと施策11個（A〜Eの5グループ）。
 // name はNotionの選択肢名と完全一致させること（記事DB・資料DBの「課題」、マスタークラスターの「施策」）。
 // slug はURLのクエリ（/lab?issue=…&measure=…）に使う。一度公開したら変えない。
+//   （2026-12-17 施策を8つ→11個に作り直したときだけ、施策のslugを入れ替えた）
 // 並び順は、この配列の順番がそのままサイトの表示順になる。
 
 export interface TaxonomyItem {
   slug: string;
   name: string;
 }
+
+export interface MeasureItem extends TaxonomyItem {
+  /** MEASURE_GROUPS の key */
+  group: string;
+}
+
+/** 施策のグループ。Labの絞り込みでは、この順に列（スマホは段）で並べる */
+export const MEASURE_GROUPS: { key: string; name: string }[] = [
+  { key: "A", name: "戦略・計画" },
+  { key: "B", name: "集客" },
+  { key: "C", name: "育成・商談化" },
+  { key: "D", name: "サイト・分析" },
+  { key: "E", name: "組織・体制" },
+];
 
 /** 課題（読者の困りごと）。記事・資料ごとに複数 */
 export const ISSUES: TaxonomyItem[] = [
@@ -19,15 +34,18 @@ export const ISSUES: TaxonomyItem[] = [
 ];
 
 /** 施策（業務クラスターから自動で決まる）。記事・資料ごとに1つ（複数もあり） */
-export const MEASURES: TaxonomyItem[] = [
-  { slug: "website", name: "Webサイト運用・管理" },
-  { slug: "email", name: "メール配信・管理" },
-  { slug: "sales", name: "営業・販促" },
-  { slug: "efficiency", name: "業務効率化・社内共有" },
-  { slug: "planning", name: "計画・予算" },
-  { slug: "customer", name: "顧客対応・管理" },
-  { slug: "acquisition", name: "集客・認知拡大" },
-  { slug: "analysis", name: "分析・改善" },
+export const MEASURES: MeasureItem[] = [
+  { slug: "strategy", name: "戦略・フレームワーク", group: "A" },
+  { slug: "kpi-budget", name: "KPI・予算", group: "A" },
+  { slug: "seo", name: "SEO・AI検索対策", group: "B" },
+  { slug: "sns", name: "SNS", group: "B" },
+  { slug: "events", name: "展示会・イベント", group: "B" },
+  { slug: "email", name: "メール・MA", group: "C" },
+  { slug: "crm", name: "CRM・営業連携", group: "C" },
+  { slug: "website", name: "サイト運用", group: "D" },
+  { slug: "analysis", name: "アクセス解析", group: "D" },
+  { slug: "team", name: "組織・人材育成", group: "E" },
+  { slug: "outsourcing", name: "外注・パートナー", group: "E" },
 ];
 
 const issueBySlug = new Map(ISSUES.map((i) => [i.slug, i]));
