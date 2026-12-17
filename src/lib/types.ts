@@ -230,6 +230,8 @@ export interface Resource {
   contents?: string;
   /** 「CTA説明文」（2026-11-08）。記事内の資料CTAに出す短い説明。未設定なら空文字（古いキャッシュではundefined） */
   ctaDescription?: string;
+  /** 「Labに掲載」（2026-12-18〜）。オンの資料だけLabトップの無料資料の欄に出す。古いキャッシュではundefined（＝出さない） */
+  labFeatured?: boolean;
   /** 資料DBページ本文のブロック（記事と同じ形式）。見出し・リストなど自由に構成できる可変セクション用。 */
   blocks: BlockNode[];
 }

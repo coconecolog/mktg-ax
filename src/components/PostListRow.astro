@@ -1,5 +1,5 @@
 ---
-// 記事の一覧の1行（2026-12-17）。トップの「新着・実務ガイド」とLabトップの「すべての記事」で同じものを使う。
+// 記事・資料の一覧の1行（2026-12-17）。トップの「新着・実務ガイド」とLabトップの「すべての記事・資料」で同じものを使う。
 // 左にサムネイル（自動生成の16:9をそのまま）、右に施策・課題・日付・タイトル・説明。
 import type { LibraryItem } from "@/lib/library";
 
@@ -23,6 +23,8 @@ const meta = `${formatDate(post.publishedAt)}${post.readMinutes ? ` ・ ${post.r
   </span>
   <span class="min-w-0">
     <span class="flex flex-wrap items-center gap-1.5">
+      {/* 資料はLabトップの「すべての記事・資料」に記事と混ざって並ぶので、資料だと分かる印を先頭に付ける */}
+      {post.kind === "resource" && <span class="bg-ink-950 px-2 py-0.5 text-[0.7rem] font-bold text-white">無料資料{post.fileFormat ? `（${post.fileFormat}）` : ""}</span>}
       {post.measures.map((m) => <span class="bg-neutral-100 px-2 py-0.5 text-[0.7rem] text-neutral-700">{m}</span>)}
       {post.issues.map((issue) => <span class="border border-neutral-300 px-2 py-0.5 text-[0.7rem] text-neutral-700">{issue}</span>)}
       <span class="ml-auto hidden text-[0.7rem] text-neutral-500 sm:inline">{meta}</span>

@@ -34,6 +34,8 @@ export interface LibraryItem {
   fileFormat: string | null;
   /** 資料DBの「CTA説明文」（短い説明。Labトップの資料カードに使う）。記事・未入力は空文字 */
   ctaDescription: string;
+  /** 資料DBの「Labに掲載」。オンの資料だけLabトップの無料資料の欄に出す。記事は常にfalse */
+  labFeatured: boolean;
   typeLabel: string;
   metaLabel: string | null;
   ctaLabel: string;
@@ -81,6 +83,7 @@ function postToItem(post: Post): LibraryItem {
     fileExt: null,
     fileFormat: null,
     ctaDescription: "",
+    labFeatured: false,
     typeLabel: "📝 ブログ記事",
     metaLabel: `◷ 読了${estimateReadMinutes(post)}分`,
     ctaLabel: "記事を読む →",
@@ -107,6 +110,7 @@ function resourceToItem(resource: Resource): LibraryItem {
     fileExt: ext,
     fileFormat: resource.fileFormat || ext,
     ctaDescription: resource.ctaDescription || "",
+    labFeatured: resource.labFeatured === true,
     typeLabel: ext ? `📄 無料資料（${ext}）` : "📄 無料資料",
     metaLabel: null,
     ctaLabel: "無料で資料をもらう",
