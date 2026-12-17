@@ -1,15 +1,14 @@
 ---
 // 無料ツール一覧（/tools）。
 // 2026-12-02：Figmaのモックで作り直し。見出しの右に3つの特長（登録不要・すべて無料・ブラウザで使える）を並べる。
-//   構成：見出し（開発ログ付き） → 開発中のツール → 困りごとから選ぶ（横並びのカード） → 記事・資料へ → よくある質問 → ご要望・ご質問
+//   2026-12-17：見出しをLabトップと同じ形にし、開発ログ・3つの特長・開発中のツールの枠を削除。
+//   構成：見出し → 困りごとから選ぶ（横並びのカード） → 記事・資料へ → よくある質問 → ご要望・ご質問
 // 文言は src/data/tools.ts の FREE_TOOLS（ツール）と TOOLS_PAGE（ページの文言）を編集する。
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import WebOpsKitBanner from "@/components/WebOpsKitBanner.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import ContactCta from "@/components/ContactCta.astro";
 import { buildCollectionPageSchema, buildFaqSchemaFromItems } from "@/lib/schema";
 import { FREE_TOOLS, TOOLS_PAGE } from "@/data/tools";
-import { NOTE_URL, X_URL } from "@/data/social";
 
 const breadcrumbItems = [
   { name: "トップ", href: "/" },
@@ -29,45 +28,20 @@ const faqSchema = buildFaqSchemaFromItems(TOOLS_PAGE.faq.items.map((f) => ({ que
 ---
 
 <BaseLayout title="無料ツール" description={pageDescription} ogImage="/open-graph/tools.png" jsonLd={[toolsSchema, faqSchema]} pagefindIgnore>
-  <div class="bg-white text-paper-ink">
-    <Breadcrumb items={breadcrumbItems} />
-
-    {/* ===== 見出し（右に3つの特長） ===== */}
-    <section class="mx-auto max-w-6xl px-5 pb-14 pt-8">
-      <p class="text-[0.7rem] font-bold text-paper-sub">{TOOLS_PAGE.eyebrow}</p>
-      <div class="mt-5 flex flex-wrap items-end justify-between gap-x-10 gap-y-8">
-        <div class="min-w-0 flex-[999_1_520px]">
-          <h1 class="text-[1.85rem] font-bold leading-snug tracking-tight md:text-[2.75rem]">{TOOLS_PAGE.heading}</h1>
-          <p class="mt-6 text-[0.95rem] leading-[1.8] text-paper-sub">
-            {TOOLS_PAGE.descriptionLines.map((line) => (
-              <span class="lg:block">{line}</span>
-            ))}
-          </p>
-          {/* 開発ログ（2026-12-02：ファーストビューに表示） */}
-          <div class="mt-8">
-            <p class="font-bold">開発ログ</p>
-            <p class="mt-2 text-sm text-paper-sub">作っている様子は、noteで毎週土曜に、Xでは作業した日に公開しています。</p>
-            <div class="mt-4 flex flex-wrap gap-3">
-              <a href={NOTE_URL} class="inline-flex items-center border border-ink-950 bg-white px-5 py-3 text-sm font-bold text-ink-950 hover:bg-neutral-50">noteの開発ログを読む</a>
-              <a href={X_URL} class="inline-flex items-center bg-ink-950 px-5 py-3 text-sm font-bold text-white hover:opacity-90">Xで @MeerKitLab をフォロー</a>
-            </div>
-          </div>
-        </div>
-        <ul class="grid flex-[1_1_400px] grid-cols-3 gap-2">
-          {TOOLS_PAGE.features.map((f) => (
-            <li class="flex min-h-[64px] items-center justify-center whitespace-nowrap bg-paper px-2 py-4 text-center text-sm font-bold leading-snug">{f}</li>
-          ))}
-        </ul>
+  <div class="text-paper-ink">
+    {/* ===== 見出し（2026-12-17：Labトップと同じ形。開発ログ・3つの特長・WebOpsKitの枠は削除） ===== */}
+    <div class="border-b border-neutral-200 bg-neutral-100">
+      <Breadcrumb items={breadcrumbItems} />
+      <div class="mx-auto max-w-6xl px-5 pb-14 pt-4">
+        <h1 class="text-3xl font-bold tracking-tight text-ink-950 sm:text-4xl">{TOOLS_PAGE.heading}</h1>
+        <p class="mt-5 text-sm leading-relaxed text-neutral-600">
+          {TOOLS_PAGE.descriptionLines.map((line) => <span class="lg:block">{line}</span>)}
+        </p>
       </div>
-    </section>
-
-    {/* ===== 開発中のツール（モックの「まずはこれ」枠の位置） ===== */}
-    <div class="mx-auto max-w-6xl px-5 pb-10">
-      <WebOpsKitBanner />
     </div>
 
     {/* ===== 困りごとから選ぶ（2026-12-02：/tools作り直しモックに合わせ、横並びのカード） ===== */}
-    <section class="bg-paper">
+    <section>
       <div class="mx-auto max-w-6xl px-5 pb-12 pt-14">
         <h2 class="text-[1.4rem] font-bold">{TOOLS_PAGE.listHeading}</h2>
         <ul class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
