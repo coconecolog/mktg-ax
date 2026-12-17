@@ -123,7 +123,10 @@ const chip =
                   </span>
                   {res.fileFormat && <span class="text-[0.7rem] text-neutral-500">{res.fileFormat}</span>}
                   <span class="mt-1.5 block font-bold leading-snug text-ink-950 group-hover:underline">{res.title}</span>
-                  {res.description && <span class="mt-2 line-clamp-2 block text-xs leading-relaxed text-neutral-600">{res.description}</span>}
+                  {/* 説明は資料DBの「CTA説明文」（短い説明）。未入力なら「資料説明」を2行まで */}
+                  {(res.ctaDescription || res.description) && (
+                    <span class="mt-2 line-clamp-2 text-xs leading-relaxed text-neutral-600">{res.ctaDescription || res.description}</span>
+                  )}
                   <span class="mt-auto pt-4">
                     <span class="flex items-center justify-center gap-2 border border-neutral-300 bg-white py-2 text-xs font-bold text-ink-950 group-hover:border-ink-950">
                       <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M4 19h16" /></svg>
