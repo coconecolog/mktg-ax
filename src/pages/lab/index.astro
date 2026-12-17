@@ -9,7 +9,7 @@ import Breadcrumb from "@/components/Breadcrumb.astro";
 import PostListRow from "@/components/PostListRow.astro";
 import { getLibraryItems } from "@/lib/library";
 import { LIBRARY_PAGE_SIZE } from "@/consts";
-import { ISSUES, MEASURES, issueSlugs, measureSlugs } from "@/data/taxonomy";
+import { ISSUES, MEASURES, MEASURE_GROUPS, issueSlugs, measureSlugs } from "@/data/taxonomy";
 
 const posts = getLibraryItems("post");
 const resources = getLibraryItems("resource");
@@ -17,6 +17,8 @@ const all = [...posts, ...resources];
 const used = (slugs: (item: (typeof all)[number]) => string[], slug: string) => all.some((item) => slugs(item).includes(slug));
 const issues = ISSUES.filter((i) => used((item) => issueSlugs(item.issues), i.slug));
 const measures = MEASURES.filter((m) => used((item) => measureSlugs(item.measures), m.slug));
+// 施策はグループ（A〜E）ごとに並べる。記事・資料が1件もない施策・グループは出さない
+const measureGroups = MEASURE_GROUPS.map((g) => ({ ...g, items: measures.filter((m) => m.group === g.key) })).filter((g) => g.items.length > 0);
 
 const pageDescription = "「やりたいこと」や「今の困りごと」から、必要な記事と資料をすぐ見つけられます。";
 const breadcrumbItems = [
@@ -55,26 +57,51 @@ const chip =
 
     <div class="mx-auto max-w-6xl px-5 pb-28 pt-14">
       {/* 課題と施策で絞り込む */}
-      <section aria-labelledby="lab-filter" class="border border-neutral-300 bg-neutral-50 p-6 sm:p-8">
-        <div class="border-b border-neutral-200 pb-4">
-          <h2 id="lab-filter" class="flex items-center gap-2 font-bold text-ink-950">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
-            課題と施策で絞り込む
-          </h2>
-        </div>
-        <div class="mt-6 grid gap-8 md:grid-cols-2">
-          <div>
-            <p class="text-xs font-bold text-ink-950">課題から探す（{issues.length}つ）</p>
-            <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="課題で絞り込む">
+      {/* PC：課題を横一列、その下に施策をグループごとの列で並べる。
+          スマホ：見出しのバーで開け閉めする（最初は閉じる）。絞り込み中は件数と選んだ条件（×で外せる）をバーの下に出す */}
+      <section aria-labelledby="lab-filter" class="border border-neutral-300 bg-neutral-50 p-4 sm:p-6 md:p-8">
+        <h2 id="lab-filter" class="font-bold text-ink-950 md:border-b md:border-neutral-200 md:pb-4">
+          <button type="button" data-filter-toggle aria-expanded="false" aria-controls="lab-filter-body" class="flex w-full items-center gap-2 text-left md:pointer-events-none md:cursor-default">
+            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
+            <span data-filter-title>課題と施策で絞り込む</span>
+            <span data-filter-count hidden class="md:hidden"></span>
+            <svg data-filter-chevron class="ml-auto h-4 w-4 shrink-0 transition-transform md:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+        </h2>
+        <div data-filter-active hidden class="mt-3 flex flex-wrap gap-2 md:hidden"></div>
+
+        <div id="lab-filter-body" data-filter-body class="max-md:hidden">
+          <div class="mt-5 md:mt-6">
+            <div class="flex items-center gap-3">
+              <p class="text-xs font-bold text-ink-950">課題から探す（{issues.length}つ）</p>
               <button type="button" data-issue="" aria-pressed="true" class={chip}>すべて</button>
-              {issues.map((i) => <button type="button" data-issue={i.slug} aria-pressed="false" class={chip}>{i.name}</button>)}
+            </div>
+            <div class="mt-3 flex flex-wrap gap-2 xl:flex-nowrap" role="group" aria-label="課題で絞り込む">
+              {issues.map((i) => <button type="button" data-issue={i.slug} aria-pressed="false" class:list={[chip, "whitespace-nowrap"]}>{i.name}</button>)}
             </div>
           </div>
-          <div>
-            <p class="text-xs font-bold text-ink-950">施策から探す（{measures.length}つ）</p>
-            <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="施策で絞り込む">
+
+          <div class="mt-8">
+            <div class="flex items-center gap-3">
+              <p class="text-xs font-bold text-ink-950">施策から探す（{measures.length}つ）</p>
               <button type="button" data-measure="" aria-pressed="true" class={chip}>すべて</button>
-              {measures.map((m) => <button type="button" data-measure={m.slug} aria-pressed="false" class={chip}>{m.name}</button>)}
+            </div>
+            <div
+              class="mt-3 border-y border-neutral-200 md:grid md:[grid-template-columns:repeat(var(--cols),minmax(0,1fr))]"
+              style={`--cols: ${measureGroups.length}`}
+              role="group"
+              aria-label="施策で絞り込む"
+            >
+              {
+                measureGroups.map((g) => (
+                  <div class="border-t border-neutral-200 py-3 first:border-t-0 md:border-l md:border-t-0 md:px-5 md:py-4 md:first:border-l-0 md:first:pl-0">
+                    <p class="text-xs text-neutral-500">{g.key} {g.name}</p>
+                    <div class="mt-2 flex flex-wrap gap-2 md:mt-3 md:flex-col md:items-start">
+                      {g.items.map((m) => <button type="button" data-measure={m.slug} aria-pressed="false" class:list={[chip, "whitespace-nowrap"]}>{m.name}</button>)}
+                    </div>
+                  </div>
+                ))
+              }
             </div>
           </div>
         </div>
@@ -161,6 +188,23 @@ const chip =
     const postEmpty = root.querySelector<HTMLElement>("[data-post-empty]")!;
     const resourceEmpty = root.querySelector<HTMLElement>("[data-resource-empty]")!;
     const pager = root.querySelector<HTMLElement>("[data-pager]")!;
+    // スマホの開け閉め（PCでは常に開いている。CSSの max-md:hidden で制御）
+    const filterToggle = root.querySelector<HTMLButtonElement>("[data-filter-toggle]")!;
+    const filterBody = root.querySelector<HTMLElement>("[data-filter-body]")!;
+    const filterTitle = root.querySelector<HTMLElement>("[data-filter-title]")!;
+    const filterCount = root.querySelector<HTMLElement>("[data-filter-count]")!;
+    const filterChevron = root.querySelector<SVGElement>("[data-filter-chevron]")!;
+    const filterActive = root.querySelector<HTMLElement>("[data-filter-active]")!;
+
+    function setFilterOpen(open: boolean) {
+      filterToggle.setAttribute("aria-expanded", String(open));
+      filterBody.classList.toggle("max-md:hidden", !open);
+      filterChevron.classList.toggle("rotate-180", open);
+    }
+    filterToggle.addEventListener("click", () => {
+      if (matchMedia("(min-width: 48rem)").matches) return;
+      setFilterOpen(filterToggle.getAttribute("aria-expanded") !== "true");
+    });
 
     const valid = (buttons: HTMLButtonElement[], key: "issue" | "measure", value: string) =>
       buttons.some((b) => b.dataset[key] === value) ? value : "";
@@ -231,10 +275,44 @@ const chip =
       if (current < totalPages) pager.append(pageButton("次へ →", current + 1));
     }
 
+    // スマホのバー：絞り込み中は「絞り込み中（n）」と、選んだ条件のチップ（押すと外れる）を出す
+    function renderActive() {
+      const active: { label: string; clear: () => void }[] = [];
+      const issueLabel = issueButtons.find((b) => b.dataset.issue && b.dataset.issue === state.issue)?.textContent?.trim();
+      const measureLabel = measureButtons.find((b) => b.dataset.measure && b.dataset.measure === state.measure)?.textContent?.trim();
+      if (issueLabel) active.push({ label: issueLabel, clear: () => (state.issue = "") });
+      if (measureLabel) active.push({ label: measureLabel, clear: () => (state.measure = "") });
+
+      filterTitle.classList.toggle("max-md:hidden", active.length > 0);
+      filterCount.hidden = active.length === 0;
+      filterCount.textContent = `絞り込み中（${active.length}）`;
+
+      filterActive.replaceChildren();
+      filterActive.hidden = active.length === 0;
+      for (const a of active) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "flex items-center gap-1.5 rounded-full border border-ink-950 bg-white px-3 py-1.5 text-xs text-ink-950";
+        chip.setAttribute("aria-label", `${a.label}の絞り込みを外す`);
+        chip.append(a.label);
+        const x = document.createElement("span");
+        x.textContent = "×";
+        x.setAttribute("aria-hidden", "true");
+        chip.append(x);
+        chip.addEventListener("click", () => {
+          a.clear();
+          state.page = 1;
+          render();
+        });
+        filterActive.append(chip);
+      }
+    }
+
     function render() {
       typeButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.type === state.type)));
       issueButtons.forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.issue || "") === state.issue)));
       measureButtons.forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.measure || "") === state.measure)));
+      renderActive();
 
       const posts = postRows.filter(matches);
       const resources = resourceRows.filter(matches);
