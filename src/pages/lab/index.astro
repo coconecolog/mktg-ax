@@ -113,6 +113,14 @@ const chip =
             resources.map((res) => (
               <li data-row data-issues={issueSlugs(res.issues).join(" ")} data-measures={measureSlugs(res.measures).join(" ")}>
                 <a href={res.href} class="group flex h-full flex-col border border-neutral-300 bg-neutral-50 p-6 hover:border-ink-950">
+                  {/* 表紙（資料PDFの1ページ目を自動キャプチャしたもの）。縦横どちらの資料でも全体が見えるように収める */}
+                  <span class="mb-5 flex aspect-video items-center justify-center overflow-hidden border border-neutral-200 bg-white">
+                    {res.thumbnail ? (
+                      <img src={res.thumbnail} alt="" width="320" height="180" loading="lazy" class="h-full w-full object-cover object-top" />
+                    ) : (
+                      <svg class="h-10 w-10 text-neutral-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M6 21a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 6 3h8l5.5 5.5v11A1.5 1.5 0 0 1 18 21z" /><path d="M14 3v5.5h5.5M8.5 13h7M8.5 17h5" /></svg>
+                    )}
+                  </span>
                   {res.fileFormat && <span class="text-[0.7rem] text-neutral-500">{res.fileFormat}</span>}
                   <span class="mt-1.5 block font-bold leading-snug text-ink-950 group-hover:underline">{res.title}</span>
                   {res.description && <span class="mt-2 line-clamp-2 block text-xs leading-relaxed text-neutral-600">{res.description}</span>}
