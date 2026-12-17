@@ -38,10 +38,10 @@ const chip =
   <div data-lab data-page-size={LIBRARY_PAGE_SIZE}>
     <div class="border-b border-neutral-200 bg-neutral-100">
       <Breadcrumb items={breadcrumbItems} />
-      <div class="mx-auto flex max-w-6xl flex-col gap-6 px-5 pb-8 pt-2 md:flex-row md:items-end md:justify-between">
+      <div class="mx-auto flex max-w-6xl flex-col gap-6 px-5 pb-14 pt-4 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 class="text-3xl font-bold tracking-tight text-ink-950 sm:text-4xl">Lab（記事・資料）</h1>
-          <p class="mt-3 text-sm text-neutral-600">{pageDescription}</p>
+          <p class="mt-5 text-sm text-neutral-600">{pageDescription}</p>
         </div>
         <div class="inline-flex shrink-0 self-start border border-neutral-300 bg-white p-1 md:self-auto" role="group" aria-label="表示する種類">
           {segments.map((s) => (
@@ -53,26 +53,26 @@ const chip =
       </div>
     </div>
 
-    <div class="mx-auto max-w-6xl px-5 pb-16 pt-10">
+    <div class="mx-auto max-w-6xl px-5 pb-28 pt-14">
       {/* 課題と施策で絞り込む */}
-      <section aria-labelledby="lab-filter" class="border border-neutral-300 bg-neutral-50 p-5 sm:p-6">
+      <section aria-labelledby="lab-filter" class="border border-neutral-300 bg-neutral-50 p-6 sm:p-8">
         <div class="border-b border-neutral-200 pb-4">
           <h2 id="lab-filter" class="flex items-center gap-2 font-bold text-ink-950">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
             課題と施策で絞り込む
           </h2>
         </div>
-        <div class="mt-4 grid gap-6 md:grid-cols-2">
+        <div class="mt-6 grid gap-8 md:grid-cols-2">
           <div>
             <p class="text-xs font-bold text-ink-950">課題から探す（{issues.length}つ）</p>
-            <div class="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="課題で絞り込む">
+            <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="課題で絞り込む">
               <button type="button" data-issue="" aria-pressed="true" class={chip}>すべて</button>
               {issues.map((i) => <button type="button" data-issue={i.slug} aria-pressed="false" class={chip}>{i.name}</button>)}
             </div>
           </div>
           <div>
             <p class="text-xs font-bold text-ink-950">施策から探す（{measures.length}つ）</p>
-            <div class="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="施策で絞り込む">
+            <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="施策で絞り込む">
               <button type="button" data-measure="" aria-pressed="true" class={chip}>すべて</button>
               {measures.map((m) => <button type="button" data-measure={m.slug} aria-pressed="false" class={chip}>{m.name}</button>)}
             </div>
@@ -81,7 +81,7 @@ const chip =
       </section>
 
       {/* すべての記事 */}
-      <section aria-labelledby="lab-posts" class="mt-12" data-section="post">
+      <section aria-labelledby="lab-posts" class="mt-16" data-section="post">
         <div class="flex items-end justify-between gap-3 border-b border-neutral-400 pb-4">
           <h2 id="lab-posts" class="text-2xl font-bold tracking-tight text-ink-950">すべての記事</h2>
           <p class="text-xs text-neutral-600" data-post-status aria-live="polite">全{posts.length}件を表示中</p>
@@ -96,11 +96,11 @@ const chip =
           }
         </ul>
         <p data-post-empty hidden class="py-12 text-center text-sm text-neutral-600">条件に合う記事はありません。課題や施策を変えてお試しください。</p>
-        <nav data-pager aria-label="記事のページ送り" class="mt-8 flex flex-wrap items-center justify-center gap-2 text-sm"></nav>
+        <nav data-pager aria-label="記事のページ送り" class="mt-10 flex flex-wrap items-center justify-center gap-2 text-sm"></nav>
       </section>
 
       {/* そのまま使える無料資料 */}
-      <section aria-labelledby="lab-resources" class="mt-14" data-section="resource">
+      <section aria-labelledby="lab-resources" class="mt-20" data-section="resource">
         <div class="flex items-end justify-between gap-3 border-b border-neutral-300 pb-4">
           <h2 id="lab-resources" class="flex items-center gap-2 text-2xl font-bold tracking-tight text-ink-950">
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9a1.5 1.5 0 0 0-1.5-1.5h-7.2L10 5H4.5A1.5 1.5 0 0 0 3 6.5z" /><path d="M3 11h18" /></svg>
@@ -108,11 +108,11 @@ const chip =
           </h2>
           <p class="shrink-0 text-xs text-neutral-600" data-resource-status aria-live="polite">全{resources.length}件</p>
         </div>
-        <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-resource-list>
+        <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-resource-list>
           {
             resources.map((res) => (
               <li data-row data-issues={issueSlugs(res.issues).join(" ")} data-measures={measureSlugs(res.measures).join(" ")}>
-                <a href={res.href} class="group flex h-full flex-col border border-neutral-300 bg-neutral-50 p-5 hover:border-ink-950">
+                <a href={res.href} class="group flex h-full flex-col border border-neutral-300 bg-neutral-50 p-6 hover:border-ink-950">
                   {res.fileFormat && <span class="text-[0.7rem] text-neutral-500">{res.fileFormat}</span>}
                   <span class="mt-1.5 block font-bold leading-snug text-ink-950 group-hover:underline">{res.title}</span>
                   {res.description && <span class="mt-2 line-clamp-2 block text-xs leading-relaxed text-neutral-600">{res.description}</span>}
