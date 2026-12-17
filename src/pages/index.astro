@@ -4,6 +4,7 @@
 // ・課題のボタン：押すと新着・実務ガイドをその課題の記事だけにする（ページ内のJS。課題は src/data/taxonomy.ts）
 // ・「一通り読んでできる・実務シリーズ」はフェーズ2（Notionにシリーズを持たせてから）
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostListRow from "@/components/PostListRow.astro";
 import { getLibraryItems } from "@/lib/library";
 import { HOME_TITLE, HOME_META_DESCRIPTION } from "@/consts";
 import { buildOrganizationSchema } from "@/lib/schema";
@@ -13,12 +14,6 @@ import { ISSUES, issueSlugs } from "@/data/taxonomy";
 
 const organizationSchema = buildOrganizationSchema();
 
-function formatDate(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`;
-}
 
 // 記事は全件をHTMLに入れ、表示する件数（HOME_LATEST.count）だけをJSで出す。課題で絞り込んでも新しい順に count 件まで
 const posts = getLibraryItems("post");
@@ -75,7 +70,7 @@ const toolIcons = [
 
   {/* ===== 課題で絞り込む帯 ===== */}
   <div class="border-b border-neutral-200 bg-white" data-home-filter>
-    <div class="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-4 md:flex-row md:items-center md:justify-between">
+    <div class="mx-auto max-w-6xl px-5 py-4">
       <div class="flex flex-wrap gap-2" role="group" aria-label="課題で絞り込む">
         <button type="button" data-issue="" aria-pressed="true" class="border border-neutral-300 bg-white px-3.5 py-2 text-xs font-bold text-ink-950 transition-colors aria-pressed:border-ink-950 aria-pressed:bg-ink-950 aria-pressed:text-white">すべて</button>
         {
@@ -86,7 +81,6 @@ const toolIcons = [
           ))
         }
       </div>
-      <p class="shrink-0 text-xs text-neutral-600" data-status aria-live="polite">{Math.min(HOME_LATEST.count, posts.length)}件を表示中</p>
     </div>
   </div>
 
@@ -106,26 +100,7 @@ const toolIcons = [
         {
           posts.map((post, i) => (
             <li data-row data-issues={issueSlugs(post.issues).join(" ")} hidden={i >= HOME_LATEST.count} class="border-b border-neutral-200">
-              <a href={post.href} class="group grid grid-cols-[96px_minmax(0,1fr)] gap-4 py-4 sm:grid-cols-[128px_minmax(0,1fr)_auto] sm:gap-5">
-                <span class="block aspect-[4/3] overflow-hidden bg-neutral-100">
-                  {post.thumbnail && <img src={post.thumbnail} alt="" width="128" height="96" loading="lazy" class="h-full w-full object-cover object-left" />}
-                </span>
-                <span class="min-w-0">
-                  <span class="flex flex-wrap items-center gap-1.5">
-                    {post.measures.map((m) => <span class="bg-neutral-100 px-2 py-0.5 text-[0.7rem] text-neutral-700">{m}</span>)}
-                    {post.issues.slice(0, 1).map((issue) => <span class="border border-neutral-300 px-2 py-0.5 text-[0.7rem] text-neutral-700">{issue}</span>)}
-                    <span class="ml-auto hidden text-[0.7rem] text-neutral-500 sm:inline">
-                      {formatDate(post.publishedAt)}{post.readMinutes && ` ・ ${post.readMinutes}分`}
-                    </span>
-                  </span>
-                  <span class="mt-2 block font-bold leading-snug text-ink-950 group-hover:underline md:text-[1.05rem]">{post.title}</span>
-                  {post.description && <span class="mt-1.5 line-clamp-1 hidden text-xs text-neutral-600 sm:block">{post.description}</span>}
-                  <span class="mt-1.5 block text-[0.7rem] text-neutral-500 sm:hidden">
-                    {formatDate(post.publishedAt)}{post.readMinutes && ` ・ ${post.readMinutes}分`}
-                  </span>
-                </span>
-                <span class="hidden self-center text-lg text-ink-950 transition-transform group-hover:translate-x-1 sm:block" aria-hidden="true">→</span>
-              </a>
+              <PostListRow post={post} />
             </li>
           ))
         }
@@ -218,7 +193,6 @@ const toolIcons = [
   const bar = document.querySelector<HTMLElement>("[data-home-filter]");
   const rows = Array.from(document.querySelectorAll<HTMLElement>("[data-row]"));
   const empty = document.querySelector<HTMLElement>("[data-empty]");
-  const status = bar?.querySelector<HTMLElement>("[data-status]");
   const buttons = Array.from(bar?.querySelectorAll<HTMLButtonElement>("[data-issue]") ?? []);
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-list-link], [data-more-link]"));
 
@@ -228,7 +202,6 @@ const toolIcons = [
     rows.forEach((row) => (row.hidden = !shown.has(row)));
     buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.issue === issue)));
     if (empty) empty.hidden = matched.length > 0;
-    if (status) status.textContent = issue ? `${matched.length}件中 ${shown.size}件を表示中` : `${shown.size}件を表示中`;
     const href = issue ? `/lab?type=post&issue=${issue}` : "/lab?type=post";
     links.forEach((a) => (a.href = href));
   }

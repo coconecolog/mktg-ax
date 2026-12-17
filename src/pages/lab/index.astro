@@ -6,6 +6,7 @@
 // 旧カテゴリ・タグのページは残しているが、ここからはリンクしない（2026-12-17決定）。
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
+import PostListRow from "@/components/PostListRow.astro";
 import { getLibraryItems } from "@/lib/library";
 import { LIBRARY_PAGE_SIZE } from "@/consts";
 import { ISSUES, MEASURES, issueSlugs, measureSlugs } from "@/data/taxonomy";
@@ -23,12 +24,6 @@ const breadcrumbItems = [
   { name: "Lab（記事・資料）", href: "/lab" },
 ];
 
-function formatDate(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`;
-}
 
 const segments = [
   { key: "all", label: "すべて" },
@@ -61,12 +56,11 @@ const chip =
     <div class="mx-auto max-w-6xl px-5 pb-16 pt-10">
       {/* 課題と施策で絞り込む */}
       <section aria-labelledby="lab-filter" class="border border-neutral-300 bg-neutral-50 p-5 sm:p-6">
-        <div class="flex items-center justify-between gap-3 border-b border-neutral-200 pb-4">
+        <div class="border-b border-neutral-200 pb-4">
           <h2 id="lab-filter" class="flex items-center gap-2 font-bold text-ink-950">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
             課題と施策で絞り込む
           </h2>
-          <p class="text-xs text-neutral-600" data-filter-count aria-live="polite">全{all.length}件が該当</p>
         </div>
         <div class="mt-4 grid gap-6 md:grid-cols-2">
           <div>
@@ -88,29 +82,15 @@ const chip =
 
       {/* すべての記事 */}
       <section aria-labelledby="lab-posts" class="mt-12" data-section="post">
-        <div class="flex items-end justify-between gap-3 border-b border-neutral-300 pb-4">
+        <div class="flex items-end justify-between gap-3 border-b border-neutral-400 pb-4">
           <h2 id="lab-posts" class="text-2xl font-bold tracking-tight text-ink-950">すべての記事</h2>
           <p class="text-xs text-neutral-600" data-post-status aria-live="polite">全{posts.length}件を表示中</p>
         </div>
-        <ul class="mt-4 grid gap-4 md:grid-cols-2" data-post-list>
+        <ul class="border-b border-neutral-200" data-post-list>
           {
             posts.map((post, i) => (
-              <li data-row data-issues={issueSlugs(post.issues).join(" ")} data-measures={measureSlugs(post.measures).join(" ")} hidden={i >= LIBRARY_PAGE_SIZE}>
-                <a href={post.href} class="group grid h-full grid-cols-[96px_minmax(0,1fr)] gap-4 border border-neutral-300 bg-white p-4 hover:border-ink-950 sm:grid-cols-[128px_minmax(0,1fr)]">
-                  <span class="block aspect-[4/3] self-start overflow-hidden bg-neutral-100">
-                    {post.thumbnail && <img src={post.thumbnail} alt="" width="128" height="96" loading="lazy" class="h-full w-full object-cover object-left" />}
-                  </span>
-                  <span class="min-w-0">
-                    <span class="block font-mono text-[0.7rem] text-neutral-500">
-                      {formatDate(post.publishedAt)}{post.readMinutes && ` ・ ${post.readMinutes}分`}
-                    </span>
-                    <span class="mt-1.5 block font-bold leading-snug text-ink-950 group-hover:underline">{post.title}</span>
-                    <span class="mt-2.5 flex flex-wrap gap-1.5">
-                      {post.issues.map((name) => <span class="bg-neutral-100 px-2 py-0.5 text-[0.7rem] text-neutral-700">課題：{name}</span>)}
-                      {post.measures.map((name) => <span class="border border-neutral-300 px-2 py-0.5 text-[0.7rem] text-neutral-700">施策：{name}</span>)}
-                    </span>
-                  </span>
-                </a>
+              <li data-row data-issues={issueSlugs(post.issues).join(" ")} data-measures={measureSlugs(post.measures).join(" ")} hidden={i >= LIBRARY_PAGE_SIZE} class="border-t border-neutral-200 first:border-t-0">
+                <PostListRow post={post} />
               </li>
             ))
           }
@@ -165,7 +145,6 @@ const chip =
     const measureButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-measure]"));
     const postSection = root.querySelector<HTMLElement>('[data-section="post"]')!;
     const resourceSection = root.querySelector<HTMLElement>('[data-section="resource"]')!;
-    const filterCount = root.querySelector<HTMLElement>("[data-filter-count]")!;
     const postStatus = root.querySelector<HTMLElement>("[data-post-status]")!;
     const resourceStatus = root.querySelector<HTMLElement>("[data-resource-status]")!;
     const postEmpty = root.querySelector<HTMLElement>("[data-post-empty]")!;
@@ -252,7 +231,6 @@ const chip =
       const showResources = state.type !== "post";
       postSection.hidden = !showPosts;
       resourceSection.hidden = !showResources;
-      filterCount.textContent = `全${(showPosts ? posts.length : 0) + (showResources ? resources.length : 0)}件が該当`;
 
       const totalPages = Math.max(1, Math.ceil(posts.length / pageSize));
       state.page = Math.min(state.page, totalPages);
