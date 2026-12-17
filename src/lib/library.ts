@@ -3,6 +3,7 @@
 import { getAllPosts, getSubcategoriesByCategory, getSubcategoryAnchor, getTagByName } from "./posts";
 import { getAllResources } from "./resources";
 import { getToolById } from "./tools";
+import { knownIssues, knownMeasures } from "@/data/taxonomy";
 import type { BlockNode, Post, Resource, Subcategory, Tool } from "./types";
 
 export type LibraryKind = "post" | "resource";
@@ -20,6 +21,9 @@ export interface LibraryItem {
   categories: string[];
   /** サブカテゴリのページID（複数可） */
   subcategoryIds: string[];
+  /** 課題・施策の名前（2026-12-17〜の分類。src/data/taxonomy.ts の一覧にあるものだけ、表示順） */
+  issues: string[];
+  measures: string[];
   publishedAt: string;
   thumbnail: string | null;
   /** 記事の読了目安（分）。資料はnull */
@@ -67,6 +71,8 @@ function postToItem(post: Post): LibraryItem {
     category: post.category,
     categories: post.categories,
     subcategoryIds: post.subcategoryIds || [],
+    issues: knownIssues(post.issues).map((i) => i.name),
+    measures: knownMeasures(post.measures).map((m) => m.name),
     publishedAt: post.publishedAt,
     thumbnail: post.thumbnail,
     readMinutes: estimateReadMinutes(post),
@@ -90,6 +96,8 @@ function resourceToItem(resource: Resource): LibraryItem {
     category: resource.category,
     categories: resource.category ? [resource.category] : [],
     subcategoryIds: resource.subcategoryIds || [],
+    issues: knownIssues(resource.issues).map((i) => i.name),
+    measures: knownMeasures(resource.measures).map((m) => m.name),
     publishedAt: resource.publishedAt,
     thumbnail: resource.thumbnail,
     readMinutes: null,

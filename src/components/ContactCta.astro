@@ -25,7 +25,8 @@ interface Props {
 const { heading = HOME_REQUEST.heading, description = HOME_REQUEST.description, showSiteIndex = true, tags = [], tagsHeading, tagsOnPc = false, variant = "default" } = Astro.props;
 ---
 
-{showSiteIndex && <SiteIndex tags={tags} tagsHeading={tagsHeading} tagsOnPc={tagsOnPc} />}
+{/* 2026-12-17：カテゴリ一覧・タグ一覧（SiteIndex）は出さない（旧カテゴリ・タグのページへはリンクしない） */}
+{showSiteIndex && false && <SiteIndex tags={tags} tagsHeading={tagsHeading} tagsOnPc={tagsOnPc} />}
 
 {variant === "simple" ? (
 <section class="bg-paper text-paper-ink">

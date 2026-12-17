@@ -23,6 +23,8 @@ import {
   getDateISO,
   getNumber,
   getRelationIds,
+  getMultiSelectNames,
+  getRollupSelectNames,
   resolveSlug,
   makeAnchorFactory,
   transformBlocks,
@@ -126,6 +128,9 @@ async function main() {
     const category =
       subcategoryIds.map((id) => subcategoryParent.get(id)).find(Boolean) ||
       (await getFirstRelationName(token, page, RESOURCE_PROP.category));
+    // 課題・施策（2026-12-17〜の分類）。記事DBと同じ
+    const issues = getMultiSelectNames(page, RESOURCE_PROP.issues);
+    const measures = getRollupSelectNames(page, RESOURCE_PROP.measures);
     // 執筆者は「執筆者リスト」DBとのリレーション（単一選択想定）。記事DBと同じ考え方。
     const author = await getFirstRelationName(token, page, RESOURCE_PROP.author);
     const publishedAt = getDateISO(page, RESOURCE_PROP.publishedAt) || page.created_time;
@@ -179,6 +184,8 @@ async function main() {
       mainTag,
       category,
       subcategoryIds,
+      issues,
+      measures,
       author,
       targetToc,
       publishedAt,

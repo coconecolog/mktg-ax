@@ -48,6 +48,10 @@ export interface Post {
   categories: string[];
   /** 「サブカテゴリ」リレーション（マスターサブカテゴリDB）のページID（複数可）。Subcategory.id と突き合わせる。古いキャッシュではundefined */
   subcategoryIds?: string[];
+  /** 「課題」（2026-12-17〜。マルチセレクト）。古いキャッシュではundefined */
+  issues?: string[];
+  /** 「施策」（2026-12-17〜。業務クラスターからのロールアップ）。古いキャッシュではundefined */
+  measures?: string[];
   /** 「執筆者リスト」DBとのリレーションから解決した執筆者名（単一選択想定。未設定ならnull）。 */
   author: string | null;
   /** 「CTA資料」リレーション（資料DB）の先頭1件のページID。Resource.id と突き合わせて記事末尾の資料DLのCTAを表示する。未設定ならnull（CTA非表示）。 */
@@ -198,6 +202,10 @@ export interface Resource {
   category: string | null;
   /** 「サブカテゴリ」リレーション（マスターサブカテゴリDB）のページID（複数可）。古いキャッシュではundefined */
   subcategoryIds?: string[];
+  /** 「課題」（2026-12-17〜。マルチセレクト）。古いキャッシュではundefined */
+  issues?: string[];
+  /** 「施策」（2026-12-17〜。業務クラスターからのロールアップ）。古いキャッシュではundefined */
+  measures?: string[];
   /** 「執筆者リスト」DBとのリレーションから解決した執筆者名（単一選択想定。未設定ならnull）。 */
   author: string | null;
   /** 「ターゲット・目次」を1行ずつに分割した配列。1行目を見出し、2行目以降を箇条書きとして表示する。 */

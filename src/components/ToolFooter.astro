@@ -50,7 +50,7 @@ const LABEL = {
 
 <div class="print:hidden">
 {
-  toolTags.length > 0 && (
+  false && toolTags.length > 0 && (
     <nav class="mx-auto max-w-6xl px-5 pt-12" aria-label="このツールのタグ">
       <p class="text-xs font-bold tracking-wide text-neutral-500">このツールのタグ</p>
       <ul class="mt-3 flex flex-wrap gap-2">
@@ -152,8 +152,8 @@ const LABEL = {
             ))}
           </ul>
           <p class="mt-6 text-right">
-            <a href={labCategory ? getCategoryPath(labCategory) : "/lab"} class="text-sm font-bold text-ink-950 underline underline-offset-4 hover:opacity-70">
-              {labCategory ? `${labCategory}の記事・資料をすべて見る` : "すべての記事・資料を見る"} →
+            <a href="/lab" class="text-sm font-bold text-ink-950 underline underline-offset-4 hover:opacity-70">
+              すべての記事・資料を見る →
             </a>
           </p>
         </>

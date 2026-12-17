@@ -108,7 +108,7 @@ const TOPIC_DESCRIPTIONS: [string, string][] = [
 const topics = categories.map((c, i) => ({
   number: String(i + 1).padStart(2, "0"),
   name: c.name,
-  href: getCategoryPath(c.name),
+  href: "/lab",
   meerkat: getCategoryMeerkat(c.name),
   description:
     TOPIC_DESCRIPTIONS.find(([word]) => c.name.includes(word))?.[1] ?? (c.description || "").split("\n")[0],
@@ -272,7 +272,7 @@ const heroMeerkats = ALL_MEERKATS.slice(0, 3);
                 <p class="mt-3 text-[13px] leading-[1.9] text-[#4f5057]">{featuredCopy.output.body}</p>
               </div>
             )}
-            <a href={getCategoryPath(featuredCategory.name)} class="mt-6 inline-block text-sm font-bold text-ink-950 hover:underline">
+            <a href="/lab" class="mt-6 inline-block text-sm font-bold text-ink-950 hover:underline">
               {featuredCategory.name}の記事・資料をすべて見る<span class="ml-2" aria-hidden="true">→</span>
             </a>
           </div>

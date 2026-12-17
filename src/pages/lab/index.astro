@@ -1,247 +1,212 @@
 ---
-// Lab（記事・資料）トップ（2026-10-12リニューアル、2026-11-02 右ナビを廃止して1カラム化）。
-// 上から：H1エリア（右寄せでミーアキャット public/images/logo/meerkat-symbol.svg）
-// →「カテゴリから探す」（カテゴリトップへの導線）
-// →「Kitで分析する」（カテゴリの下の薄いグレー枠のレコメンド。メインのKit 3つ＝src/data/tools.ts の MAIN_KITS。カード全体がリンク）
-// →「すべての記事・資料」… 全件をページに載せ、検索・形式・カテゴリ・並び順・ページ送りをページ内のJSで行う。
-// 絞り込みの状態はURLのクエリ（?type=post&category=strategy&q=…&sort=old&page=2）に反映するので、
-// 「記事だけ」「資料だけ」の一覧へも /lab?type=post・/lab?type=resource でリンクできる。
-// 旧URL（/library・/library/2・/library/blog・/library/resources）は public/_redirects でここへ301転送している。
+// Lab（記事・資料）トップ（2026-12-17 ブログ型リニューアル。Figmaのモック）。
+// 上から：H1と「すべて／記事のみ／無料資料のみ」→ 課題と施策で絞り込む枠 → すべての記事（2列カード・ページ送り）→ そのまま使える無料資料（3列）
+// 絞り込みはページ内のJS。状態はURLのクエリと同期する（/lab?type=post&issue=numbers&measure=analysis&page=2）。
+//   type=post で記事のみ、type=resource で無料資料のみ。課題・施策のslugは src/data/taxonomy.ts。
+// 旧カテゴリ・タグのページは残しているが、ここからはリンクしない（2026-12-17決定）。
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
-import ContactCta from "@/components/ContactCta.astro";
-import LabRow from "@/components/LabRow.astro";
-import { getAllTagNamesByCount, getLibraryItems } from "@/lib/library";
-import { getAllCategories, getCategoryPath, getCategorySlug } from "@/lib/posts";
-import { KIT_GROUPS, MAIN_KITS } from "@/data/tools";
+import { getLibraryItems } from "@/lib/library";
 import { LIBRARY_PAGE_SIZE } from "@/consts";
+import { ISSUES, MEASURES, issueSlugs, measureSlugs } from "@/data/taxonomy";
 
-const items = getLibraryItems("all");
-const postCount = items.filter((item) => item.kind === "post").length;
-const counts = { all: items.length, post: postCount, resource: items.length - postCount };
+const posts = getLibraryItems("post");
+const resources = getLibraryItems("resource");
+const all = [...posts, ...resources];
+const used = (slugs: (item: (typeof all)[number]) => string[], slug: string) => all.some((item) => slugs(item).includes(slug));
+const issues = ISSUES.filter((i) => used((item) => issueSlugs(item.issues), i.slug));
+const measures = MEASURES.filter((m) => used((item) => measureSlugs(item.measures), m.slug));
 
-const categories = getAllCategories().map((c) => ({
-  name: c.name,
-  slug: getCategorySlug(c.name),
-  path: getCategoryPath(c.name),
-}));
-
-// 「Kitで分析する」：メインのKit（SEO月次分析Kit・施策効果診断Kit・KPI妥当性診断Kit。2026-11-15 src/data/tools.ts の MAIN_KITS）
-const allKits = KIT_GROUPS.flatMap((g) => g.kits);
-const checkKits = MAIN_KITS.map((m) => allKits.find((k) => k.href === m.href)).filter((k) => !!k);
-
-const filters = [
-  { key: "all", label: "すべて", count: counts.all },
-  { key: "post", label: "記事", count: counts.post },
-  { key: "resource", label: "無料資料", count: counts.resource },
-];
-
-const pageDescription =
-  "業務に直結するノウハウ記事（ブログ）と、社内提案や設計にそのまま使える無料テンプレート・ホワイトペーパーを一括検索できます。";
-
+const pageDescription = "「やりたいこと」や「今の困りごと」から、必要な記事と資料をすぐ見つけられます。";
 const breadcrumbItems = [
   { name: "トップ", href: "/" },
   { name: "Lab（記事・資料）", href: "/lab" },
 ];
-// 「タグから探す」：全タグ（件数の多い順）。全タグへのリンクを置くのはこのページだけ（2026-11-07）
-const allTags = getAllTagNamesByCount();
+
+function formatDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`;
+}
+
+const segments = [
+  { key: "all", label: "すべて" },
+  { key: "post", label: "記事のみ" },
+  { key: "resource", label: "無料資料のみ" },
+];
+const chip =
+  "rounded-full border border-neutral-300 bg-white px-3.5 py-1.5 text-xs text-ink-950 transition-colors hover:border-ink-950 aria-pressed:border-ink-950 aria-pressed:bg-ink-950 aria-pressed:text-white";
 ---
 
 <BaseLayout title="Lab（記事・資料）" description={pageDescription} ogImage="/open-graph/default.png" pagefindIgnore>
-  <Breadcrumb items={breadcrumbItems} />
-
-  <div class="mx-auto max-w-6xl px-5 pt-10 pb-16">
-    <div class="flex items-center justify-between gap-8">
-      <div>
-        <h1 class="text-3xl font-bold tracking-tight text-ink-950 sm:text-4xl">Lab（記事・資料）</h1>
-        <p class="mt-4 text-lg font-bold text-ink-950">記事で理解し、資料で実践する。</p>
-        <p class="mt-3 text-sm leading-relaxed text-neutral-500">{pageDescription}</p>
+  <div data-lab data-page-size={LIBRARY_PAGE_SIZE}>
+    <div class="border-b border-neutral-200 bg-neutral-100">
+      <Breadcrumb items={breadcrumbItems} />
+      <div class="mx-auto flex max-w-6xl flex-col gap-6 px-5 pb-8 pt-2 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 class="text-3xl font-bold tracking-tight text-ink-950 sm:text-4xl">Lab（記事・資料）</h1>
+          <p class="mt-3 text-sm text-neutral-600">{pageDescription}</p>
+        </div>
+        <div class="inline-flex shrink-0 self-start border border-neutral-300 bg-white p-1 md:self-auto" role="group" aria-label="表示する種類">
+          {segments.map((s) => (
+            <button type="button" data-type={s.key} aria-pressed={s.key === "all" ? "true" : "false"} class="px-4 py-1.5 text-sm text-ink-950 aria-pressed:bg-ink-950 aria-pressed:font-bold aria-pressed:text-white">
+              {s.label}
+            </button>
+          ))}
+        </div>
       </div>
-      <img src="/images/logo/meerkat-symbol.svg" alt="" width="160" height="160" class="hidden h-32 w-32 shrink-0 sm:block lg:h-40 lg:w-40" />
     </div>
 
-    {/* カテゴリから探す */}
-    {
-      categories.length > 0 && (
-        <section aria-labelledby="lab-categories" class="mt-12 border-t-2 border-ink-950 pt-8">
-          <h2 id="lab-categories" class="text-xl font-bold text-ink-950">カテゴリから探す</h2>
-          <ul class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {categories.map((c) => (
-              <li>
-                <a href={c.path} class="group flex h-full items-center justify-between gap-3 border border-neutral-300 bg-white px-4 py-3.5 text-sm font-bold text-ink-950 hover:border-ink-950">
-                  {c.name}
-                  <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
-
-    {/* Kitで確かめる（診断系Kit） */}
-    {
-      checkKits.length > 0 && (
-        <aside aria-labelledby="lab-kits" class="mt-6 border border-neutral-200 bg-neutral-100 p-4 sm:p-5">
-          <div class="flex flex-wrap items-end justify-between gap-2">
-            <h2 id="lab-kits" class="text-sm font-bold text-ink-950">Kitで分析する</h2>
-            <a href="/tools" class="group flex items-center gap-2 text-xs font-bold text-ink-950 hover:underline">
-              Kit一覧を見る<span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span>
-            </a>
-          </div>
-          <p class="mt-1 text-xs leading-relaxed text-neutral-500">毎月の数字から、悪化したところと次に直すところをKitで出せます。</p>
-          <ul class="mt-3 grid grid-cols-1 gap-2 md:grid-cols-3">
-            {checkKits.map((k) => (
-              <li>
-                <a href={k.href} class="group block h-full border border-neutral-300 bg-white px-4 py-3 hover:border-ink-950">
-                  <span class="block text-xs text-neutral-500">{k.situation}</span>
-                  <span class="mt-0.5 flex items-center justify-between gap-3 text-sm font-bold text-ink-950">
-                    {k.name}
-                    <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span>
-                  </span>
-                  <span class="mt-1 block text-xs leading-relaxed text-neutral-500">{k.description}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </aside>
-      )
-    }
-
-    {/* すべての記事・資料 */}
-    <section class="mt-12 border-t-2 border-ink-950 pt-8" data-library data-page-size={LIBRARY_PAGE_SIZE}>
-      <div class="flex flex-wrap items-end justify-between gap-2">
-        <h2 class="text-xl font-bold text-ink-950" id="all-items">すべての記事・資料</h2>
-        <p class="text-xs text-neutral-500">カテゴリを横断して探せます</p>
-      </div>
-
-      <form data-form class="mt-5 bg-neutral-100 p-4 sm:p-5" role="search">
-        <div class="flex flex-col gap-2 sm:flex-row">
-          <label class="flex flex-1 items-center gap-3 border border-neutral-300 bg-white px-4 py-3">
-            <svg class="h-4 w-4 shrink-0 text-neutral-500" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8" /><path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
-            <span class="sr-only">すべての記事・資料を検索</span>
-            <input type="search" name="q" data-q placeholder="すべての記事・資料を検索　例：予算案、KPI、営業連携" class="w-full bg-transparent text-sm text-ink-950 placeholder:text-neutral-400 focus:outline-none" />
-          </label>
-          <button type="submit" class="bg-ink-950 px-6 py-3 text-sm font-bold text-white hover:opacity-90">検索する</button>
+    <div class="mx-auto max-w-6xl px-5 pb-16 pt-10">
+      {/* 課題と施策で絞り込む */}
+      <section aria-labelledby="lab-filter" class="border border-neutral-300 bg-neutral-50 p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-3 border-b border-neutral-200 pb-4">
+          <h2 id="lab-filter" class="flex items-center gap-2 font-bold text-ink-950">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
+            課題と施策で絞り込む
+          </h2>
+          <p class="text-xs text-neutral-600" data-filter-count aria-live="polite">全{all.length}件が該当</p>
         </div>
-        <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <div class="flex items-center gap-3">
-            <span class="text-xs font-bold text-ink-950">形式</span>
-            <div class="flex gap-1.5" role="group" aria-label="形式で絞り込む">
-              {
-                filters.map((f) => (
-                  <button type="button" data-type={f.key} aria-pressed={f.key === "all" ? "true" : "false"} class="border border-neutral-300 bg-white px-3.5 py-2 text-xs font-bold text-ink-950 transition-colors aria-pressed:border-ink-950 aria-pressed:bg-ink-950 aria-pressed:text-white">
-                    {f.label} <span data-count class="font-normal tabular-nums">{f.count}</span>
-                  </button>
-                ))
-              }
+        <div class="mt-4 grid gap-6 md:grid-cols-2">
+          <div>
+            <p class="text-xs font-bold text-ink-950">課題から探す（{issues.length}つ）</p>
+            <div class="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="課題で絞り込む">
+              <button type="button" data-issue="" aria-pressed="true" class={chip}>すべて</button>
+              {issues.map((i) => <button type="button" data-issue={i.slug} aria-pressed="false" class={chip}>{i.name}</button>)}
             </div>
           </div>
-          <label class="flex items-center gap-3">
-            <span class="text-xs font-bold text-ink-950">カテゴリ</span>
-            <select data-category class="min-w-48 border border-neutral-300 bg-white px-3 py-2 text-xs text-ink-950">
-              <option value="">すべてのカテゴリ</option>
-              {categories.map((c) => <option value={c.slug} data-name={c.name}>{c.name}</option>)}
-            </select>
-          </label>
-          <button type="button" data-clear class="text-xs text-neutral-500 underline-offset-2 hover:text-ink-950 hover:underline">条件をクリア</button>
+          <div>
+            <p class="text-xs font-bold text-ink-950">施策から探す（{measures.length}つ）</p>
+            <div class="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="施策で絞り込む">
+              <button type="button" data-measure="" aria-pressed="true" class={chip}>すべて</button>
+              {measures.map((m) => <button type="button" data-measure={m.slug} aria-pressed="false" class={chip}>{m.name}</button>)}
+            </div>
+          </div>
         </div>
-      </form>
+      </section>
 
-      <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-b border-neutral-300 pb-4">
-        <p class="text-sm font-bold text-ink-950" data-status aria-live="polite">{counts.all}件中 1–{Math.min(LIBRARY_PAGE_SIZE, counts.all)}件を表示</p>
-        <label class="flex items-center gap-2 text-xs text-neutral-500">
-          並び順
-          <select data-sort class="border border-neutral-300 bg-white px-3 py-1.5 text-xs text-ink-950">
-            <option value="new">新着順</option>
-            <option value="old">古い順</option>
-          </select>
-        </label>
-      </div>
+      {/* すべての記事 */}
+      <section aria-labelledby="lab-posts" class="mt-12" data-section="post">
+        <div class="flex items-end justify-between gap-3 border-b border-neutral-300 pb-4">
+          <h2 id="lab-posts" class="text-2xl font-bold tracking-tight text-ink-950">すべての記事</h2>
+          <p class="text-xs text-neutral-600" data-post-status aria-live="polite">全{posts.length}件を表示中</p>
+        </div>
+        <ul class="mt-4 grid gap-4 md:grid-cols-2" data-post-list>
+          {
+            posts.map((post, i) => (
+              <li data-row data-issues={issueSlugs(post.issues).join(" ")} data-measures={measureSlugs(post.measures).join(" ")} hidden={i >= LIBRARY_PAGE_SIZE}>
+                <a href={post.href} class="group grid h-full grid-cols-[96px_minmax(0,1fr)] gap-4 border border-neutral-300 bg-white p-4 hover:border-ink-950 sm:grid-cols-[128px_minmax(0,1fr)]">
+                  <span class="block aspect-[4/3] self-start overflow-hidden bg-neutral-100">
+                    {post.thumbnail && <img src={post.thumbnail} alt="" width="128" height="96" loading="lazy" class="h-full w-full object-cover object-left" />}
+                  </span>
+                  <span class="min-w-0">
+                    <span class="block font-mono text-[0.7rem] text-neutral-500">
+                      {formatDate(post.publishedAt)}{post.readMinutes && ` ・ ${post.readMinutes}分`}
+                    </span>
+                    <span class="mt-1.5 block font-bold leading-snug text-ink-950 group-hover:underline">{post.title}</span>
+                    <span class="mt-2.5 flex flex-wrap gap-1.5">
+                      {post.issues.map((name) => <span class="bg-neutral-100 px-2 py-0.5 text-[0.7rem] text-neutral-700">課題：{name}</span>)}
+                      {post.measures.map((name) => <span class="border border-neutral-300 px-2 py-0.5 text-[0.7rem] text-neutral-700">施策：{name}</span>)}
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <p data-post-empty hidden class="py-12 text-center text-sm text-neutral-600">条件に合う記事はありません。課題や施策を変えてお試しください。</p>
+        <nav data-pager aria-label="記事のページ送り" class="mt-8 flex flex-wrap items-center justify-center gap-2 text-sm"></nav>
+      </section>
 
-      <ul data-list>
-        {
-          items.map((item, i) => (
-            <li data-row data-kind={item.kind} data-categories={item.categories.join("|")} data-date={item.publishedAt} data-search={`${item.title} ${item.description} ${item.categories.join(" ")}`} hidden={i >= LIBRARY_PAGE_SIZE} class={`border-b border-neutral-300 ${item.kind === "resource" ? "bg-neutral-100" : ""}`}>
-              <LabRow item={item} />
-            </li>
-          ))
-        }
-      </ul>
-
-      <p data-empty hidden class="py-12 text-center text-sm text-neutral-500">条件に合う記事・資料が見つかりませんでした。キーワードや条件を変えてお試しください。</p>
-
-      <nav data-pager aria-label="ページ送り" class="mt-8 flex flex-wrap items-center justify-center gap-2 text-sm"></nav>
-    </section>
+      {/* そのまま使える無料資料 */}
+      <section aria-labelledby="lab-resources" class="mt-14" data-section="resource">
+        <div class="flex items-end justify-between gap-3 border-b border-neutral-300 pb-4">
+          <h2 id="lab-resources" class="flex items-center gap-2 text-2xl font-bold tracking-tight text-ink-950">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9a1.5 1.5 0 0 0-1.5-1.5h-7.2L10 5H4.5A1.5 1.5 0 0 0 3 6.5z" /><path d="M3 11h18" /></svg>
+            そのまま使える無料資料（PDF・シート）
+          </h2>
+          <p class="shrink-0 text-xs text-neutral-600" data-resource-status aria-live="polite">全{resources.length}件</p>
+        </div>
+        <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-resource-list>
+          {
+            resources.map((res) => (
+              <li data-row data-issues={issueSlugs(res.issues).join(" ")} data-measures={measureSlugs(res.measures).join(" ")}>
+                <a href={res.href} class="group flex h-full flex-col border border-neutral-300 bg-neutral-50 p-5 hover:border-ink-950">
+                  {res.fileFormat && <span class="text-[0.7rem] text-neutral-500">{res.fileFormat}</span>}
+                  <span class="mt-1.5 block font-bold leading-snug text-ink-950 group-hover:underline">{res.title}</span>
+                  {res.description && <span class="mt-2 line-clamp-2 block text-xs leading-relaxed text-neutral-600">{res.description}</span>}
+                  <span class="mt-auto pt-4">
+                    <span class="flex items-center justify-center gap-2 border border-neutral-300 bg-white py-2 text-xs font-bold text-ink-950 group-hover:border-ink-950">
+                      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M4 19h16" /></svg>
+                      資料を開く
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <p data-resource-empty hidden class="py-12 text-center text-sm text-neutral-600">条件に合う資料はありません。課題や施策を変えてお試しください。</p>
+      </section>
+    </div>
   </div>
-
-  {/* ページ下の独立した帯に「タグから探す」（全タグ）。2026-11-07 */}
-  <ContactCta tags={allTags} tagsHeading="タグから探す" tagsOnPc />
 </BaseLayout>
 
 <script>
-  // 「すべての記事・資料」の検索・絞り込み・並び替え・ページ送り。状態はURLのクエリと同期する。
-  const root = document.querySelector<HTMLElement>("[data-library]");
+  // 種類（すべて／記事のみ／無料資料のみ）・課題・施策の絞り込みと、記事のページ送り。状態はURLのクエリと同期する。
+  const root = document.querySelector<HTMLElement>("[data-lab]");
   if (root) {
     const pageSize = Number(root.dataset.pageSize) || 8;
-    const list = root.querySelector<HTMLElement>("[data-list]")!;
-    const rows = Array.from(root.querySelectorAll<HTMLElement>("[data-row]"));
-    const form = root.querySelector<HTMLFormElement>("[data-form]")!;
-    const qInput = root.querySelector<HTMLInputElement>("[data-q]")!;
+    const postRows = Array.from(root.querySelectorAll<HTMLElement>("[data-post-list] [data-row]"));
+    const resourceRows = Array.from(root.querySelectorAll<HTMLElement>("[data-resource-list] [data-row]"));
     const typeButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-type]"));
-    const categorySelect = root.querySelector<HTMLSelectElement>("[data-category]")!;
-    const sortSelect = root.querySelector<HTMLSelectElement>("[data-sort]")!;
-    const clearButton = root.querySelector<HTMLButtonElement>("[data-clear]")!;
-    const status = root.querySelector<HTMLElement>("[data-status]")!;
-    const empty = root.querySelector<HTMLElement>("[data-empty]")!;
+    const issueButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-issue]"));
+    const measureButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-measure]"));
+    const postSection = root.querySelector<HTMLElement>('[data-section="post"]')!;
+    const resourceSection = root.querySelector<HTMLElement>('[data-section="resource"]')!;
+    const filterCount = root.querySelector<HTMLElement>("[data-filter-count]")!;
+    const postStatus = root.querySelector<HTMLElement>("[data-post-status]")!;
+    const resourceStatus = root.querySelector<HTMLElement>("[data-resource-status]")!;
+    const postEmpty = root.querySelector<HTMLElement>("[data-post-empty]")!;
+    const resourceEmpty = root.querySelector<HTMLElement>("[data-resource-empty]")!;
     const pager = root.querySelector<HTMLElement>("[data-pager]")!;
-    const heading = root.querySelector<HTMLElement>("#all-items");
 
-    const normalize = (text: string) => text.normalize("NFKC").toLowerCase().trim();
-    const searchIndex = new Map(rows.map((row) => [row, normalize(row.dataset.search || "")]));
-    const time = (row: HTMLElement) => new Date(row.dataset.date || 0).getTime();
+    const valid = (buttons: HTMLButtonElement[], key: "issue" | "measure", value: string) =>
+      buttons.some((b) => b.dataset[key] === value) ? value : "";
 
-    const state = { type: "all", category: "", q: "", sort: "new", page: 1 };
-
-    // URLのクエリから初期状態を読む
     const params = new URLSearchParams(location.search);
-    const typeParam = params.get("type");
-    if (typeParam === "post" || typeParam === "resource") state.type = typeParam;
-    const categoryParam = params.get("category") || "";
-    if (Array.from(categorySelect.options).some((o) => o.value === categoryParam)) state.category = categoryParam;
-    state.q = params.get("q") || "";
-    if (params.get("sort") === "old") state.sort = "old";
-    state.page = Math.max(1, parseInt(params.get("page") || "1", 10) || 1);
+    const state = {
+      type: ["post", "resource"].includes(params.get("type") || "") ? (params.get("type") as string) : "all",
+      issue: valid(issueButtons, "issue", params.get("issue") || ""),
+      measure: valid(measureButtons, "measure", params.get("measure") || ""),
+      page: Math.max(1, parseInt(params.get("page") || "1", 10) || 1),
+    };
 
-    function syncControls() {
-      qInput.value = state.q;
-      categorySelect.value = state.category;
-      sortSelect.value = state.sort;
-      typeButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.type === state.type)));
-    }
+    const matches = (row: HTMLElement) =>
+      (!state.issue || (row.dataset.issues || "").split(" ").includes(state.issue)) &&
+      (!state.measure || (row.dataset.measures || "").split(" ").includes(state.measure));
 
     function writeUrl() {
       const next = new URLSearchParams();
       if (state.type !== "all") next.set("type", state.type);
-      if (state.category) next.set("category", state.category);
-      if (state.q.trim()) next.set("q", state.q.trim());
-      if (state.sort !== "new") next.set("sort", state.sort);
+      if (state.issue) next.set("issue", state.issue);
+      if (state.measure) next.set("measure", state.measure);
       if (state.page > 1) next.set("page", String(state.page));
-      const query = next.toString();
-      history.replaceState(null, "", `${location.pathname}${query ? `?${query}` : ""}${location.hash}`);
+      const q = next.toString();
+      history.replaceState(null, "", `${location.pathname}${q ? `?${q}` : ""}${location.hash}`);
     }
 
-    function pageButton(label: string, page: number | null, current = false, ariaLabel?: string) {
+    function pageButton(label: string, page: number | null, current = false) {
       if (page === null) {
         const span = document.createElement("span");
         span.textContent = label;
-        span.className = "px-2 text-neutral-300";
+        span.className = "px-2 text-neutral-400";
         return span;
       }
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = label;
-      if (ariaLabel) button.setAttribute("aria-label", ariaLabel);
       if (current) button.setAttribute("aria-current", "page");
       const isNumber = /^\d+$/.test(label);
       button.className = isNumber
@@ -250,7 +215,7 @@ const allTags = getAllTagNamesByCount();
       button.addEventListener("click", () => {
         state.page = page;
         render();
-        heading?.scrollIntoView({ behavior: "smooth", block: "start" });
+        postSection.scrollIntoView({ behavior: "smooth", block: "start" });
       });
       return button;
     }
@@ -260,7 +225,6 @@ const allTags = getAllTagNamesByCount();
       if (totalPages <= 1) return;
       const current = state.page;
       if (current > 1) pager.append(pageButton("← 前へ", current - 1));
-      // 7ページ以内なら全部、それ以上は「1 … 前後 … 最終」の形にする
       const pages: (number | null)[] = [];
       if (totalPages <= 7) {
         for (let p = 1; p <= totalPages; p++) pages.push(p);
@@ -273,82 +237,44 @@ const allTags = getAllTagNamesByCount();
         if (end < totalPages - 1) pages.push(null);
         pages.push(totalPages);
       }
-      for (const p of pages) pager.append(p === null ? pageButton("…", null) : pageButton(String(p), p, p === current, `${p}ページ目`));
+      for (const p of pages) pager.append(p === null ? pageButton("…", null) : pageButton(String(p), p, p === current));
       if (current < totalPages) pager.append(pageButton("次へ →", current + 1));
     }
 
     function render() {
-      const words = normalize(state.q).split(/\s+/).filter(Boolean);
-      const categoryName = categorySelect.selectedOptions[0]?.dataset.name || "";
+      typeButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.type === state.type)));
+      issueButtons.forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.issue || "") === state.issue)));
+      measureButtons.forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.measure || "") === state.measure)));
 
-      // カテゴリとキーワードで絞り込んだ結果（形式はまだ絞らない）。形式ボタンの件数はここから数える
-      const base = rows.filter((row) => {
-        if (categoryName && !(row.dataset.categories || "").split("|").includes(categoryName)) return false;
-        const text = searchIndex.get(row) || "";
-        return words.every((w) => text.includes(w));
-      });
-      typeButtons.forEach((button) => {
-        const type = button.dataset.type || "all";
-        const count = type === "all" ? base.length : base.filter((row) => row.dataset.kind === type).length;
-        const counter = button.querySelector<HTMLElement>("[data-count]");
-        if (counter) counter.textContent = String(count);
-      });
+      const posts = postRows.filter(matches);
+      const resources = resourceRows.filter(matches);
+      const showPosts = state.type !== "resource";
+      const showResources = state.type !== "post";
+      postSection.hidden = !showPosts;
+      resourceSection.hidden = !showResources;
+      filterCount.textContent = `全${(showPosts ? posts.length : 0) + (showResources ? resources.length : 0)}件が該当`;
 
-      const matched = base.filter((row) => state.type === "all" || row.dataset.kind === state.type);
-      matched.sort((a, b) => (state.sort === "old" ? time(a) - time(b) : time(b) - time(a)));
-
-      const totalPages = Math.max(1, Math.ceil(matched.length / pageSize));
+      const totalPages = Math.max(1, Math.ceil(posts.length / pageSize));
       state.page = Math.min(state.page, totalPages);
       const start = (state.page - 1) * pageSize;
-      const visible = new Set(matched.slice(start, start + pageSize));
+      const visible = new Set(posts.slice(start, start + pageSize));
+      postRows.forEach((row) => (row.hidden = !visible.has(row)));
+      postStatus.textContent = posts.length === 0 ? "0件" : `全${posts.length}件中 ${start + 1}–${start + visible.size}件を表示中`;
+      postEmpty.hidden = posts.length > 0;
+      renderPager(posts.length === 0 ? 0 : totalPages);
 
-      // 並び順を反映（表示する行を先頭に並べ替える）
-      list.append(...matched, ...rows.filter((row) => !matched.includes(row)));
-      rows.forEach((row) => (row.hidden = !visible.has(row)));
+      const shownResources = new Set(resources);
+      resourceRows.forEach((row) => (row.hidden = !shownResources.has(row)));
+      resourceStatus.textContent = `全${resources.length}件`;
+      resourceEmpty.hidden = resources.length > 0;
 
-      status.textContent =
-        matched.length === 0 ? "0件" : `${matched.length}件中 ${start + 1}–${start + visible.size}件を表示`;
-      empty.hidden = matched.length > 0;
-      renderPager(matched.length === 0 ? 0 : totalPages);
       writeUrl();
     }
 
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      state.q = qInput.value;
-      state.page = 1;
-      render();
-    });
-    qInput.addEventListener("input", () => {
-      state.q = qInput.value;
-      state.page = 1;
-      render();
-    });
-    typeButtons.forEach((button) =>
-      button.addEventListener("click", () => {
-        state.type = button.dataset.type || "all";
-        state.page = 1;
-        syncControls();
-        render();
-      }),
-    );
-    categorySelect.addEventListener("change", () => {
-      state.category = categorySelect.value;
-      state.page = 1;
-      render();
-    });
-    sortSelect.addEventListener("change", () => {
-      state.sort = sortSelect.value;
-      state.page = 1;
-      render();
-    });
-    clearButton.addEventListener("click", () => {
-      Object.assign(state, { type: "all", category: "", q: "", sort: "new", page: 1 });
-      syncControls();
-      render();
-    });
+    typeButtons.forEach((b) => b.addEventListener("click", () => { state.type = b.dataset.type || "all"; state.page = 1; render(); }));
+    issueButtons.forEach((b) => b.addEventListener("click", () => { state.issue = b.dataset.issue || ""; state.page = 1; render(); }));
+    measureButtons.forEach((b) => b.addEventListener("click", () => { state.measure = b.dataset.measure || ""; state.page = 1; render(); }));
 
-    syncControls();
     render();
   }
 </script>

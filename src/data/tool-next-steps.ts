@@ -109,13 +109,13 @@ const L: Record<string, NextLink> = {
     type: "tag",
     title: "SEOの記事一覧",
     desc: "タイトル・見出し・説明文など、検索で読まれるページの基本をまとめて読めます。",
-    href: "/lab/tag/seo",
+    href: "/lab?measure=acquisition",
   },
   aioTag: {
     type: "tag",
     title: "AIO・AEO・LLMO・GEOの記事一覧",
     desc: "AI検索・生成AIの回答に、自社のページを使ってもらうための記事をまとめて読めます。",
-    href: "/lab/tag/aio-aeo",
+    href: "/lab?measure=acquisition",
   },
 };
 
@@ -162,21 +162,21 @@ export const TOOL_NEXT_STEPS: Record<string, ToolNextStepData> = {
       aio: {
         title: "AIの回答に使われるコンテンツを作る",
         body: "AEO・AIO/GEOの点が低めです。展示会やウェビナーなどの施策から、AIに引用されやすい録画・ホワイトペーパー・FAQ・記事を作ってください。",
-        cta: { label: "AIO・AEOの記事を読む", href: "/lab/tag/aio-aeo", type: "tag" },
+        cta: { label: "AIO・AEOの記事を読む", href: "/lab?measure=acquisition", type: "tag" },
         feature: L.aiContent,
         links: [L.aiUseCases, L.seoTag],
       },
       seo: {
         title: "まず、従来のSEOの基本を固める",
         body: "SEOの点がいちばん低い状態です。AI検索も、検索で読まれているページをもとに答えを作ります。タイトル・見出し・説明文から整えてください。",
-        cta: { label: "SEOの記事を読む", href: "/lab/tag/seo", type: "tag" },
+        cta: { label: "SEOの記事を読む", href: "/lab?measure=acquisition", type: "tag" },
         feature: L.aiContent,
         links: [L.aioTag, L.aiUseCases],
       },
       good: {
         title: "次は、AIに引用される一次情報を増やす",
         body: "3つとも対応が進んでいます。次は、施策のたびにAIに引用されやすい資料・FAQ・記事を作り、ほかのサイトにない情報を積み上げてください。",
-        cta: { label: "AIO・AEOの記事を読む", href: "/lab/tag/aio-aeo", type: "tag" },
+        cta: { label: "AIO・AEOの記事を読む", href: "/lab?measure=acquisition", type: "tag" },
         feature: L.aiContent,
         links: [L.aiUseCases, L.seoTag],
       },

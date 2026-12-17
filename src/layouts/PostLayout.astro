@@ -11,9 +11,9 @@ import ArticleTopCta from "@/components/ArticleTopCta.astro";
 import { getResourceById } from "@/lib/resources";
 import { getSideKits, getToolById } from "@/lib/tools";
 import { buildArticleSchema, buildFaqSchema } from "@/lib/schema";
+import { knownIssues, knownMeasures, labFilterHref } from "@/data/taxonomy";
 import { buildToc, getAllPosts, getAuthorByName, getAuthorPath, getCategoryPath, getTagPath } from "@/lib/posts";
 import { getLibraryItemsByCategory, getRelatedTagsBySubcategories } from "@/lib/library";
-import { autoLinkTagKeywords } from "@/lib/tagKeywordLinks";
 import type { Post } from "@/lib/types";
 import { DEFAULT_OG_IMAGE } from "@/consts";
 
@@ -28,8 +28,9 @@ const ogImage = post.ogImage || `/open-graph/blog/${post.slug}.png`;
 const ogImageSize = post.ogImage ? { width: 1200, height: 675 } : { width: 1200, height: 630 };
 const articleSchema = buildArticleSchema(post, ogImage);
 const faqSchema = buildFaqSchema(post.blocks);
-// 本文中のタグ名（サイト内の全タグ）を、タグごとに最初の1箇所だけタグページへのリンクにする（src/lib/tagKeywordLinks.ts）。
-const bodyBlocks = autoLinkTagKeywords(post.blocks);
+// 本文中のタグ名をタグページへ自動リンクする処理（src/lib/tagKeywordLinks.ts）は、2026-12-17に止めた
+// （旧カテゴリ・タグのページは残すが、サイト内からリンクしない決定）。戻すときは autoLinkTagKeywords(post.blocks) にする。
+const bodyBlocks = post.blocks;
 
 const author = post.author ? getAuthorByName(post.author) : undefined;
 
@@ -78,11 +79,12 @@ const relatedItems = post.category
 const breadcrumbItems = [
   { name: "トップ", href: "/" },
   { name: "Lab（記事・資料）", href: "/lab" },
-  // カテゴリがある記事はカテゴリを挟む（サイトの階層を検索エンジンに伝える）
-  ...(post.category ? [{ name: post.category, href: getCategoryPath(post.category) }] : []),
   { name: post.title, href: `/lab/blog/${post.slug}` },
 ];
 
+
+const postIssues = knownIssues(post.issues);
+const postMeasures = knownMeasures(post.measures);
 
 const dateLabel = (iso: string) =>
   new Date(iso).toLocaleDateString("ja-JP", { year: "numeric", month: "2-digit", day: "2-digit" });
@@ -106,21 +108,22 @@ const relatedTags = getRelatedTagsBySubcategories(post.subcategoryIds || []);
   <article class="mx-auto max-w-[820px] px-5 py-10">
       <div class="min-w-0">
         <header>
+          {/* 2026-12-17：旧カテゴリ・タグの代わりに、施策・課題（Labトップの絞り込みへ） */}
           {
-            (post.categories.length > 0 || post.tags.length > 0) && (
+            (postMeasures.length > 0 || postIssues.length > 0) && (
               <div class="mb-4 flex flex-wrap items-center gap-1.5">
-                {post.categories.map((cat) => (
-                  <a href={getCategoryPath(cat)}
+                {postMeasures.map((m) => (
+                  <a href={labFilterHref({ measure: m.slug })}
                     class="rounded border border-brand-300 px-2.5 py-0.5 text-xs font-medium text-brand-700 no-underline hover:bg-brand-50"
                   >
-                    {cat}
+                    {m.name}
                   </a>
                 ))}
-                {post.tags.map((tag) => (
-                  <a href={getTagPath(tag)}
+                {postIssues.map((i) => (
+                  <a href={labFilterHref({ issue: i.slug })}
                     class="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700 no-underline hover:bg-brand-100"
                   >
-                    {tag}
+                    {i.name}
                   </a>
                 ))}
               </div>

@@ -33,6 +33,7 @@ import {
   getDateISO,
   getFirstFileUrl,
   getMultiSelectNames,
+  getRollupSelectNames,
   getRelationIds,
   resolveSlug,
   makeAnchorFactory,
@@ -472,7 +473,10 @@ async function main() {
         // 2026-10-12のサブカテゴリ導入前のスナップショットにはこの値が無いため、編集中の記事が「その他」に落ちないようにする目的。
         const subcategoryIds = getRelationIds(page, PROP.subcategory);
         const categories = unique([...categoriesFromSubcategories(subcategoryIds), ...(previousPost.categories || [])]);
-        posts.push({ ...previousPost, subcategoryIds, categories, category: categories[0] || null });
+        // 課題・施策（2026-12-17〜の分類）も、編集中でもNotionの現在の値を反映する
+        const issues = getMultiSelectNames(page, PROP.issues);
+        const measures = getRollupSelectNames(page, PROP.measures);
+        posts.push({ ...previousPost, subcategoryIds, categories, category: categories[0] || null, issues, measures });
       } else {
         console.warn(
           `  - ${title}（ステータスが「${POST_STATUS.editing}」ですが公開履歴が無いためスキップします。一度「${POST_STATUS.published}」にしてから編集中にしてください）`,
@@ -494,6 +498,9 @@ async function main() {
     const legacyCategories = await getRelationNames(token, page, PROP.category);
     const categories = unique([...categoriesFromSubcategories(subcategoryIds), ...legacyCategories]);
     const category = categories[0] || null;
+    // 課題（マルチセレクト）・施策（業務クラスターからのロールアップ）。2026-12-17〜の分類
+    const issues = getMultiSelectNames(page, PROP.issues);
+    const measures = getRollupSelectNames(page, PROP.measures);
     // 執筆者は「執筆者リスト」DBとのリレーション（単一選択想定）。複数選択されていても先頭1件だけを使う。
     const author = await getFirstRelationName(token, page, PROP.author);
     const publishedAt = getDateISO(page, PROP.publishedAt) || page.created_time;
@@ -546,6 +553,8 @@ async function main() {
       category,
       categories,
       subcategoryIds,
+      issues,
+      measures,
       author,
       ctaResourceId,
       ctaToolId,

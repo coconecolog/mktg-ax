@@ -39,6 +39,10 @@ export const PROP = {
   // 「執筆者リスト」DBとのリレーションプロパティ（単一選択想定）。値の解決には
   // getFirstRelationName（notion-client.mjs）を使う。複数選択されていても先頭1件だけを使う。
   author: "執筆者",
+  // 2026-12-17追加: 分類は「課題」（マルチセレクト、6つ）と「施策」（業務クラスターからのロールアップ、8つ）。
+  // 旧カテゴリ・タグはサイト改修の移行期間だけ残す。
+  issues: "課題",
+  measures: "施策",
 };
 
 // 記事DBの「ステータス」セレクトプロパティの選択肢名。Notion側もこの文字列と完全一致させる。
@@ -241,6 +245,21 @@ export function getNumber(page, name) {
   const prop = getProperty(page, name);
   if (!prop || prop.type !== "number") return null;
   return typeof prop.number === "number" ? prop.number : null;
+}
+
+/**
+ * ロールアップ（セレクト・マルチセレクトを集めたもの）の名前を重複なしで返す。
+ * 「施策」（業務クラスター→マスタークラスターの「施策」）用。2026-12-17追加。
+ */
+export function getRollupSelectNames(page, name) {
+  const prop = getProperty(page, name);
+  if (!prop || prop.type !== "rollup" || prop.rollup?.type !== "array") return [];
+  const names = [];
+  for (const item of prop.rollup.array || []) {
+    if (item.type === "select" && item.select?.name) names.push(item.select.name);
+    if (item.type === "multi_select") names.push(...(item.multi_select || []).map((o) => o.name));
+  }
+  return [...new Set(names)];
 }
 
 export function getMultiSelectNames(page, name) {
@@ -1294,6 +1313,9 @@ export async function buildNotionLinkMap(token) {
 
 export const RESOURCE_PROP = {
   title: "資料名",
+  // 2026-12-17追加: 記事DBの PROP.issues・PROP.measures と同じ
+  issues: "課題",
+  measures: "施策",
   tags: "タグ",
   // メインタグ・カテゴリは「マスタータグ」「マスターカテゴリ」DBとのリレーションプロパティ。
   // 値の解決には getRelationNames / getFirstRelationName（notion-client.mjs）を使う。

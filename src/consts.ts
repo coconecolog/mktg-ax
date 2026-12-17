@@ -16,10 +16,12 @@ export const SITE_NAME_PARTS = [
   { en: "Lab", kana: "ラボ", meaning: "記事・資料" },
 ] as const;
 // トップページのtitle（Googleのサイト名・検索結果に出る）。他のページは「〇〇 | MeerKitLab」のまま。
-export const HOME_TITLE = `${SITE_NAME_WITH_KANA}｜BtoBマーケティングの分析ツール＆情報メディア`;
+export const HOME_TITLE = `${SITE_NAME_WITH_KANA}｜兼務Web担当の実務メディア＆無料ツール`;
 // 修正後（SITE_TAGLINEはFooter・OGP画像でも使うので変更しない。
 // トップページ見出し専用に、改行位置を配列で明示できる定数を追加）
-export const SITE_TAGLINE = "マーケティング責任者のための 分析ツール&情報メディア";
+export const SITE_TAGLINE = "兼務・少人数でWebサイトを担う担当者のための 実務メディア＆無料ツール";
+// ヘッダーのロゴ横に出す短い説明（2026-12-17）
+export const SITE_HEADER_TAGLINE = "兼務Web担当の実務メディア";
 // トップページのファーストビュー見出し。配列の要素ごとに改行される。
 // 文言を変える際は、ここで改行したい位置で要素を分ければOK（成り行きの折り返しにはしない）。
 export const HOME_HERO_TITLE_LINES = ["マーケティング責任者のための", "分析ツール&情報メディア"];
@@ -29,7 +31,7 @@ export const SITE_DESCRIPTION =
 // トップページの meta description（検索結果・SNSのシェアに出る説明文）。2026-11-01 追加。
 // SITE_DESCRIPTION（キャッチコピー）は20文字と短く、検索結果の説明として何のサイトかが伝わらないため、トップだけこちらを使う。
 export const HOME_META_DESCRIPTION =
-  `${SITE_NAME_WITH_KANA}は、中小企業のBtoBマーケティング責任者のための分析ツール＆情報メディアです。登録不要の無料ツールと、実務の記事・資料を無料で提供しています。`;
+  `${SITE_NAME_WITH_KANA}は、地方・中小企業で兼務・少人数でWebサイトを担う担当者のための実務メディアです。記事と無料資料を見ながら、Webの困りごとを手順どおりに解決できます。`;
 
 export const DEFAULT_OG_IMAGE = "/open-graph/default.png";
 
@@ -65,12 +67,12 @@ export const HOME_TOOLS_ITEMS = [
 
 // グローバルナビゲーション。children を持つ項目はヘッダーでプルダウンとして表示される
 // （Footer.astroは独自の3カラム構成のため、この配列は参照していません。フッターのリンクを変えたい場合はFooter.astroを直接編集してください）。
+// グローバルナビゲーション（2026-12-17 ブログ型リニューアル。トップ・サービスについてはヘッダーから外した）。
+// フッターのリンクは Footer.astro に直接書いている。
 export const NAV_LINKS = [
-  { href: "/", label: "トップ", children: [] },
-  { href: "/tools", label: "無料ツール", children: TOOLS_NAV_ITEMS },
-  { href: "/lab", label: "Lab（記事・資料）", children: [] },
-  { href: "/service", label: "サービスについて", children: [] },
-  { href: "/contact", label: "お問い合わせ", children: [] },
+  { href: "/lab", label: "Lab（記事・資料）" },
+  { href: "/tools", label: "無料ツール" },
+  { href: "/contact", label: "お問い合わせ" },
 ] as const;
 
 export const POSTS_PER_PAGE = 12; // 記事一覧は3列なので3の倍数にする（2026-10-29）

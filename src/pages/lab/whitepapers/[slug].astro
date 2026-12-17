@@ -12,6 +12,7 @@ import Breadcrumb from "@/components/Breadcrumb.astro";
 import ContactCta from "@/components/ContactCta.astro";
 import NotionBlocks from "@/components/NotionBlocks.astro";
 import { getAllResources } from "@/lib/resources";
+import { knownIssues, knownMeasures, labFilterHref } from "@/data/taxonomy";
 import { getAuthorByName, getAuthorPath, getCategoryPath, getCategorySlug, getTagPath } from "@/lib/posts";
 import { getAllLibraryTagNames } from "@/lib/library";
 import { DEFAULT_OG_IMAGE } from "@/consts";
@@ -93,21 +94,16 @@ const resourceTags = (resource.tags || []).filter((t) => tagPages.has(t));
     <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12">
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          {
-            resource.category && (
-              <a
-                href={getCategoryPath(resource.category)}
-                class="border border-ink-950 px-2.5 py-0.5 text-xs font-bold text-ink-950 no-underline hover:bg-ink-950 hover:text-white"
-              >
-                {resource.category}
-              </a>
-            )
-          }
+          {/* 2026-12-17：旧カテゴリ・タグの代わりに、施策・課題（Labトップの絞り込みへ） */}
+          {knownMeasures(resource.measures).map((m) => (
+            <a href={labFilterHref({ measure: m.slug })} class="border border-ink-950 px-2.5 py-0.5 text-xs font-bold text-ink-950 no-underline hover:bg-ink-950 hover:text-white">
+              {m.name}
+            </a>
+          ))}
           <span class="text-xs font-bold text-neutral-500">{typeLabel}</span>
-          {/* 2026-12-01：資料のタグ（タグページがあるものだけ）。タグページ⇔資料の内部リンクを往復にする */}
-          {resourceTags.map((tag) => (
-            <a href={getTagPath(tag)} class="rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs font-medium text-ink-950 no-underline hover:bg-neutral-200">
-              {tag}
+          {knownIssues(resource.issues).map((i) => (
+            <a href={labFilterHref({ issue: i.slug })} class="rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs font-medium text-ink-950 no-underline hover:bg-neutral-200">
+              {i.name}
             </a>
           ))}
         </div>
