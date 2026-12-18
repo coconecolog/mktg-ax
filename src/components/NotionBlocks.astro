@@ -234,7 +234,7 @@ const groups = groupBlocks(blocks);
             <table>
               {headerRow && (
                 <thead>
-                  <tr class="bg-neutral-50">
+                  <tr class="bg-brand-100">
                     {headerRow.cells.map((cell) => (
                       <th scope="col" class="p-3 text-left align-top font-semibold">
                         <RichText cites={cites} items={cell} />
@@ -248,7 +248,7 @@ const groups = groupBlocks(blocks);
                   <tr>
                     {row.cells.map((cell, cellIndex) =>
                       block.hasRowHeader && cellIndex === 0 ? (
-                        <th scope="row" class="bg-neutral-50 p-3 text-left align-top font-semibold">
+                        <th scope="row" class="bg-brand-100 p-3 text-left align-top font-semibold">
                           <RichText cites={cites} items={cell} />
                         </th>
                       ) : (
