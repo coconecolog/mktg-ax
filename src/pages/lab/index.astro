@@ -16,9 +16,9 @@ const resources = getLibraryItems("resource");
 const all = [...posts, ...resources];
 const used = (slugs: (item: (typeof all)[number]) => string[], slug: string) => all.some((item) => slugs(item).includes(slug));
 const issues = ISSUES.filter((i) => used((item) => issueSlugs(item.issues), i.slug));
-const measures = MEASURES.filter((m) => used((item) => measureSlugs(item.measures), m.slug));
-// 施策はグループ（A〜E）ごとに並べる。記事・資料が1件もない施策・グループは出さない
-const measureGroups = MEASURE_GROUPS.map((g) => ({ ...g, items: measures.filter((m) => m.group === g.key) })).filter((g) => g.items.length > 0);
+// 施策はグループ（A〜F）ごとに並べる。記事・資料が1件もない施策も、押せないグレーで出す（2026-12-18。これから作る分野を忘れないため）
+const measures = MEASURES.map((m) => ({ ...m, empty: !used((item) => measureSlugs(item.measures), m.slug) }));
+const measureGroups = MEASURE_GROUPS.map((g) => ({ ...g, items: measures.filter((m) => m.group === g.key) }));
 
 const pageDescription = "「やりたいこと」や「今の困りごと」から、必要な記事と資料をすぐ見つけられます。";
 const breadcrumbItems = [
@@ -83,21 +83,21 @@ const chip =
 
           <div class="mt-8">
             <div class="flex items-center gap-3">
-              <p class="text-xs font-bold text-ink-950">施策から探す（{measures.length}つ）</p>
+              <p class="text-xs font-bold text-ink-950">施策から探す（{measures.length}個）</p>
               <button type="button" data-measure="" aria-pressed="true" class={chip}>すべて</button>
             </div>
             <div
-              class="mt-3 border-y border-neutral-200 md:grid md:[grid-template-columns:repeat(var(--cols),minmax(0,1fr))]"
+              class="mt-3 border-y border-neutral-200 md:grid md:grid-cols-3 xl:[grid-template-columns:repeat(var(--cols),auto)]"
               style={`--cols: ${measureGroups.length}`}
               role="group"
               aria-label="施策で絞り込む"
             >
               {
                 measureGroups.map((g) => (
-                  <div class="border-t border-neutral-200 py-3 first:border-t-0 md:border-l md:border-t-0 md:px-5 md:py-4 md:first:border-l-0 md:first:pl-0">
+                  <div class="border-t border-neutral-200 py-3 first:border-t-0 md:border-l md:border-t-0 md:px-4 md:py-4 md:max-xl:[&:nth-child(3n+1)]:border-l-0 md:max-xl:[&:nth-child(3n+1)]:pl-0 md:max-xl:[&:nth-child(n+4)]:border-t xl:first:border-l-0 xl:first:pl-0 xl:last:pr-0">
                     <p class="text-xs text-neutral-500">{g.key} {g.name}</p>
                     <div class="mt-2 flex flex-wrap gap-2 md:mt-3 md:flex-col md:items-start">
-                      {g.items.map((m) => <button type="button" data-measure={m.slug} aria-pressed="false" class:list={[chip, "whitespace-nowrap"]}>{m.name}</button>)}
+                      {g.items.map((m) => <button type="button" data-measure={m.slug} aria-pressed="false" disabled={m.empty} class:list={[chip, "whitespace-nowrap", "disabled:cursor-not-allowed disabled:border-neutral-200 disabled:bg-neutral-100 disabled:text-neutral-400"]}>{m.name}</button>)}
                     </div>
                   </div>
                 ))
@@ -180,7 +180,7 @@ const chip =
     const resourceRows = Array.from(root.querySelectorAll<HTMLElement>("[data-resource-list] [data-row]"));
     const typeButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-type]"));
     const issueButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-issue]"));
-    const measureButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-measure]"));
+    const measureButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-measure]:not(:disabled)"));
     const postSection = root.querySelector<HTMLElement>('[data-section="post"]')!;
     const resourceSection = root.querySelector<HTMLElement>('[data-section="resource"]')!;
     const postStatus = root.querySelector<HTMLElement>("[data-post-status]")!;
