@@ -116,7 +116,7 @@ export const FREE_TOOLS: FreeTool[] = [
     cta: "15項目をチェックする",
     inputs: ["自社サイトの対応状況を15項目でチェック", "※サイトを自動で調べる診断ではありません。"],
     outcomes: ["SEO／AEO／AIO・GEOの分類別スコア", "まだ対応していない項目", "次に取り組むことのヒント"],
-    related: { label: "あわせて読む", name: "SEO・AI検索に関する記事", href: "/lab?measure=acquisition" },
+    related: { label: "あわせて読む", name: "SEO・AI検索に関する記事", href: "/lab?measure=seo" },
     home: { question: "検索への対応、できている？", name: "簡易SEO・AEO・AIO診断", description: "15項目で、検索・AI検索への対応を確認。" },
   },
   {
