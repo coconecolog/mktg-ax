@@ -24,7 +24,7 @@ import {
   getNumber,
   getRelationIds,
   getMultiSelectNames,
-  getRollupSelectNames,
+  getMeasureNames,
   resolveSlug,
   makeAnchorFactory,
   transformBlocks,
@@ -130,7 +130,7 @@ async function main() {
       (await getFirstRelationName(token, page, RESOURCE_PROP.category));
     // 課題・施策（2026-12-17〜の分類）。記事DBと同じ
     const issues = getMultiSelectNames(page, RESOURCE_PROP.issues);
-    const measures = getRollupSelectNames(page, RESOURCE_PROP.measures);
+    const measures = getMeasureNames(page, RESOURCE_PROP);
     // 執筆者は「執筆者リスト」DBとのリレーション（単一選択想定）。記事DBと同じ考え方。
     const author = await getFirstRelationName(token, page, RESOURCE_PROP.author);
     const publishedAt = getDateISO(page, RESOURCE_PROP.publishedAt) || page.created_time;

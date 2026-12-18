@@ -33,7 +33,7 @@ import {
   getDateISO,
   getFirstFileUrl,
   getMultiSelectNames,
-  getRollupSelectNames,
+  getMeasureNames,
   getRelationIds,
   resolveSlug,
   makeAnchorFactory,
@@ -475,7 +475,7 @@ async function main() {
         const categories = unique([...categoriesFromSubcategories(subcategoryIds), ...(previousPost.categories || [])]);
         // 課題・施策（2026-12-17〜の分類）も、編集中でもNotionの現在の値を反映する
         const issues = getMultiSelectNames(page, PROP.issues);
-        const measures = getRollupSelectNames(page, PROP.measures);
+        const measures = getMeasureNames(page, PROP);
         posts.push({ ...previousPost, subcategoryIds, categories, category: categories[0] || null, issues, measures });
       } else {
         console.warn(
@@ -500,7 +500,7 @@ async function main() {
     const category = categories[0] || null;
     // 課題（マルチセレクト）・施策（業務クラスターからのロールアップ）。2026-12-17〜の分類
     const issues = getMultiSelectNames(page, PROP.issues);
-    const measures = getRollupSelectNames(page, PROP.measures);
+    const measures = getMeasureNames(page, PROP);
     // 執筆者は「執筆者リスト」DBとのリレーション（単一選択想定）。複数選択されていても先頭1件だけを使う。
     const author = await getFirstRelationName(token, page, PROP.author);
     const publishedAt = getDateISO(page, PROP.publishedAt) || page.created_time;
