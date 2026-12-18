@@ -1345,6 +1345,8 @@ export const RESOURCE_PROP = {
   excerptPages: "抜粋ページ",
   // 2026-11-02追加：トップの新着資料に出すファイル形式（テキスト。例：PDF・スプレッドシート/Excel）。未入力なら資料ファイルの拡張子を出す
   fileFormat: "ファイル形式",
+  // 2026-12-18追加：Labトップの「そのまま使える無料資料」に出すか（チェックボックス）。オンの資料だけ出し、1件もなければ欄ごと出さない
+  labFeatured: "Labに掲載",
 };
 
 export function getSelectName(page, name) {

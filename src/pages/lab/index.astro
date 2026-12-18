@@ -11,9 +11,12 @@ import { getLibraryItems } from "@/lib/library";
 import { LIBRARY_PAGE_SIZE } from "@/consts";
 import { ISSUES, MEASURES, MEASURE_GROUPS, issueSlugs, measureSlugs } from "@/data/taxonomy";
 
-const posts = getLibraryItems("post");
-const resources = getLibraryItems("resource");
-const all = [...posts, ...resources];
+// 「すべての記事・資料」は記事と資料を混ぜて公開日の新しい順に並べる（資料も全件）。
+const all = getLibraryItems("all");
+// 「そのまま使える無料資料」の欄は、資料DBの「Labに掲載」がオンのものだけ。1件もなければ欄ごと出さない
+const resources = all.filter((r) => r.kind === "resource" && r.labFeatured);
+const hasResources = resources.length > 0;
+const hasAnyResource = all.some((r) => r.kind === "resource");
 const used = (slugs: (item: (typeof all)[number]) => string[], slug: string) => all.some((item) => slugs(item).includes(slug));
 const issues = ISSUES.filter((i) => used((item) => issueSlugs(item.issues), i.slug));
 // 施策はグループ（A〜F）ごとに並べる。記事・資料が1件もない施策も、押せないグレーで出す（2026-12-18。これから作る分野を忘れないため）
@@ -45,6 +48,7 @@ const chip =
           <h1 class="text-3xl font-bold tracking-tight text-ink-950 sm:text-4xl">Lab（記事・資料）</h1>
           <p class="mt-5 text-sm text-neutral-600">{pageDescription}</p>
         </div>
+        {hasAnyResource && (
         <div class="inline-flex shrink-0 self-start border border-neutral-300 bg-white p-1 md:self-auto" role="group" aria-label="表示する種類">
           {segments.map((s) => (
             <button type="button" data-type={s.key} aria-pressed={s.key === "all" ? "true" : "false"} class="px-4 py-1.5 text-sm text-ink-950 aria-pressed:bg-ink-950 aria-pressed:font-bold aria-pressed:text-white">
@@ -52,6 +56,7 @@ const chip =
             </button>
           ))}
         </div>
+        )}
       </div>
     </div>
 
@@ -110,23 +115,24 @@ const chip =
       {/* すべての記事 */}
       <section aria-labelledby="lab-posts" class="mt-16" data-section="post">
         <div class="flex items-end justify-between gap-3 border-b border-neutral-400 pb-4">
-          <h2 id="lab-posts" class="text-2xl font-bold tracking-tight text-ink-950">すべての記事</h2>
-          <p class="text-xs text-neutral-600" data-post-status aria-live="polite">全{posts.length}件を表示中</p>
+          <h2 id="lab-posts" class="text-2xl font-bold tracking-tight text-ink-950">すべての記事・資料</h2>
+          <p class="text-xs text-neutral-600" data-post-status aria-live="polite">全{all.length}件を表示中</p>
         </div>
         <ul class="border-b border-neutral-200" data-post-list>
           {
-            posts.map((post, i) => (
-              <li data-row data-issues={issueSlugs(post.issues).join(" ")} data-measures={measureSlugs(post.measures).join(" ")} hidden={i >= LIBRARY_PAGE_SIZE} class="border-t border-neutral-200 first:border-t-0">
+            all.map((post, i) => (
+              <li data-row data-kind={post.kind} data-issues={issueSlugs(post.issues).join(" ")} data-measures={measureSlugs(post.measures).join(" ")} hidden={i >= LIBRARY_PAGE_SIZE} class="border-t border-neutral-200 first:border-t-0">
                 <PostListRow post={post} />
               </li>
             ))
           }
         </ul>
-        <p data-post-empty hidden class="py-12 text-center text-sm text-neutral-600">条件に合う記事はありません。課題や施策を変えてお試しください。</p>
-        <nav data-pager aria-label="記事のページ送り" class="mt-10 flex flex-wrap items-center justify-center gap-2 text-sm"></nav>
+        <p data-post-empty hidden class="py-12 text-center text-sm text-neutral-600">条件に合う記事・資料はありません。課題や施策を変えてお試しください。</p>
+        <nav data-pager aria-label="記事・資料のページ送り" class="mt-10 flex flex-wrap items-center justify-center gap-2 text-sm"></nav>
       </section>
 
-      {/* そのまま使える無料資料 */}
+      {/* そのまま使える無料資料（「Labに掲載」がオンの資料だけ。0件なら欄ごと出さない） */}
+      {hasResources && (
       <section aria-labelledby="lab-resources" class="mt-20" data-section="resource">
         <div class="flex items-end justify-between gap-3 border-b border-neutral-300 pb-4">
           <h2 id="lab-resources" class="flex items-center gap-2 text-2xl font-bold tracking-tight text-ink-950">
@@ -167,6 +173,7 @@ const chip =
         </ul>
         <p data-resource-empty hidden class="py-12 text-center text-sm text-neutral-600">条件に合う資料はありません。課題や施策を変えてお試しください。</p>
       </section>
+      )}
     </div>
   </div>
 </BaseLayout>
@@ -182,11 +189,11 @@ const chip =
     const issueButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-issue]"));
     const measureButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-measure]:not(:disabled)"));
     const postSection = root.querySelector<HTMLElement>('[data-section="post"]')!;
-    const resourceSection = root.querySelector<HTMLElement>('[data-section="resource"]')!;
+    const resourceSection = root.querySelector<HTMLElement>('[data-section="resource"]');
     const postStatus = root.querySelector<HTMLElement>("[data-post-status]")!;
-    const resourceStatus = root.querySelector<HTMLElement>("[data-resource-status]")!;
+    const resourceStatus = root.querySelector<HTMLElement>("[data-resource-status]");
     const postEmpty = root.querySelector<HTMLElement>("[data-post-empty]")!;
-    const resourceEmpty = root.querySelector<HTMLElement>("[data-resource-empty]")!;
+    const resourceEmpty = root.querySelector<HTMLElement>("[data-resource-empty]");
     const pager = root.querySelector<HTMLElement>("[data-pager]")!;
     // スマホの開け閉め（PCでは常に開いている。CSSの max-md:hidden で制御）
     const filterToggle = root.querySelector<HTMLButtonElement>("[data-filter-toggle]")!;
@@ -211,7 +218,7 @@ const chip =
 
     const params = new URLSearchParams(location.search);
     const state = {
-      type: ["post", "resource"].includes(params.get("type") || "") ? (params.get("type") as string) : "all",
+      type: typeButtons.length > 0 && ["post", "resource"].includes(params.get("type") || "") ? (params.get("type") as string) : "all",
       issue: valid(issueButtons, "issue", params.get("issue") || ""),
       measure: valid(measureButtons, "measure", params.get("measure") || ""),
       page: Math.max(1, parseInt(params.get("page") || "1", 10) || 1),
@@ -314,12 +321,12 @@ const chip =
       measureButtons.forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.measure || "") === state.measure)));
       renderActive();
 
-      const posts = postRows.filter(matches);
+      const posts = postRows.filter(
+        (row) => matches(row) && (state.type === "all" || row.dataset.kind === state.type),
+      );
       const resources = resourceRows.filter(matches);
-      const showPosts = state.type !== "resource";
-      const showResources = state.type !== "post";
-      postSection.hidden = !showPosts;
-      resourceSection.hidden = !showResources;
+      // 種類の切り替えは「すべての記事・資料」の一覧を絞る。記事のみのときは無料資料の欄を隠す
+      if (resourceSection) resourceSection.hidden = state.type === "post";
 
       const totalPages = Math.max(1, Math.ceil(posts.length / pageSize));
       state.page = Math.min(state.page, totalPages);
@@ -332,8 +339,8 @@ const chip =
 
       const shownResources = new Set(resources);
       resourceRows.forEach((row) => (row.hidden = !shownResources.has(row)));
-      resourceStatus.textContent = `全${resources.length}件`;
-      resourceEmpty.hidden = resources.length > 0;
+      if (resourceStatus) resourceStatus.textContent = `全${resources.length}件`;
+      if (resourceEmpty) resourceEmpty.hidden = resources.length > 0;
 
       writeUrl();
     }

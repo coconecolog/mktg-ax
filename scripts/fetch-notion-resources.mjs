@@ -167,6 +167,7 @@ async function main() {
     const contents = getRichTextPlain(page, HOME_PROP.contents).trim();
     const fileFormat = getRichTextPlain(page, RESOURCE_PROP.fileFormat).trim();
     const ctaDescription = getRichTextPlain(page, CTA_PROP.description).trim();
+    const labFeatured = getCheckbox(page, RESOURCE_PROP.labFeatured);
 
     // ページ本文（記事と同じ仕組み）。「目次」「導入事例紹介」など、都度自由に見出し・内容を変えたい
     // 可変セクションはここに書けば、資料DBのプロパティを増やさずにNotion側だけで表現できる。
@@ -199,6 +200,7 @@ async function main() {
       homeCatch,
       contents,
       ctaDescription,
+      labFeatured,
       blocks,
     });
   }
