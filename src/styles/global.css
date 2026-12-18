@@ -126,6 +126,10 @@
 .prose-notion table td {
   @apply border-r border-b border-neutral-200;
 }
+/* 見出しのセル（グレー背景）の中では、内枠が見えるように1段濃くする */
+.prose-notion table th {
+  @apply border-neutral-300;
+}
 .prose-notion table tr > :last-child {
   @apply border-r-0;
 }
