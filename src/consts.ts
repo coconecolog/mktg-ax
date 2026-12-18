@@ -67,11 +67,12 @@ export const HOME_TOOLS_ITEMS = [
 
 // グローバルナビゲーション。children を持つ項目はヘッダーでプルダウンとして表示される
 // （Footer.astroは独自の3カラム構成のため、この配列は参照していません。フッターのリンクを変えたい場合はFooter.astroを直接編集してください）。
-// グローバルナビゲーション（2026-12-17 ブログ型リニューアル。トップ・サービスについてはヘッダーから外した）。
+// グローバルナビゲーション（2026-12-17 ブログ型リニューアル。トップはヘッダーから外した。サービスについては2026-12-19に戻した）。
 // フッターのリンクは Footer.astro に直接書いている。
 export const NAV_LINKS = [
   { href: "/lab", label: "Lab（記事・資料）" },
   { href: "/tools", label: "無料ツール" },
+  { href: "/service", label: "サービスについて" },
   { href: "/contact", label: "お問い合わせ" },
 ] as const;
 
