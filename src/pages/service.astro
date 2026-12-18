@@ -1,401 +1,206 @@
 ---
-// サービスについて（2026-10-29リニューアル。Figma「MKTG.AX — サービスについて」をもとに作成）
-// - 導入：ミーアキャットを3体、読み込むたびにランダムに並べる
-// - テーマ：カテゴリごとのミーアキャット（src/lib/categoryMeerkat.ts。カテゴリページと共通）
-// - 活用例：FEATURED_THEME のカテゴリの、テーマ（サブカテゴリ）上位3つと各テーマの代表記事・代表資料を出す
-//   扱うテーマを変えるときは FEATURED_THEME の category を変える（文言は THEME_COPY に足す。無ければカテゴリ説明を使う）
-// - 運営者：執筆者リストDB（Notion）から取得。アイコンは執筆者画像
-// - 末尾は全ページ共通の ContactCta（ご要望）。カテゴリ一覧・タグ一覧はテーマ一覧と重なるため出さない
+// サービスについて（2026-12-19：今の戦略に合わせて全面的に書き直し。見た目はトップ・Labトップに合わせる）。
+// 文言は src/data/service.ts。課題・施策は taxonomy.ts、ツールは tools.ts、運営者はNotionの執筆者リストDBから自動。
+// 構成：導入 → 6つの課題 → 記事・資料・ツール → 扱う仕事（施策14個） → 制作方針 → 運営者 → 名前の由来 → ご要望
+// ・記事・資料が0件の課題・施策も、押せないグレーで出す（Labトップの施策と同じ）
+// ・未決定の道具（Kit／WebOpsKit）はここに載せない
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import WebOpsKitBanner from "@/components/WebOpsKitBanner.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import ContactCta from "@/components/ContactCta.astro";
 import { SITE_NAME, SITE_NAME_KANA, SITE_NAME_PARTS, SITE_NAME_WITH_KANA } from "@/consts";
-import { getAllAuthors, getAuthorPath, getAllCategories, getCategoryPath } from "@/lib/posts";
-import { getCategoryGuide } from "@/lib/library";
-import { getCategoryMeerkat, ALL_MEERKATS } from "@/lib/categoryMeerkat";
+import { getAllAuthors, getAuthorPath } from "@/lib/posts";
+import { getLibraryItems } from "@/lib/library";
+import { ALL_MEERKATS } from "@/lib/categoryMeerkat";
+import { ISSUES, MEASURES, MEASURE_GROUPS, issueSlugs, measureSlugs, labFilterHref } from "@/data/taxonomy";
+import { FREE_TOOLS } from "@/data/tools";
+import { SERVICE_META, SERVICE_HERO, SERVICE_ISSUES, SERVICE_CONTENTS, SERVICE_SCOPE, SERVICE_POLICY, SERVICE_MEMBERS, SERVICE_NAME } from "@/data/service";
 
 const breadcrumbItems = [
   { name: "トップ", href: "/" },
   { name: "サービスについて", href: "/service" },
 ];
 
-// 「読んで終わらず、実務を進める。」
-const howToUse = [
-  {
-    mark: "A",
-    title: "記事から、実行へ。",
-    steps: ["記事で\n大枠を理解", "テンプレート・\nチェックリストDL", "記入して\n社内提案へ"],
-    description: "課題の捉え方と手順を記事で確認。そのまま手を動かせる資料を入手し、自社の計画や提案に使えます。",
-  },
-  {
-    mark: "B",
-    title: "ツールから、継続活用へ。",
-    steps: ["自社の数字で\n試算・診断", "前提や\n妥当性を確認", "出力して\n継続活用"],
-    description: "ツール単独でも、資料と組み合わせても。PDF・印刷・スプレッドシートなど、対応する形式で実務に活用できます。",
-  },
-];
+const items = getLibraryItems();
+const usedIssues = new Set(items.flatMap((i) => issueSlugs(i.issues)));
+const usedMeasures = new Set(items.flatMap((i) => measureSlugs(i.measures)));
+const groups = MEASURE_GROUPS.map((g) => ({ ...g, measures: MEASURES.filter((m) => m.group === g.key) }));
+const hasEmptyMeasure = MEASURES.some((m) => !usedMeasures.has(m.slug));
 
-// 「現場で使える、3つのコンテンツ。」
-const contents = [
-  {
-    number: "01",
-    label: "ARTICLES",
-    name: "記事",
-    lead: "判断の基準と、手順を理解する。",
-    description: "戦略・KPI・予算の考え方を、現場の課題に沿って解説。数字の定義や判断の根拠から確認できます。",
-    examples: ["マーケティング予算の考え方", "CPL・CAC・ROIの捉え方"],
-    href: "/lab?type=post",
-    linkLabel: "記事を読む",
-  },
-  {
-    number: "02",
-    label: "RESOURCES",
-    name: "資料",
-    lead: "記入例を見ながら、実践する。",
-    description: "読み物だけで終わらない、課題解決のためのテンプレートとチェックリスト。自社の数字や状況を記入して使えます。",
-    examples: ["年間予算表", "KPI管理表"],
-    href: "/lab?type=resource",
-    linkLabel: "資料を探す",
-  },
-  {
-    number: "03",
-    label: "KIT",
-    name: "Webツール（Kit）",
-    lead: "自社の数字で、試算・診断する。",
-    description: "入力した条件をもとに、施策や予算を検討。案の作成だけでなく、前提や妥当性の確認にも使えます。",
-    examples: ["予算作成キット／予算案診断キット", "KPI管理表作成キット／KPI妥当性診断キット"],
-    href: "/tools",
-    linkLabel: "Kitを使う",
-  },
-];
-
-// 活用例で扱うテーマ。今は分析・レポート（KPI。検索ボリュームで決定）。強いテーマに変えるときは category を変える。
-const FEATURED_THEME = { category: "分析", label: "KPI" };
-
-// テーマごとの文言。カテゴリ名に key の語を含むものに使う。無いテーマはカテゴリ名・カテゴリ説明で出す
-const THEME_COPY: Record<string, { heading: string; lead: string; body: string; output: { title: string; body: string } }> = {
-  分析: {
-    heading: "たとえば、KPIの「なぜ？」に答える。",
-    lead: "目標をつくるだけでなく、\n説明できるKPIへ。",
-    body: "KPIを決めるだけでは、責任者やチームが同じ方向を見て動きにくい。目標の根拠、測定の仕方、判断の基準を整理し、説明しやすい形にまとめることが必要です。",
-    output: {
-      title: "KPI・目標値＋測定ルール＋振り返り",
-      body: "設定・月次レビュー・経営説明にも使える形に整理します。",
-    },
-  },
-};
-
-const categories = getAllCategories();
-const featuredCategory = categories.find((c) => c.name.includes(FEATURED_THEME.category)) ?? null;
-const featuredCopyKey = featuredCategory ? Object.keys(THEME_COPY).find((key) => featuredCategory.name.includes(key)) : undefined;
-const featuredCopy = featuredCopyKey ? THEME_COPY[featuredCopyKey] : undefined;
-// テーマ（サブカテゴリ）の上位3つ。記事・資料が1件もないテーマは飛ばす
-const featuredSteps = featuredCategory
-  ? getCategoryGuide(featuredCategory.name)
-      .sections.filter((s) => s.subcategory !== null && (s.posts.length > 0 || s.resources.length > 0))
-      .slice(0, 3)
-  : [];
-
-// 「取り組みたいテーマから、選ぶ。」の説明（カテゴリ名の語で決める。無ければカテゴリ説明の1行目）
-const TOPIC_DESCRIPTIONS: [string, string][] = [
-  ["戦略", "市場を捉え、ターゲットと選ばれる理由を整理する。"],
-  ["予算", "限られた予算を、根拠を持って配分する。"],
-  ["KPI", "目標と指標をつなぎ、成果を同じ基準で確認する。"],
-  ["組織", "役割と運用を整え、少人数でも回せる体制をつくる。"],
-  ["分析", "自社のデータとAIを、判断と改善に役立てる。"],
-];
-const topics = categories.map((c, i) => ({
-  number: String(i + 1).padStart(2, "0"),
-  name: c.name,
-  href: "/lab",
-  meerkat: getCategoryMeerkat(c.name),
-  description:
-    TOPIC_DESCRIPTIONS.find(([word]) => c.name.includes(word))?.[1] ?? (c.description || "").split("\n")[0],
+const contents = SERVICE_CONTENTS.items.map((c) => ({
+  ...c,
+  points: c.points.length > 0 ? c.points : FREE_TOOLS.map((t) => t.home.name),
 }));
 
-// 「実務の判断を、前に進めるために。」
-const values = [
-  { title: "型とツールで、すぐ動ける", description: "考え方に加え、数字の定義・記入例・フォーマットまで。理解したことを、次の一手に移せる形で届けます。" },
-  { title: "説明から、日々の運用まで", description: "上層部への予算説明や社内提案だけでなく、日々の施策管理や振り返りにも。意思決定と運用をつなぎます。" },
-  { title: "限られた人・予算で回せる現場主義", description: "理想論だけではなく、少人数の現場で使えることを大切に。取り組む順番や確認すべき点を具体的に示します。" },
-  { title: "ひとりで抱えず、同じ基準で話せる", description: "担当者が孤立しないように。自社の数字と客観的な基準をもとに、営業・経営と議論するための土台をつくります。" },
-];
-
-// 運営者（執筆者リストDB）。表示するメンバーはNotion側の執筆者リストDBで増減する
 const members = getAllAuthors();
 
-// 導入のミーアキャット（初期表示の3体。ページ読み込み時にスクリプトでランダムに入れ替える）
-const heroMeerkats = ALL_MEERKATS.slice(0, 3);
+const h2 = "text-2xl font-bold leading-[1.5] tracking-tight text-ink-950 md:text-[1.75rem]";
+const lead = "mt-4 text-sm leading-[1.9] text-neutral-600 md:text-[0.95rem]";
 ---
 
-<BaseLayout
-  title="MeerKitLabとは｜BtoBマーケ責任者向けの記事・資料・Kit"
-  description={`${SITE_NAME_WITH_KANA}は、少人数でマーケティングを担うBtoB中小企業の責任者向けに、施策と予算の判断基準を示す記事、記入例つきの資料、自社の数字で試算・診断するWebツール（Kit）を提供する実務メディアです。`}
-  ogImage="/open-graph/service.png"
->
-  <Breadcrumb items={breadcrumbItems} />
-
-  {/* 導入 */}
-  <section class="mx-auto max-w-6xl px-5 pt-10 pb-16 md:pb-20">
-    <h1 class="text-3xl font-bold tracking-tight text-ink-950 sm:text-4xl">MeerKitLabとは</h1>
-
-    <div class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)] lg:gap-[60px]">
+<BaseLayout title={SERVICE_META.title} description={SERVICE_META.description} ogImage="/open-graph/service.png">
+  {/* ===== 導入 ===== */}
+  <div class="border-b border-neutral-200 bg-neutral-100">
+    <Breadcrumb items={breadcrumbItems} />
+    <div class="mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-4 lg:grid-cols-2 lg:gap-16">
       <div>
-        <p class="text-[32px] font-bold leading-[1.5] text-ink-950 md:text-[46px]">施策と予算の判断に、<br />根拠と使える型を。</p>
-        <p class="mt-6 text-base font-bold text-[#4f5057]">明日から使える「型」を。</p>
+        <h1 class="text-base font-bold text-neutral-700">{SERVICE_HERO.heading}</h1>
+        <p class="mt-5 text-[1.75rem] font-bold leading-[1.5] tracking-tight text-ink-950 md:text-[2.5rem]">
+          {SERVICE_HERO.leadLines.map((line) => <span class="block">{line}</span>)}
+        </p>
         <div class="mt-8 flex items-end gap-6 sm:gap-10" data-hero-meerkats>
-          {heroMeerkats.map((src) => <img src={src} alt="" aria-hidden="true" class="h-20 w-20 sm:h-28 sm:w-28" />)}
+          {ALL_MEERKATS.slice(0, 3).map((src) => <img src={src} alt="" aria-hidden="true" width="96" height="96" class="h-20 w-20 sm:h-24 sm:w-24" />)}
         </div>
       </div>
-      <div class="flex flex-col gap-6">
-        <p class="text-lg font-bold leading-[1.9] text-ink-950 md:text-[21px]">少人数でマーケティングを担う、BtoB中小企業の責任者のために。</p>
-        {/* サイト名の初出だけルビを振る（2026-10-31。読み方「ミーアキットラボ」を伝える） */}
-        <p class="text-[15px] leading-[2.1] text-[#4f5057]"><ruby class="font-bold text-ink-950">{SITE_NAME}<rp>（</rp><rt class="text-[10px] font-normal tracking-[0.12em] text-[#7b7c83]">{SITE_NAME_KANA}</rt><rp>）</rp></ruby>は、施策と予算の判断基準を、経営に通る数字で示す実務メディア＆分析プラットフォームです。</p>
-        <p class="text-[15px] leading-[1.9] text-[#4f5057]">記事で考え方を整理し、実践型の資料やWebツールで自社の数字に落とし込む。勘や代理店任せにせず、自前の客観的な判断基準を持つために。</p>
-        <div class="flex flex-col gap-3 sm:flex-row">
-          <a href="/lab" class="flex h-[52px] items-center justify-between gap-6 whitespace-nowrap border border-ink-950 bg-ink-950 px-[22px] text-sm font-bold text-white hover:bg-ink-900">
-            Lab（記事・資料）を見る<span class="text-xl font-normal" aria-hidden="true">→</span>
-          </a>
-          <a href="/tools" class="flex h-[52px] items-center justify-between gap-6 whitespace-nowrap border border-ink-950 bg-white px-[22px] text-sm font-bold text-ink-950 hover:bg-neutral-50">
-            ツール（Kit）を使ってみる<span class="text-xl font-normal" aria-hidden="true">→</span>
-          </a>
+      <div class="lg:pt-11">
+        {/* サイト名の初出だけルビを振る（読み方「ミーアキットラボ」を伝える） */}
+        <p class="text-[0.95rem] leading-[2.1] text-neutral-700 md:text-base md:leading-[2.1]"><ruby class="font-bold text-ink-950">{SITE_NAME}<rp>（</rp><rt class="text-[10px] font-normal tracking-[0.12em] text-neutral-600">{SITE_NAME_KANA}</rt><rp>）</rp></ruby>{SERVICE_HERO.afterName}</p>
+        <p class="mt-5 text-[0.95rem] leading-[2] text-neutral-700 md:text-base md:leading-[2]">{SERVICE_HERO.body}</p>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a href={SERVICE_HERO.primary.href} class="flex items-center justify-between gap-6 whitespace-nowrap border border-ink-950 bg-ink-950 px-5 py-4 text-sm font-bold text-white hover:bg-neutral-800">{SERVICE_HERO.primary.label}<span aria-hidden="true">→</span></a>
+          <a href={SERVICE_HERO.secondary.href} class="flex items-center justify-between gap-6 whitespace-nowrap border border-neutral-300 bg-white px-5 py-4 text-sm font-bold text-ink-950 hover:border-ink-950">{SERVICE_HERO.secondary.label}<span aria-hidden="true">→</span></a>
         </div>
-        <WebOpsKitBanner />
       </div>
     </div>
+  </div>
 
-    {/* 名前の由来（2026-10-31）。読み飛ばせるよう、ボタンの下に薄いグレーの帯で一塊にして横に並べる。
-        文章でも書いておく（検索エンジン・生成AIが要約で拾えるように） */}
-    <div class="mt-12 flex flex-col gap-5 bg-[#f3f3f5] px-5 py-5 md:flex-row md:items-center md:gap-10 md:px-8">
+  {/* ===== 6つの課題 ===== */}
+  <section class="mx-auto max-w-6xl px-5 py-16 md:py-20">
+    <h2 class={h2}>{SERVICE_ISSUES.heading}</h2>
+    <p class={lead}>{SERVICE_ISSUES.lead}</p>
+    <ul class="mt-8 grid gap-3 md:grid-cols-2">
+      {
+        ISSUES.map((issue) => (
+          <li>
+            {usedIssues.has(issue.slug) ? (
+              <a href={labFilterHref({ issue: issue.slug })} class="flex h-full items-center justify-between gap-4 border border-neutral-300 bg-white px-5 py-5 font-bold text-ink-950 hover:border-ink-950">
+                {issue.name}<span aria-hidden="true">→</span>
+              </a>
+            ) : (
+              <p class="flex h-full items-center justify-between gap-4 border border-neutral-200 bg-neutral-100 px-5 py-5 font-bold text-neutral-500">
+                {issue.name}<span class="shrink-0 text-xs font-normal">{SERVICE_ISSUES.empty}</span>
+              </p>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  {/* ===== 記事・資料・ツール ===== */}
+  <section class="border-y border-neutral-200 bg-neutral-50">
+    <div class="mx-auto max-w-6xl px-5 py-16 md:py-20">
+      <h2 class={h2}>{SERVICE_CONTENTS.heading}</h2>
+      <div class="mt-8 grid gap-5 md:grid-cols-3">
+        {
+          contents.map((c) => (
+            <div class="flex flex-col border border-neutral-300 bg-white p-6">
+              <h3 class="text-xl font-bold text-ink-950">{c.name}</h3>
+              <p class="mt-4 text-[0.95rem] font-bold leading-[1.7] text-ink-950">{c.lead}</p>
+              <p class="mt-2 text-sm leading-[1.9] text-neutral-600">{c.description}</p>
+              <ul class="mt-5 space-y-2 border-t border-neutral-200 pt-5 text-sm text-neutral-700">
+                {c.points.map((p) => (
+                  <li class="flex items-start gap-2.5"><span class="mt-[0.5em] h-1.5 w-1.5 shrink-0 bg-ink-950" aria-hidden="true" /><span>{p}</span></li>
+                ))}
+              </ul>
+              <a href={c.link.href} class="mt-auto flex items-center justify-between pt-7 text-sm font-bold text-ink-950 hover:underline">{c.link.label}<span aria-hidden="true">→</span></a>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* ===== 扱う仕事（施策） ===== */}
+  <section class="mx-auto max-w-6xl px-5 py-16 md:py-20">
+    <h2 class={h2}>{SERVICE_SCOPE.heading}</h2>
+    <p class={lead}>{SERVICE_SCOPE.lead}</p>
+    <dl class="mt-8 border-t border-neutral-400">
+      {
+        groups.map((g) => (
+          <div class="grid gap-3 border-b border-neutral-200 py-5 md:grid-cols-[240px_minmax(0,1fr)] md:items-center">
+            <dt class="font-bold text-ink-950">{g.name}</dt>
+            <dd class="flex flex-wrap gap-2">
+              {g.measures.map((m) =>
+                usedMeasures.has(m.slug) ? (
+                  <a href={labFilterHref({ measure: m.slug })} class="border border-neutral-300 bg-white px-3.5 py-2 text-xs font-bold text-ink-950 hover:border-ink-950">{m.name}</a>
+                ) : (
+                  <span class="border border-neutral-200 bg-neutral-100 px-3.5 py-2 text-xs font-bold text-neutral-500">{m.name}</span>
+                ),
+              )}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+    {hasEmptyMeasure && <p class="mt-4 text-xs text-neutral-600">{SERVICE_SCOPE.note}</p>}
+  </section>
+
+  {/* ===== 制作方針 ===== */}
+  <section class="border-y border-neutral-200 bg-neutral-50">
+    <div class="mx-auto max-w-6xl px-5 py-16 md:py-20">
+      <h2 class={h2}>{SERVICE_POLICY.heading}</h2>
+      <ul class="mt-8 grid gap-x-14 gap-y-8 md:grid-cols-2">
+        {
+          SERVICE_POLICY.items.map((p) => (
+            <li class="border-t border-neutral-400 pt-5">
+              <h3 class="text-lg font-bold text-ink-950">{p.title}</h3>
+              <p class="mt-3 text-sm leading-[1.9] text-neutral-600">{p.description}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {/* ===== 運営者（執筆者リストDB） ===== */}
+  {
+    members.length > 0 && (
+      <section class="mx-auto max-w-6xl px-5 pt-16 md:pt-20">
+        <h2 class={h2}>{SERVICE_MEMBERS.heading}</h2>
+        <p class={lead}>{SERVICE_MEMBERS.lead}</p>
+        <div class="mt-8 grid gap-5 md:grid-cols-2">
+          {members.map((m) => (
+            <div class="flex flex-col border border-neutral-300 bg-white p-6">
+              <div class="flex items-center gap-5">
+                {m.image && <img src={m.image} alt="" loading="lazy" class="h-16 w-16 shrink-0 rounded-full object-cover" />}
+                <div class="min-w-0">
+                  <h3 class="text-xl font-bold text-ink-950">{m.name}</h3>
+                  {m.title && <p class="mt-1 text-xs text-neutral-600">{m.title}</p>}
+                </div>
+              </div>
+              {m.expertise && <p class="mt-5 whitespace-pre-line font-bold leading-[1.8] text-ink-950">{m.expertise}</p>}
+              {m.bio && <p class="mt-3 whitespace-pre-line text-sm leading-[1.9] text-neutral-600">{m.bio}</p>}
+              <a href={getAuthorPath(m.name)} class="mt-auto flex items-center justify-between pt-6 text-sm font-bold text-ink-950 hover:underline">{m.name}のプロフィールを見る<span aria-hidden="true">→</span></a>
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {/* ===== 名前の由来（文章でも書く。検索エンジン・生成AIが読み取れるように） ===== */}
+  <section class="mx-auto max-w-6xl px-5 py-16 md:py-20">
+    <div class="flex flex-col gap-6 bg-neutral-100 p-6 md:flex-row md:items-center md:gap-10 md:px-8">
       <div class="md:w-[340px] md:shrink-0">
-        <p class="text-xs font-bold text-[#7b7c83]">名前の読み方：{SITE_NAME_KANA}</p>
-        <p class="mt-2 text-[13px] leading-[1.9] text-[#4f5057]">{SITE_NAME_WITH_KANA}は、{SITE_NAME_PARTS.map((p) => `${p.en}（${p.meaning}）`).join("、")}を組み合わせた名前です。</p>
+        <h2 class="font-bold text-ink-950">{SERVICE_NAME.heading}</h2>
+        <p class="mt-2 text-sm leading-[1.9] text-neutral-700">{SITE_NAME_WITH_KANA}は、{SITE_NAME_PARTS.map((p) => `${p.en}（${p.meaning}）`).join("、")}を組み合わせた名前です。</p>
       </div>
       <div class="flex flex-1 items-stretch gap-2">
         {SITE_NAME_PARTS.map((part, i) => (
           <>
-            <div class="flex flex-1 flex-col items-center justify-center bg-white px-2 py-3 text-center">
+            <div class="flex flex-1 flex-col items-center justify-center bg-white px-2 py-4 text-center">
               <span class="text-lg font-bold leading-none text-ink-950">{part.en}</span>
-              <span class="mt-1.5 text-xs font-bold leading-none text-ink-950">{part.kana}</span>
-              <span class="mt-2 text-[11px] leading-snug text-[#4f5057]">{part.meaning}</span>
+              <span class="mt-2 text-xs font-bold leading-none text-ink-950">{part.kana}</span>
+              <span class="mt-2 text-[11px] leading-snug text-neutral-600">{part.meaning}</span>
             </div>
-            {i < SITE_NAME_PARTS.length - 1 && <span class="self-center text-base text-[#7b7c83]" aria-hidden="true">＋</span>}
+            {i < SITE_NAME_PARTS.length - 1 && <span class="self-center text-neutral-600" aria-hidden="true">＋</span>}
           </>
         ))}
       </div>
     </div>
   </section>
 
-  {/* 読んで終わらず、実務を進める。 */}
-  <section class="mx-auto max-w-6xl px-5 pb-16 md:pb-20">
-    <div class="h-[2px] bg-ink-950"></div>
-    <div class="mt-6 flex items-center justify-between gap-4">
-      <h2 class="text-2xl font-bold leading-[1.5] text-ink-950 md:text-[30px]">読んで終わらず、実務を進める。</h2>
-      <p class="shrink-0 text-[11px] font-semibold tracking-wider text-[#7b7c83]">HOW TO USE</p>
-    </div>
-    <p class="mt-5 text-[15px] leading-[1.9] text-[#4f5057]">記事で理解し、資料で実践する。まず試算する。いまの課題に合う入口から始められます。</p>
-    <div class="mt-8 grid gap-6 md:grid-cols-2">
-      {
-        howToUse.map((h) => (
-          <div class="border border-[#dedee2] bg-white p-6 md:p-7">
-            <p class="flex items-center gap-4 text-ink-950">
-              <span class="text-[28px] font-semibold">{h.mark}</span>
-              <span class="text-[19px] font-bold">{h.title}</span>
-            </p>
-            <div class="mt-6 flex items-center gap-1 sm:gap-2">
-              {h.steps.map((step, i) => (
-                <>
-                  <p class="flex min-h-[78px] flex-1 items-center justify-center whitespace-pre-line bg-[#f8f7f9] p-1.5 text-center text-xs sm:p-2.5 sm:text-sm font-bold leading-[1.7] text-ink-950">{step}</p>
-                  {i < h.steps.length - 1 && <span class="shrink-0 text-lg text-[#7b7c83]" aria-hidden="true">→</span>}
-                </>
-              ))}
-            </div>
-            <p class="mt-6 text-sm leading-[1.9] text-[#4f5057]">{h.description}</p>
-          </div>
-        ))
-      }
-    </div>
-    <p class="mt-8 text-xs leading-[1.9] text-[#4f5057]">※ 出力形式・利用条件はツールごとに異なります。各ツールの案内をご確認ください。</p>
-  </section>
-
-  {/* 現場で使える、3つのコンテンツ。 */}
-  <section class="mx-auto max-w-6xl px-5 pb-16 md:pb-20">
-    <div class="h-[2px] bg-ink-950"></div>
-    <div class="mt-6 flex items-center justify-between gap-4">
-      <h2 class="text-2xl font-bold leading-[1.5] text-ink-950 md:text-[30px]">現場で使える、3つのコンテンツ。</h2>
-      <p class="shrink-0 text-[11px] font-semibold tracking-wider text-[#7b7c83]">CONTENTS</p>
-    </div>
-    <div class="mt-8 grid gap-6 md:grid-cols-3">
-      {
-        contents.map((c) => (
-          <div class="flex flex-col border border-[#dedee2] bg-white p-6 md:p-7">
-            <div class="flex items-center justify-between">
-              <span class="text-[32px] font-medium text-ink-950">{c.number}</span>
-              <span class="text-[11px] font-semibold tracking-wider text-[#7b7c83]">{c.label}</span>
-            </div>
-            <h3 class="mt-5 text-[27px] font-bold text-ink-950">{c.name}</h3>
-            <p class="mt-5 text-[15px] font-bold leading-[1.9] text-ink-950">{c.lead}</p>
-            <p class="mt-3 text-sm leading-[1.9] text-[#4f5057]">{c.description}</p>
-            <div class="mt-5 h-px bg-[#dedee2]"></div>
-            <p class="mt-5 text-[11px] font-semibold tracking-wider text-[#7b7c83]">EXAMPLES</p>
-            <ul class="mt-2 space-y-1 text-xs leading-[1.9] text-[#4f5057]">
-              {c.examples.map((ex) => <li>{ex}</li>)}
-            </ul>
-            <a href={c.href} class="mt-auto pt-6 text-sm font-bold text-ink-950 hover:underline">{c.linkLabel}<span class="ml-4" aria-hidden="true">→</span></a>
-          </div>
-        ))
-      }
-    </div>
-  </section>
-
-  {/* 活用例（FEATURED_THEME のテーマ。テーマの上位3つと代表記事・代表資料） */}
-  {
-    featuredCategory && featuredSteps.length > 0 && (
-      <section class="mx-auto max-w-6xl px-5 pb-16 md:pb-20">
-        <div class="h-[2px] bg-ink-950"></div>
-        <div class="mt-6 flex items-center justify-between gap-4">
-          <h2 class="text-2xl font-bold leading-[1.5] text-ink-950 md:text-[30px]">{featuredCopy?.heading ?? `たとえば、${featuredCategory.name}に取り組む。`}</h2>
-          <p class="shrink-0 text-[11px] font-semibold tracking-wider text-[#7b7c83]">USE CASE / {FEATURED_THEME.label}</p>
-        </div>
-        <div class="mt-8 grid gap-10 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-14">
-          <div>
-            <p class="text-[11px] font-semibold tracking-wider text-[#7b7c83]">FROM PLAN TO PROPOSAL</p>
-            <p class="mt-5 whitespace-pre-line text-2xl font-bold leading-[1.6] text-ink-950">{featuredCopy?.lead ?? featuredCategory.name}</p>
-            {(featuredCopy?.body ?? featuredCategory.description) && (
-              <p class="mt-5 text-[15px] leading-[1.9] text-[#4f5057]">{featuredCopy?.body ?? featuredCategory.description}</p>
-            )}
-            {featuredCopy && (
-              <div class="mt-6 border border-[#dedee2] bg-white p-[22px]">
-                <p class="text-[11px] font-semibold tracking-wider text-[#7b7c83]">OUTPUT</p>
-                <p class="mt-3 text-[15px] font-bold leading-[1.8] text-ink-950">{featuredCopy.output.title}</p>
-                <p class="mt-3 text-[13px] leading-[1.9] text-[#4f5057]">{featuredCopy.output.body}</p>
-              </div>
-            )}
-            <a href="/lab" class="mt-6 inline-block text-sm font-bold text-ink-950 hover:underline">
-              {featuredCategory.name}の記事・資料をすべて見る<span class="ml-2" aria-hidden="true">→</span>
-            </a>
-          </div>
-          <div>
-            <ol>
-              {featuredSteps.map((s) => {
-                const post = s.posts[0];
-                const resource = s.resources[0];
-                return (
-                  <li class="flex gap-5 border-b border-[#dedee2] py-6 first:pt-0">
-                    <span class="w-9 shrink-0 text-2xl text-[#7b7c83] tabular-nums">{s.number}</span>
-                    <div class="min-w-0">
-                      <p class="text-lg font-bold leading-[1.5] text-ink-950">{s.name}</p>
-                      {s.summary && <p class="mt-2 text-sm leading-[1.9] text-[#4f5057]">{s.summary}</p>}
-                      <ul class="mt-3 space-y-2">
-                        {post && (
-                          <li class="flex items-baseline gap-3">
-                            <span class="shrink-0 text-[11px] font-bold text-[#7b7c83]">記事</span>
-                            <a href={post.href} class="text-sm font-bold text-ink-950 hover:underline">{post.title}<span class="ml-1" aria-hidden="true">→</span></a>
-                          </li>
-                        )}
-                        {resource && (
-                          <li class="flex items-baseline gap-3">
-                            <span class="shrink-0 text-[11px] font-bold text-[#7b7c83]">資料</span>
-                            <a href={resource.href} class="text-sm font-bold text-ink-950 hover:underline">{resource.title}<span class="ml-1" aria-hidden="true">→</span></a>
-                          </li>
-                        )}
-                      </ul>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-            <p class="mt-4 text-xs leading-[1.9] text-[#7b7c83]">※ すべての手順を行う必要はありません。必要な記事・資料を選んで使えます。</p>
-          </div>
-        </div>
-      </section>
-    )
-  }
-
-  {/* 取り組みたいテーマから、選ぶ。 */}
-  {topics.length > 0 && (
-  <section class="mx-auto max-w-6xl px-5 pb-16 md:pb-20">
-    <div class="h-[2px] bg-ink-950"></div>
-    <div class="mt-6 flex items-center justify-between gap-4">
-      <h2 class="text-2xl font-bold leading-[1.5] text-ink-950 md:text-[30px]">取り組みたいテーマから、選ぶ。</h2>
-      <p class="shrink-0 text-[11px] font-semibold tracking-wider text-[#7b7c83]">TOPICS</p>
-    </div>
-    <ul class="mt-8 border-t border-[#dedee2]">
-      {
-        topics.map((t) => (
-          <li class="border-b border-[#dedee2] bg-white">
-            <a href={t.href} class="group flex items-center gap-4 px-4 py-3 sm:gap-6 sm:px-6">
-              <span class="w-6 shrink-0 text-xs text-[#7b7c83] tabular-nums">{t.number}</span>
-              <span class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-6">
-                <span class="text-base font-bold text-ink-950 sm:w-56 sm:shrink-0 sm:text-lg">{t.name}</span>
-                <span class="hidden h-14 w-14 shrink-0 sm:block">{t.meerkat && <img src={t.meerkat} alt="" aria-hidden="true" class="h-14 w-14" />}</span>
-                <span class="text-sm leading-[1.8] text-[#4f5057]">{t.description}</span>
-              </span>
-              <span class="shrink-0 text-xl text-ink-950 transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-  )}
-
-  {/* 実務の判断を、前に進めるために。 */}
-  <section class="mx-auto max-w-6xl px-5 pb-16 md:pb-20">
-    <div class="h-[2px] bg-ink-950"></div>
-    <div class="mt-6 flex items-center justify-between gap-4">
-      <h2 class="text-2xl font-bold leading-[1.5] text-ink-950 md:text-[30px]">実務の判断を、前に進めるために。</h2>
-      <p class="shrink-0 text-[11px] font-semibold tracking-wider text-[#7b7c83]">OUR APPROACH</p>
-    </div>
-    <div class="mt-8 grid gap-8 md:grid-cols-2 md:gap-x-14">
-      {
-        values.map((v, i) => (
-          <div class="border-b border-[#dedee2] pb-6">
-            <p class="flex items-center gap-4">
-              <span class="text-xs text-[#7b7c83] tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-              <span class="text-lg font-bold text-ink-950 md:text-xl">{v.title}</span>
-            </p>
-            <p class="mt-4 text-[15px] leading-[1.9] text-[#4f5057]">{v.description}</p>
-          </div>
-        ))
-      }
-    </div>
-  </section>
-
-  {/* 現場を知る、2人で運営しています。 */}
-  {members.length > 0 && (
-  <section class="mx-auto max-w-6xl px-5 pb-16 md:pb-20">
-    <div class="h-[2px] bg-ink-950"></div>
-    <div class="mt-6 flex items-center justify-between gap-4">
-      <h2 class="text-2xl font-bold leading-[1.5] text-ink-950 md:text-[30px]">現場を知る、{members.length}人で運営しています。</h2>
-      <p class="shrink-0 text-[11px] font-semibold tracking-wider text-[#7b7c83]">ABOUT US</p>
-    </div>
-    <p class="mt-5 text-[15px] leading-[1.9] text-[#4f5057]">分析と運用、それぞれの実務経験をもとに、記事・資料・ツールをつくっています。</p>
-    <div class="mt-8 grid gap-12 md:grid-cols-2 md:gap-16">
-      {
-        members.map((m) => (
-          <div class="flex flex-col">
-            <div class="flex items-center justify-between gap-4 border-b border-[#dedee2] pb-5">
-              <span class="text-[26px] font-bold text-ink-950">{m.name}</span>
-              {m.title && <span class="text-[11px] font-semibold tracking-wider text-[#7b7c83]">{m.title}</span>}
-            </div>
-            <div class="mt-5 flex items-center justify-between gap-6">
-              {m.expertise && <p class="min-w-0 whitespace-pre-line text-lg font-bold leading-[1.8] text-ink-950 md:text-xl">{m.expertise}</p>}
-              {m.image && <img src={m.image} alt={m.name} class="aspect-square h-20 w-20 shrink-0 rounded-full object-cover sm:h-24 sm:w-24" />}
-            </div>
-            {m.bio && <p class="mt-5 whitespace-pre-line text-sm leading-[1.9] text-[#4f5057]">{m.bio}</p>}
-            <a href={getAuthorPath(m.name)} class="mt-5 text-sm font-bold text-ink-950 hover:underline">
-              {m.name}のプロフィールを見る<span class="ml-4" aria-hidden="true">→</span>
-            </a>
-          </div>
-        ))
-      }
-    </div>
-  </section>
-  )}
-
-  <ContactCta showSiteIndex={false} />
+  <ContactCta showSiteIndex={false} variant="simple" />
 </BaseLayout>
 
 <script is:inline define:vars={{ all: ALL_MEERKATS }}>

@@ -29,7 +29,7 @@ export const GET: APIRoute = ({ site }) => {
 
   const body = `# ${SITE_NAME}（${SITE_NAME_KANA}）
 
-> ${SITE_TAGLINE.replace(/\s+/g, "")}。${SITE_DESCRIPTION}。中小企業のBtoBマーケティング責任者向けに、登録不要の無料ツールと、記事・ダウンロード資料を提供しています。
+> ${SITE_TAGLINE.replace(/\s+/g, "")}。${SITE_DESCRIPTION}。中小企業でWebをひとり・兼務・少人数で担当する人向けに、登録不要の無料ツールと、記事・ダウンロード資料を提供しています。
 
 サイト名の読み方は「${SITE_NAME_KANA}」です（「ミールキットラボ」ではありません）。${parts}を組み合わせた名前です。
 
