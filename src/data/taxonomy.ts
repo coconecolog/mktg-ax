@@ -34,7 +34,7 @@ export const ISSUES: TaxonomyItem[] = [
   { slug: "confidence", name: "自分の判断に自信が持てない" },
 ];
 
-/** 施策（業務クラスターから自動で決まる）。記事・資料ごとに1つ（複数もあり） */
+/** 施策（記事はNotionで選ぶ。資料は業務クラスターから自動で決まる）。記事・資料ごとに1つ（複数もあり） */
 export const MEASURES: MeasureItem[] = [
   { slug: "strategy", name: "戦略・フレームワーク", group: "A" },
   { slug: "kpi-budget", name: "KPI・予算", group: "A" },

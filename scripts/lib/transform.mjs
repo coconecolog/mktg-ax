@@ -39,12 +39,10 @@ export const PROP = {
   // 「執筆者リスト」DBとのリレーションプロパティ（単一選択想定）。値の解決には
   // getFirstRelationName（notion-client.mjs）を使う。複数選択されていても先頭1件だけを使う。
   author: "執筆者",
-  // 2026-12-17追加: 分類は「課題」（マルチセレクト、6つ）と「施策」（業務クラスターからのロールアップ、8つ）。
+  // 2026-12-17追加: 分類は「課題」（マルチセレクト、6つ）と「施策」（記事DBはマルチセレクト、資料DBは業務クラスターからのロールアップ。14個）。
   // 旧カテゴリ・タグはサイト改修の移行期間だけ残す。
   issues: "課題",
   measures: "施策",
-  // 2026-12-18追加: 手で足す施策（マルチセレクト）。列が無いDBでは空として扱う
-  measuresExtra: "施策（追加）",
 };
 
 // 記事DBの「ステータス」セレクトプロパティの選択肢名。Notion側もこの文字列と完全一致させる。
@@ -270,9 +268,9 @@ export function getMultiSelectNames(page, name) {
   return (prop.multi_select || []).map((o) => o.name);
 }
 
-/** 施策。業務クラスターから自動で入る分と、「施策（追加）」で手で足した分を合わせて重複なしで返す。 */
+/** 施策。記事DBは手で選ぶマルチセレクト（課題と同じ）、資料DBは業務クラスターからのロールアップ。どちらの型でも読む。 */
 export function getMeasureNames(page, prop) {
-  return [...new Set([...getRollupSelectNames(page, prop.measures), ...getMultiSelectNames(page, prop.measuresExtra)])];
+  return [...new Set([...getMultiSelectNames(page, prop.measures), ...getRollupSelectNames(page, prop.measures)])];
 }
 
 /**
@@ -1323,8 +1321,6 @@ export const RESOURCE_PROP = {
   // 2026-12-17追加: 記事DBの PROP.issues・PROP.measures と同じ
   issues: "課題",
   measures: "施策",
-  // 2026-12-18追加: 手で足す施策（マルチセレクト）。列が無いDBでは空として扱う
-  measuresExtra: "施策（追加）",
   tags: "タグ",
   // メインタグ・カテゴリは「マスタータグ」「マスターカテゴリ」DBとのリレーションプロパティ。
   // 値の解決には getRelationNames / getFirstRelationName（notion-client.mjs）を使う。
