@@ -17,6 +17,129 @@
 
 # ===== 静的ルール =====
 
+# 旧タグURL → 今のタグページ（2026-12-20 復活。2026-11-15に自動生成をやめたとき404になっていた分）
+# ・今もページがあるタグだけを書く（転送先が404になる行は書かない）。1つの旧URLにつき /blog/tag と /lab/tag の2行。
+# ・必ず「*」「:」を含む行より上に置く。Cloudflareは最初の「*」「:」の行より後をすべて動的ルール（上限100件）と数え、
+#   超えた分は効かなくなる。
+# ・日本語は%エンコードで書く（日本語のまま書いても同じ扱いになるので、両方は書かない）。
+# ・ページ送り・タブ（/blog/tag/{旧}/2 など）は、下の動的ルールで /lab/tag/{旧} に寄せてからここで転送される。
+# 3C分析
+/blog/tag/3C%E5%88%86%E6%9E%90 /lab/tag/3c 301
+/lab/tag/3C%E5%88%86%E6%9E%90 /lab/tag/3c 301
+# 4P分析
+/blog/tag/4P%E5%88%86%E6%9E%90 /lab/tag/4p 301
+/lab/tag/4P%E5%88%86%E6%9E%90 /lab/tag/4p 301
+# AIO・AEO・LLMO・GEO
+/blog/tag/AIO%E3%83%BBAEO%E3%83%BBLLMO%E3%83%BBGEO /lab/tag/aio-aeo 301
+/lab/tag/AIO%E3%83%BBAEO%E3%83%BBLLMO%E3%83%BBGEO /lab/tag/aio-aeo 301
+/blog/tag/AX /lab/tag/ax 301
+/lab/tag/AX /lab/tag/ax 301
+# B2B・BtoB
+/blog/tag/B2B%E3%83%BBBtoB /lab/tag/b2b 301
+/lab/tag/B2B%E3%83%BBBtoB /lab/tag/b2b 301
+/blog/tag/CPA /lab/tag/cpa 301
+/lab/tag/CPA /lab/tag/cpa 301
+/blog/tag/CRM /lab/tag/crm 301
+/lab/tag/CRM /lab/tag/crm 301
+/blog/tag/GA4 /lab/tag/ga4 301
+/lab/tag/GA4 /lab/tag/ga4 301
+/blog/tag/KBF /lab/tag/kbf 301
+/lab/tag/KBF /lab/tag/kbf 301
+/blog/tag/KGI /lab/tag/kgi 301
+/lab/tag/KGI /lab/tag/kgi 301
+/blog/tag/KPI /lab/tag/kpi 301
+/lab/tag/KPI /lab/tag/kpi 301
+# KSF・CSF
+/blog/tag/KSF%E3%83%BBCSF /lab/tag/ksf-csf 301
+/lab/tag/KSF%E3%83%BBCSF /lab/tag/ksf-csf 301
+# Looker Studio
+/blog/tag/Looker%20Studio /lab/tag/looker-studio 301
+/lab/tag/Looker%20Studio /lab/tag/looker-studio 301
+/blog/tag/MA /lab/tag/ma 301
+/lab/tag/MA /lab/tag/ma 301
+/blog/tag/MQL /lab/tag/mql 301
+/lab/tag/MQL /lab/tag/mql 301
+# N1分析
+/blog/tag/N1%E5%88%86%E6%9E%90 /lab/tag/n1-analysis 301
+/lab/tag/N1%E5%88%86%E6%9E%90 /lab/tag/n1-analysis 301
+/blog/tag/OKR /lab/tag/okr 301
+/lab/tag/OKR /lab/tag/okr 301
+# RFM分析
+/blog/tag/RFM%E5%88%86%E6%9E%90 /lab/tag/rfm-analysis 301
+/lab/tag/RFM%E5%88%86%E6%9E%90 /lab/tag/rfm-analysis 301
+# RICE・ICEスコア
+/blog/tag/RICE%E3%83%BBICE%E3%82%B9%E3%82%B3%E3%82%A2 /lab/tag/rice-ice 301
+/lab/tag/RICE%E3%83%BBICE%E3%82%B9%E3%82%B3%E3%82%A2 /lab/tag/rice-ice 301
+/blog/tag/ROI /lab/tag/roi 301
+/lab/tag/ROI /lab/tag/roi 301
+/blog/tag/SEO /lab/tag/seo 301
+/lab/tag/SEO /lab/tag/seo 301
+# STP分析
+/blog/tag/STP%E5%88%86%E6%9E%90 /lab/tag/stp 301
+/lab/tag/STP%E5%88%86%E6%9E%90 /lab/tag/stp 301
+# SWOT分析
+/blog/tag/SWOT%E5%88%86%E6%9E%90 /lab/tag/swot 301
+/lab/tag/SWOT%E5%88%86%E6%9E%90 /lab/tag/swot 301
+# TAM・SAM・SOM
+/blog/tag/TAM%E3%83%BBSAM%E3%83%BBSOM /lab/tag/tam-sam-som 301
+/lab/tag/TAM%E3%83%BBSAM%E3%83%BBSOM /lab/tag/tam-sam-som 301
+# ジョブ理論
+/blog/tag/%E3%82%B8%E3%83%A7%E3%83%96%E7%90%86%E8%AB%96 /lab/tag/jtbd 301
+/lab/tag/%E3%82%B8%E3%83%A7%E3%83%96%E7%90%86%E8%AB%96 /lab/tag/jtbd 301
+# スキルマップ
+/blog/tag/%E3%82%B9%E3%82%AD%E3%83%AB%E3%83%9E%E3%83%83%E3%83%97 /lab/tag/skill-map 301
+/lab/tag/%E3%82%B9%E3%82%AD%E3%83%AB%E3%83%9E%E3%83%83%E3%83%97 /lab/tag/skill-map 301
+# ダッシュボード
+/blog/tag/%E3%83%80%E3%83%83%E3%82%B7%E3%83%A5%E3%83%9C%E3%83%BC%E3%83%89 /lab/tag/dashboard 301
+/lab/tag/%E3%83%80%E3%83%83%E3%82%B7%E3%83%A5%E3%83%9C%E3%83%BC%E3%83%89 /lab/tag/dashboard 301
+# チャネル
+/blog/tag/%E3%83%81%E3%83%A3%E3%83%8D%E3%83%AB /lab/tag/channel 301
+/lab/tag/%E3%83%81%E3%83%A3%E3%83%8D%E3%83%AB /lab/tag/channel 301
+# カスタマージャーニー
+/blog/tag/%E3%82%AB%E3%82%B9%E3%82%BF%E3%83%9E%E3%83%BC%E3%82%B8%E3%83%A3%E3%83%BC%E3%83%8B%E3%83%BC /lab/tag/customer-journey 301
+/lab/tag/%E3%82%AB%E3%82%B9%E3%82%BF%E3%83%9E%E3%83%BC%E3%82%B8%E3%83%A3%E3%83%BC%E3%83%8B%E3%83%BC /lab/tag/customer-journey 301
+# フレームワーク
+/blog/tag/%E3%83%95%E3%83%AC%E3%83%BC%E3%83%A0%E3%83%AF%E3%83%BC%E3%82%AF /lab/tag/framework 301
+/lab/tag/%E3%83%95%E3%83%AC%E3%83%BC%E3%83%A0%E3%83%AF%E3%83%BC%E3%82%AF /lab/tag/framework 301
+# ペルソナ
+/blog/tag/%E3%83%9A%E3%83%AB%E3%82%BD%E3%83%8A /lab/tag/persona 301
+/lab/tag/%E3%83%9A%E3%83%AB%E3%82%BD%E3%83%8A /lab/tag/persona 301
+# リード
+/blog/tag/%E3%83%AA%E3%83%BC%E3%83%89 /lab/tag/lead 301
+/lab/tag/%E3%83%AA%E3%83%BC%E3%83%89 /lab/tag/lead 301
+# リードタイム
+/blog/tag/%E3%83%AA%E3%83%BC%E3%83%89%E3%82%BF%E3%82%A4%E3%83%A0 /lab/tag/lead-time 301
+/lab/tag/%E3%83%AA%E3%83%BC%E3%83%89%E3%82%BF%E3%82%A4%E3%83%A0 /lab/tag/lead-time 301
+# 広告宣伝費
+/blog/tag/%E5%BA%83%E5%91%8A%E5%AE%A3%E4%BC%9D%E8%B2%BB /lab/tag/advertising-expenses 301
+/lab/tag/%E5%BA%83%E5%91%8A%E5%AE%A3%E4%BC%9D%E8%B2%BB /lab/tag/advertising-expenses 301
+# 生成AI
+/blog/tag/%E7%94%9F%E6%88%90AI /lab/tag/ai 301
+/lab/tag/%E7%94%9F%E6%88%90AI /lab/tag/ai 301
+# ABC分析
+/blog/tag/ABC%E5%88%86%E6%9E%90 /lab/tag/abc 301
+/lab/tag/ABC%E5%88%86%E6%9E%90 /lab/tag/abc 301
+# ユニットエコノミクス
+/blog/tag/%E3%83%A6%E3%83%8B%E3%83%83%E3%83%88%E3%82%A8%E3%82%B3%E3%83%8E%E3%83%9F%E3%82%AF%E3%82%B9 /lab/tag/unit-economics 301
+/lab/tag/%E3%83%A6%E3%83%8B%E3%83%83%E3%83%88%E3%82%A8%E3%82%B3%E3%83%8E%E3%83%9F%E3%82%AF%E3%82%B9 /lab/tag/unit-economics 301
+/blog/tag/CPL /lab/tag/cpl 301
+/lab/tag/CPL /lab/tag/cpl 301
+# マーケティングファネル
+/blog/tag/%E3%83%9E%E3%83%BC%E3%82%B1%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%83%95%E3%82%A1%E3%83%8D%E3%83%AB /lab/tag/marketing-funnel 301
+/lab/tag/%E3%83%9E%E3%83%BC%E3%82%B1%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%83%95%E3%82%A1%E3%83%8D%E3%83%AB /lab/tag/marketing-funnel 301
+/blog/tag/LTV /lab/tag/ltv 301
+/lab/tag/LTV /lab/tag/ltv 301
+/blog/tag/CAC /lab/tag/cac 301
+/lab/tag/CAC /lab/tag/cac 301
+/blog/tag/B2B /lab/tag/b2b 301
+/lab/tag/B2B /lab/tag/b2b 301
+/blog/tag/chanel /lab/tag/channel 301
+/lab/tag/chanel /lab/tag/channel 301
+/blog/tag/fanel /lab/tag/marketing-funnel 301
+/lab/tag/fanel /lab/tag/marketing-funnel 301
+/blog/tag/buyer-journey /lab/tag/customer-journey 301
+/lab/tag/buyer-journey /lab/tag/customer-journey 301
+
 # 2026-12-02 Kit・ツールの廃止（予算作成Kit・予算案診断Kit・KPI管理表作成Kit・KPI妥当性診断Kit・施策効果診断Kit・SEO月次分析Kit、
 #   ROAS/CACシミュレーター・広告宣伝費ベンチマーク診断・MAツール選定チェック）→ 無料ツール一覧へ
 /tools/budget-simulator            /tools 301
