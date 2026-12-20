@@ -33,7 +33,7 @@ const segments = [
   { key: "resource", label: "無料資料のみ" },
 ];
 const chip =
-  "rounded-full border border-neutral-300 bg-white px-3.5 py-1.5 text-xs text-ink-950 transition-colors hover:border-ink-950 aria-pressed:border-ink-950 aria-pressed:bg-ink-950 aria-pressed:text-white";
+  "rounded-full border border-neutral-300 bg-white px-3.5 py-1.5 text-xs text-ink-950 transition-colors hover:border-ink-950 aria-pressed:border-ink-950 aria-pressed:bg-ink-950 aria-pressed:text-white disabled:cursor-not-allowed disabled:border-neutral-200 disabled:bg-neutral-100 disabled:text-neutral-400";
 ---
 
 <BaseLayout title="Lab（記事・資料）" description={pageDescription} ogImage="/open-graph/default.png" pagefindIgnore>
@@ -97,7 +97,7 @@ const chip =
                   <div class="border-t border-neutral-200 py-3 first:border-t-0 md:border-l md:border-t-0 md:px-4 md:py-4 md:max-xl:[&:nth-child(3n+1)]:border-l-0 md:max-xl:[&:nth-child(3n+1)]:pl-0 md:max-xl:[&:nth-child(n+4)]:border-t xl:first:border-l-0 xl:first:pl-0 xl:last:pr-0">
                     <p class="text-xs text-neutral-500">{g.key} {g.name}</p>
                     <div class="mt-2 flex flex-wrap gap-2 md:mt-3 md:flex-col md:items-start">
-                      {g.items.map((m) => <button type="button" data-measure={m.slug} aria-pressed="false" disabled={m.empty} class:list={[chip, "whitespace-nowrap", "disabled:cursor-not-allowed disabled:border-neutral-200 disabled:bg-neutral-100 disabled:text-neutral-400"]}>{m.name}</button>)}
+                      {g.items.map((m) => <button type="button" data-measure={m.slug} aria-pressed="false" disabled={m.empty} class:list={[chip, "whitespace-nowrap"]}>{m.name}</button>)}
                     </div>
                   </div>
                 ))
@@ -217,9 +217,24 @@ const chip =
       page: Math.max(1, parseInt(params.get("page") || "1", 10) || 1),
     };
 
-    const matches = (row: HTMLElement) =>
-      (!state.issue || (row.dataset.issues || "").split(" ").includes(state.issue)) &&
-      (!state.measure || (row.dataset.measures || "").split(" ").includes(state.measure));
+    const matchesWith = (row: HTMLElement, issue: string, measure: string) =>
+      (!issue || (row.dataset.issues || "").split(" ").includes(issue)) &&
+      (!measure || (row.dataset.measures || "").split(" ").includes(measure));
+    const matches = (row: HTMLElement) => matchesWith(row, state.issue, state.measure);
+
+    // 選んでいる条件と合わせると0件になる課題・施策は、押せないグレーにする（2026-12-19）。
+    // 件数は、いま表示している種類（すべて／記事のみ／無料資料のみ）で数える。「すべて」と選択中のボタンは常に押せる
+    function renderDisabled() {
+      const rows = [...(state.type !== "resource" ? postRows : []), ...(state.type !== "post" ? resourceRows : [])];
+      issueButtons.forEach((b) => {
+        const slug = b.dataset.issue || "";
+        b.disabled = !!slug && slug !== state.issue && !rows.some((row) => matchesWith(row, slug, state.measure));
+      });
+      measureButtons.forEach((b) => {
+        const slug = b.dataset.measure || "";
+        b.disabled = !!slug && slug !== state.measure && !rows.some((row) => matchesWith(row, state.issue, slug));
+      });
+    }
 
     function writeUrl() {
       const next = new URLSearchParams();
@@ -312,6 +327,7 @@ const chip =
       typeButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.type === state.type)));
       issueButtons.forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.issue || "") === state.issue)));
       measureButtons.forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.measure || "") === state.measure)));
+      renderDisabled();
       renderActive();
 
       const posts = postRows.filter(matches);
