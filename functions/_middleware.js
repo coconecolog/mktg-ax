@@ -1,12 +1,14 @@
-// 検討用サイト（*.mktg-ax.pages.dev のプレビュー）だけに効く。本番（meerkitlab.com・mktg-ax.pages.dev）では何もしない。
+// 検討用サイト（*.mktg-ax-422.pages.dev のプレビュー）だけに効く。本番（meerkitlab.com・mktg-ax-422.pages.dev）では何もしない。
 // ・Cloudflare Access を通っていないアクセスは表示しない（Access を有効にするまでは誰にも見えない）
 // ・フォームの送信（/api/）は本番のデータに混ざらないように止める
 // ・検討用サイトに無いページは、今のサイトの同じURLへ送る
+// 例：demo.mktg-ax-422.pages.dev（本番の mktg-ax-422.pages.dev は含まない）
+const PREVIEW_HOST = /^[^.]+\.mktg-ax[^.]*\.pages\.dev$/;
 const LIVE = "https://meerkitlab.com";
 
 export async function onRequest({ request, next }) {
   const url = new URL(request.url);
-  if (!url.hostname.endsWith(".mktg-ax.pages.dev")) return next();
+  if (!PREVIEW_HOST.test(url.hostname)) return next();
 
   const headers = { "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-store" };
   if (!request.headers.get("Cf-Access-Jwt-Assertion")) {
