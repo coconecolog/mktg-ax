@@ -1,0 +1,52 @@
+name: 検討用サイトを更新
+
+# demo ブランチの内容を、検討用サイト（https://demo.mktg-ax-422.pages.dev）に出す。今のサイト（meerkitlab.com）には影響しない。
+# Notionの記事を直したら、3時間以内に自動で反映される。すぐ反映したいときは「Run workflow」を押す。
+on:
+  push:
+    branches: [demo]
+  schedule:
+    - cron: "15 */3 * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: deploy-demo
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: demo
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: PDFプレビュー画像生成用のツールをインストール
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Notionから「デモ用」の記事を取得してビルド
+        run: npm run build
+        env:
+          DEMO_ONLY: "1"
+          PUBLIC_DEMO: "1"
+          PUBLIC_SITE_URL: https://meerkitlab.com
+          NOTION_TOKEN: ${{ secrets.MKTG_AX_NOTION_TOKEN }}
+          NOTION_DATABASE_ID: ${{ secrets.MKTG_AX_NOTION_DATABASE_ID }}
+          NOTION_RESOURCES_DATABASE_ID: ${{ secrets.MKTG_AX_NOTION_RESOURCES_DATABASE_ID }}
+          NOTION_CATEGORIES_DATABASE_ID: ${{ secrets.MKTG_AX_NOTION_CATEGORIES_DATABASE_ID }}
+          NOTION_SUBCATEGORIES_DATABASE_ID: ${{ secrets.MKTG_AX_NOTION_SUBCATEGORIES_DATABASE_ID }}
+          NOTION_TAGS_DATABASE_ID: ${{ secrets.MKTG_AX_NOTION_TAGS_DATABASE_ID }}
+          NOTION_AUTHORS_DATABASE_ID: ${{ secrets.MKTG_AX_NOTION_AUTHORS_DATABASE_ID }}
+          NOTION_TOOLS_DATABASE_ID: ${{ secrets.MKTG_AX_NOTION_TOOLS_DATABASE_ID }}
+      - name: 検討用サイトへ出す
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.MKTG_AX_CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.MKTG_AX_CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=mktg-ax --branch=demo --commit-message="demo"
