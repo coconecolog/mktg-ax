@@ -1,6 +1,7 @@
 ---
-// 記事ページ（検討用サイト。2026-12-22 運営者のモック）。
-// グレーの見出しエリア → 目次 → 先に結論 → リード文 → 本文（2章のあとに無料ツール）→ 資料・ツール → 関連記事 → 要望の帯
+// 記事ページ（検討用サイト。2026-12-22 運営者決定の「失敗ログ」の構成）。
+// タイトル → 執筆者・日付 → キービジュアル → 目次 → 先に結論 → H2 起きた失敗 → H2 原因 → 途中のCTA → H2 直し方 → H2 今回の教訓 → H2 〇〇のよくある質問 → 最後のCTA
+// CTAは途中・最後とも0〜2つ。記事DBの「CTAの表示」で選ぶ
 import BaseLayout from "./BaseLayout.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import NotionBlocks from "@/components/NotionBlocks.astro";
@@ -13,7 +14,7 @@ import { buildArticleSchema, buildFaqSchema } from "@/lib/schema";
 import { knownIssues, knownMeasures, labFilterHref } from "@/data/taxonomy";
 import { buildToc, getAuthorByName, getAuthorPath } from "@/lib/posts";
 import { getLibraryItems } from "@/lib/library";
-import { formatDate, illustrationFor } from "@/lib/illustration";
+import { focusFor, formatDate, illustrationFor } from "@/lib/illustration";
 import type { BlockNode, Post } from "@/lib/types";
 
 interface Props {
@@ -47,11 +48,12 @@ const toc = buildToc(post.blocks)
   .filter((t) => t.level === 2 && !isSource(t.text))
   .map((t) => ({ ...t, text: t.text.replace(HAS_NUMBER, "") }));
 
-// リード文＝最初のH2より前。無料ツールの帯は、2章のあと（3つめのH2の前）に入れる
+// 途中のCTAは「直し方（改善策）」の章の前に入れる。その章が無い記事は、3つめのH2の前
 const h2Indexes = bodyBlocks.flatMap((b, i) => (b.type === "heading_2" ? [i] : []));
-const toolAt = ctaTool && h2Indexes.length > 2 ? h2Indexes[2] : bodyBlocks.length;
-const firstBlocks = bodyBlocks.slice(0, toolAt);
-const restBlocks = bodyBlocks.slice(toolAt);
+const fixIndex = post.blocks.findIndex((b) => b.type === "heading_2" && /^(\d+\s*[.．、)）]\s*)?(直し方|改善策)/.test(plain(b)));
+const splitAt = fixIndex > 0 ? fixIndex : (h2Indexes[2] ?? bodyBlocks.length);
+const firstBlocks = bodyBlocks.slice(0, splitAt);
+const restBlocks = bodyBlocks.slice(splitAt);
 const cites = collectCites(bodyBlocks);
 
 // 記事DB「結論」：1行目＝見出し、2行目以降＝箇条書き
@@ -79,8 +81,7 @@ const breadcrumbItems = [
   { name: post.title, href: `/lab/blog/${post.slug}` },
 ];
 
-const nextCards = [
-  ctaResource && {
+const resourceCard = ctaResource && {
     href: `/lab/whitepapers/${ctaResource.slug}`,
     label: "無料資料",
     meta: ctaResource.fileFormat || "",
@@ -88,8 +89,8 @@ const nextCards = [
     text: ctaResource.ctaDescription || ctaResource.metaDescription || ctaResource.description,
     button: "資料を見る",
     icon: '<path d="M6 21a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 6 3h8l5.5 5.5v11A1.5 1.5 0 0 1 18 21zM14 3v5.5h5.5M8.5 13h7M8.5 17h5"/>',
-  },
-  ctaTool && {
+};
+const toolCard = ctaTool && {
     href: ctaTool.href,
     label: "無料ツール",
     meta: ctaTool.duration || "",
@@ -97,8 +98,12 @@ const nextCards = [
     text: ctaTool.description,
     button: "ツールを使う",
     icon: '<path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 5h8M13 12h8M13 19h8"/>',
-  },
-].filter((c) => !!c);
+};
+// 出す場所。「CTAの表示」が空なら、最後にだけ全部出す
+const places = post.ctaPlaces?.length ? post.ctaPlaces : ["最後：資料", "最後：ツール"];
+const cardsAt = (where: string) => [places.includes(`${where}：資料`) && resourceCard, places.includes(`${where}：ツール`) && toolCard].filter((c) => !!c);
+const midCards = restBlocks.length > 0 ? cardsAt("途中") : [];
+const nextCards = cardsAt("最後");
 const chip = "rounded bg-neutral-200/70 px-2 py-1 font-bold text-neutral-700 hover:bg-neutral-300";
 ---
 
@@ -118,7 +123,7 @@ const chip = "rounded bg-neutral-200/70 px-2 py-1 font-bold text-neutral-700 hov
       <Breadcrumb items={breadcrumbItems} narrow />
       <div class="mx-auto max-w-[912px] px-5 pb-6 pt-4">
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <span class="rounded border border-neutral-300 bg-white px-2 py-1 font-bold text-ink-950">記事</span>
+          <span class="rounded border border-neutral-300 bg-white px-2 py-1 font-bold text-ink-950">失敗ログ</span>
           {postMeasures.map((m) => <a href={labFilterHref({ measure: m.slug })} class={chip}>{m.name}</a>)}
           {postIssues.map((i) => <a href={labFilterHref({ issue: i.slug })} class={chip}>{i.name}</a>)}
           {readMinutes && <span class="ml-auto text-neutral-600">読了目安 {readMinutes}分</span>}
@@ -141,7 +146,7 @@ const chip = "rounded bg-neutral-200/70 px-2 py-1 font-bold text-neutral-700 hov
             {formatDate(post.updatedAt) !== formatDate(post.publishedAt) && <span class="ml-4">更新 <time datetime={post.updatedAt}>{formatDate(post.updatedAt)}</time></span>}
           </p>
         </div>
-        <img src={illustrationFor(post.measures)} alt="" width="872" height="176" class="mt-5 h-32 w-full rounded-xl border border-neutral-200 bg-[#f1f1f1] object-contain md:h-44" />
+        <img src={illustrationFor(post.measures)} alt="" width="872" height="176" class="mt-5 h-32 w-full rounded-xl border border-neutral-200 object-cover md:h-44" style={`object-position: 50% ${focusFor(illustrationFor(post.measures))}`} />
       </div>
     </header>
 
@@ -179,15 +184,20 @@ const chip = "rounded bg-neutral-200/70 px-2 py-1 font-bold text-neutral-700 hov
       <div class="prose-notion article-body demo-article mt-9 w-full"><NotionBlocks blocks={firstBlocks} cites={cites} /></div>
 
       {
-        ctaTool && restBlocks.length > 0 && (
-          <aside aria-label="無料ツール" class="mt-10 flex flex-col gap-5 rounded-xl border border-neutral-200 bg-neutral-100 p-5 sm:flex-row sm:items-center sm:p-6">
-            <div class="min-w-0 flex-1">
-              <p class="text-xs text-neutral-600"><span class="mr-2 rounded border border-neutral-300 bg-white px-2 py-0.5 font-bold text-ink-950">無料ツール</span>{ctaTool.duration}</p>
-              <p class="mt-2 text-lg font-bold leading-snug text-ink-950">{ctaTool.title}</p>
-              {ctaTool.description && <p class="mt-1 line-clamp-2 text-sm leading-relaxed text-neutral-600">{ctaTool.description}</p>}
-            </div>
-            <a href={ctaTool.href} class="shrink-0 rounded-lg bg-ink-950 px-6 py-3.5 text-center text-sm font-bold text-white hover:bg-neutral-800">ツールを使う<span aria-hidden="true" class="ml-2">→</span></a>
-          </aside>
+        midCards.length > 0 && (
+          <div class="mt-10 space-y-4">
+            {midCards.map((c) => (
+              <aside aria-label={c.label} class="flex flex-col gap-4 rounded-xl border border-neutral-200 bg-neutral-100 p-5 sm:flex-row sm:items-center">
+                <span class="hidden h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-white sm:flex"><svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" set:html={c.icon} /></span>
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs text-neutral-600"><span class="mr-2 rounded border border-neutral-300 bg-white px-2 py-0.5 font-bold text-ink-950">{c.label}</span>{c.meta}</p>
+                  <p class="card-title mt-2 font-bold leading-snug text-ink-950">{c.title}</p>
+                  {c.text && <p class="mt-1 line-clamp-2 text-sm leading-relaxed text-neutral-600">{c.text}</p>}
+                </div>
+                <a href={c.href} class="shrink-0 rounded-lg bg-ink-950 px-5 py-3.5 text-center text-sm font-bold text-white hover:bg-neutral-800">{c.button}<span aria-hidden="true" class="ml-2">→</span></a>
+              </aside>
+            ))}
+          </div>
         )
       }
 
@@ -196,7 +206,8 @@ const chip = "rounded bg-neutral-200/70 px-2 py-1 font-bold text-neutral-700 hov
       {
         nextCards.length > 0 && (
           <section aria-labelledby="next-action" class="mt-14 rounded-2xl border border-neutral-200 bg-neutral-100 p-5 sm:p-8">
-            <h2 id="next-action" class="text-xl font-bold text-ink-950">この記事の内容を、自社で実践する</h2>
+            <p class="text-xs font-bold text-neutral-600">NEXT ACTION</p>
+            <h2 id="next-action" class="mt-1 text-xl font-bold text-ink-950">この記事の内容を、自社サイトですぐ確認・実践する</h2>
             <div class:list={["mt-5 grid gap-5", nextCards.length > 1 && "md:grid-cols-2"]}>
               {nextCards.map((c, i) => (
                 <div class="flex flex-col rounded-xl border border-neutral-200 bg-white p-5 sm:p-6">
@@ -225,7 +236,7 @@ const chip = "rounded bg-neutral-200/70 px-2 py-1 font-bold text-neutral-700 hov
       <section aria-labelledby="related" class="border-t border-neutral-200 bg-white" data-pagefind-ignore>
         <div class="mx-auto max-w-6xl px-5 py-14">
           <div class="flex items-end justify-between gap-4">
-            <h2 id="related" class="text-2xl font-bold tracking-tight text-ink-950 md:text-[1.75rem]">あわせて読みたい記事</h2>
+            <h2 id="related" class="text-2xl font-bold tracking-tight text-ink-950 md:text-[1.75rem]">あわせて読みたい失敗ログ</h2>
             <a href="/lab" class="shrink-0 text-sm font-bold text-ink-950 hover:underline">Lab一覧を見る<span aria-hidden="true" class="ml-1.5">→</span></a>
           </div>
           <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{relatedItems.map((item) => <li><ItemCard item={item} /></li>)}</ul>

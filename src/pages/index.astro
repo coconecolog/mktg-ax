@@ -30,7 +30,7 @@ const chip = "rounded-full bg-neutral-100 px-4 py-2 text-xs font-bold text-ink-9
         </h1>
         <p class="mt-5 max-w-lg text-base leading-[1.8] text-neutral-700">{lead}</p>
         <div class="mt-8 flex flex-wrap gap-3">
-          <a href="#home-latest" class="rounded-lg bg-ink-950 px-6 py-4 text-sm font-bold text-white hover:bg-neutral-800">記事を見る<span aria-hidden="true" class="ml-2">↓</span></a>
+          <a href="#home-latest" class="rounded-lg bg-ink-950 px-6 py-4 text-sm font-bold text-white hover:bg-neutral-800">失敗ログを見る<span aria-hidden="true" class="ml-2">↓</span></a>
           <a href="/tools" class="rounded-lg border border-neutral-300 bg-white px-6 py-4 text-sm font-bold text-ink-950 hover:border-ink-950">無料ツールを使う</a>
         </div>
       </div>
@@ -43,7 +43,7 @@ const chip = "rounded-full bg-neutral-100 px-4 py-2 text-xs font-bold text-ink-9
       <div class="flex items-end justify-between gap-4">
         <div>
           <h2 id="home-latest" class="scroll-mt-24 text-2xl font-bold tracking-tight text-ink-950 md:text-[1.75rem]">いまの課題から探す</h2>
-          <p class="mt-2 text-sm text-neutral-600">気になる課題を選ぶと、該当する記事に絞り込めます。</p>
+          <p class="mt-2 text-sm text-neutral-600">気になる課題を選ぶと、該当する失敗ログに絞り込めます。</p>
         </div>
         <p data-status aria-live="polite" class="shrink-0 text-xs text-neutral-600">{Math.min(posts.length, HOME_LATEST.count)}件表示</p>
       </div>
@@ -57,7 +57,7 @@ const chip = "rounded-full bg-neutral-100 px-4 py-2 text-xs font-bold text-ink-9
         ))}
       </ul>
       <p class="mt-10 text-center">
-        <a href="/lab?type=post" data-more class="inline-block rounded-lg border border-neutral-300 bg-white px-8 py-4 text-sm font-bold text-ink-950 hover:border-ink-950">すべての記事を見る<span aria-hidden="true" class="ml-2">→</span></a>
+        <a href="/lab?type=post" data-more class="inline-block rounded-lg border border-neutral-300 bg-white px-8 py-4 text-sm font-bold text-ink-950 hover:border-ink-950">すべての失敗ログを見る<span aria-hidden="true" class="ml-2">→</span></a>
       </p>
     </div>
   </section>
@@ -112,7 +112,7 @@ const chip = "rounded-full bg-neutral-100 px-4 py-2 text-xs font-bold text-ink-9
 </BaseLayout>
 
 <script>
-  // 課題のボタンで記事を絞り込む（新しい順に6件まで）。「すべての記事を見る」は、選んだ課題で絞ったLabトップへ
+  // 課題のボタンで記事を絞り込む（新しい順に6件まで）。「すべての失敗ログを見る」は、選んだ課題で絞ったLabトップへ
   import { HOME_LATEST } from "@/data/home";
   const root = document.querySelector<HTMLElement>("[data-home]")!;
   const rows = Array.from(root.querySelectorAll<HTMLElement>("[data-row]"));

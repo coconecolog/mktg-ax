@@ -21,7 +21,7 @@ const issues = ISSUES.map((i) => ({ ...i, empty: !used((item) => issueSlugs(item
 const measures = MEASURES.map((m) => ({ ...m, empty: !used((item) => measureSlugs(item.measures), m.slug) }));
 const measureGroups = MEASURE_GROUPS.map((g) => ({ ...g, items: measures.filter((m) => m.group === g.key) }));
 
-const pageDescription = "「やりたいこと」や「今の困りごと」から、必要な記事と資料をすぐ見つけられます。";
+const pageDescription = "失敗ログとすぐ使える無料資料を、施策や今の課題からまとめて探せます。";
 const breadcrumbItems = [
   { name: "トップ", href: "/" },
   { name: "Lab（記事・資料）", href: "/lab" },
@@ -30,7 +30,7 @@ const breadcrumbItems = [
 
 const segments = [
   { key: "all", label: "すべて", count: all.length },
-  { key: "post", label: "記事", count: posts.length },
+  { key: "post", label: "失敗ログ", count: posts.length },
   { key: "resource", label: "無料資料", count: resources.length },
 ];
 const chip =
@@ -280,7 +280,7 @@ const chip =
       const start = (state.page - 1) * pageSize;
       const visible = new Set(found.slice(start, start + pageSize));
       rows.forEach((row) => (row.hidden = !visible.has(row)));
-      listTitle.textContent = { all: "すべての記事・資料", post: "記事", resource: "無料資料" }[state.type] ?? "";
+      listTitle.textContent = { all: "すべての記事・資料", post: "失敗ログ", resource: "無料資料" }[state.type] ?? "";
       status.textContent = found.length === 0 ? "0件" : `${found.length}件中 ${start + 1}–${start + visible.size}件を表示`;
       empty.hidden = found.length > 0;
       renderPager(found.length === 0 ? 0 : totalPages);

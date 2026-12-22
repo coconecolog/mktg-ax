@@ -24,6 +24,10 @@ export function illustrationFor(measures: string[] = []): string {
   return `/images/demo/${name}.png`;
 }
 
+/** 記事ページのキービジュアルで、絵のどの高さを見せるか（大きく見切れる形で出すため、絵ごとに決める） */
+const FOCUS_Y: Record<string, string> = { budget: "20%", laptop: "54%", strategy: "38%", mail: "46%", form: "42%", content: "34%" };
+export const focusFor = (src: string) => FOCUS_Y[src.replace(/^.*\/|\.png$/g, "")] ?? "40%";
+
 export const formatDate = (iso: string) => {
   const p = new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(iso));
   const get = (type: string) => p.find((x) => x.type === type)?.value ?? "";

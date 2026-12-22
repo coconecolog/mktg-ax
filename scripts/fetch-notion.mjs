@@ -570,6 +570,7 @@ async function main() {
       banner,
       ogImage,
       conclusion: getRichTextPlain(page, "結論").trim(),
+      ctaPlaces: getMultiSelectNames(page, "CTAの表示"),
       blocks,
     });
   }
