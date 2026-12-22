@@ -3,7 +3,7 @@ import SEO from "@/components/SEO.astro";
 import Analytics from "@/components/Analytics.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import { GTM_ID } from "@/consts";
+import { GTM_ID, IS_DEMO } from "@/consts";
 import { buildToolSchema } from "@/lib/schema";
 import "@/styles/global.css";
 
@@ -64,7 +64,7 @@ const mergedJsonLd = toolSchema ? [...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd 
     />
     <Analytics />
     {/* 独自タグ（WebOpsKit）。ページビューごとに1回、離脱時に app.meerkitlab.com/collect へ送る。中身は public/mk-tag.js */}
-    <script is:inline src="/mk-tag.js" defer data-endpoint="https://app.meerkitlab.com/collect" data-host="meerkitlab.com"></script>
+    {!IS_DEMO && <script is:inline src="/mk-tag.js" defer data-endpoint="https://app.meerkitlab.com/collect" data-host="meerkitlab.com"></script>}
   </head>
   <body class="flex min-h-screen flex-col">
     {

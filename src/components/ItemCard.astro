@@ -1,0 +1,46 @@
+---
+// 記事・資料のカード（トップ・Labトップ・記事下の関連記事で共通）
+import type { LibraryItem } from "@/lib/library";
+import { formatDate, illustrationFor } from "@/lib/illustration";
+
+interface Props {
+  item: LibraryItem;
+}
+const { item } = Astro.props;
+const isPost = item.kind === "post";
+const isSheet = /シート|xls|excel|csv/i.test(item.fileFormat ?? "");
+const summary = isPost ? item.description : item.ctaDescription || item.description;
+---
+
+<a href={item.href} class="group flex h-full flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white no-underline transition-colors hover:border-ink-950">
+  {isPost ? (
+    <img src={illustrationFor(item.measures)} alt="" width="358" height="224" loading="lazy" class="aspect-[8/5] w-full border-b border-neutral-200 object-cover" />
+  ) : item.thumbnail ? (
+    <img src={item.thumbnail} alt="" width="358" height="224" loading="lazy" class="aspect-[8/5] w-full border-b border-neutral-200 bg-white object-cover object-top" />
+  ) : (
+    <span class="flex aspect-[8/5] w-full flex-col items-center justify-center gap-3 border-b border-neutral-200 bg-neutral-100">
+      <span class="flex h-16 w-16 items-center justify-center rounded-xl border border-neutral-200 bg-white">
+        <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          {isSheet
+            ? <path d="M4.5 3h15A1.5 1.5 0 0 1 21 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5v-15A1.5 1.5 0 0 1 4.5 3zM3 9h18M3 15h18M9 9v12" />
+            : <path d="M6 21a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 6 3h8l5.5 5.5v11A1.5 1.5 0 0 1 18 21zM14 3v5.5h5.5M8.5 13h7M8.5 17h5" />}
+        </svg>
+      </span>
+      {item.fileFormat && <span class="px-4 text-center text-xs text-neutral-600">{item.fileFormat}</span>}
+    </span>
+  )}
+  <span class="flex flex-1 flex-col p-5 sm:p-6">
+    <span class="flex items-center justify-between gap-3 text-xs">
+      <span class:list={["rounded px-2 py-1 font-bold leading-none text-ink-950", isPost ? "bg-neutral-100" : "border border-ink-950"]}>{isPost ? "記事" : "無料資料"}</span>
+      <span class="tabular-nums text-neutral-600">{isPost ? `${formatDate(item.publishedAt)}・${item.readMinutes}分` : item.fileFormat}</span>
+    </span>
+    <span class="card-title mt-3 line-clamp-3 text-[1.05rem] font-bold leading-[1.5] text-ink-950 group-hover:underline">{item.title}</span>
+    {summary && <span class="mt-2 line-clamp-2 text-sm leading-relaxed text-neutral-600">{summary}</span>}
+    <span class="mt-auto block pt-4">
+      <span class="flex items-center justify-between gap-3 border-t border-neutral-200 pt-3 text-sm">
+        <span class="min-w-0 truncate text-xs font-medium text-neutral-600">{item.measures[0] ?? ""}</span>
+        <span class="shrink-0 font-bold text-ink-950">{isPost ? "詳しく見る" : "資料を見る"}<span aria-hidden="true" class="ml-1.5 inline-block transition-transform group-hover:translate-x-1">→</span></span>
+      </span>
+    </span>
+  </span>
+</a>

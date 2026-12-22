@@ -186,3 +186,41 @@ a.is-external.flex::after {
   right: 0.75rem;
   margin-left: 0;
 }
+
+/* 検討用サイト（2026-12-22 運営者のモック） */
+.card-title {
+  word-break: auto-phrase; /* 対応ブラウザでは文節で改行する */
+}
+.prose-notion.demo-article {
+  font-size: 17px;
+}
+.prose-notion.demo-article > h2 {
+  margin-top: 3.25rem;
+  border-left: 0;
+  border-bottom: 1px solid #d4d4d4;
+  padding: 0 0 0.6rem;
+  font-size: 1.5em;
+  line-height: 1.45;
+  word-break: auto-phrase;
+}
+.prose-notion.demo-article > h3 {
+  margin-top: 2.25rem;
+  padding-bottom: 0;
+}
+.prose-notion.demo-article > h3::after {
+  display: none;
+}
+.prose-notion.demo-article .point-box {
+  border: 1px solid #e0e0e0;
+  border-radius: 0.75rem;
+  background: #f5f5f5;
+  font-size: 0.95em;
+}
+@media (max-width: 768px) {
+  .prose-notion.demo-article {
+    font-size: 16px;
+  }
+  .prose-notion.demo-article > h2 {
+    font-size: 1.35em;
+  }
+}

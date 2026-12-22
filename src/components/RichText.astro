@@ -1,7 +1,7 @@
 ---
 import type { RichTextItem } from "@/lib/types";
 import { notionColorToStyle } from "@/lib/colors";
-import { SITE_URL } from "@/consts";
+import { SITE_URL, IS_DEMO } from "@/consts";
 import { isExternalHref } from "@/lib/externalLink";
 import { CITE_RE, citeId } from "@/lib/cite";
 
@@ -11,7 +11,11 @@ interface Props {
   cites?: number[];
 }
 
-const { items = [], cites = [] } = Astro.props;
+const { cites = [] } = Astro.props;
+// 検討用サイトでは、本番の絶対URLで書かれたサイト内リンクを検討用サイト内のリンクにする（無いページは functions/_middleware.js が今のサイトへ送る）
+const items = (Astro.props.items ?? []).map((item) =>
+  IS_DEMO && item.href?.startsWith(`${SITE_URL}/`) ? { ...item, href: item.href.slice(SITE_URL.length) } : item,
+);
 
 // 1行の文字列を「普通の文字」と「出典番号のリンク」に分ける
 type Seg = { text: string; cite?: number };

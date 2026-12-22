@@ -1,0 +1,31 @@
+// 記事カード・記事ページの挿絵。施策ごとに1枚を割り当てる（画像は public/images/demo/）。
+// 高解像度の元画像に差しかえるときは、同じファイル名で上書きする。
+import { measureSlugs } from "@/data/taxonomy";
+
+const BY_MEASURE: Record<string, string> = {
+  strategy: "strategy",
+  "kpi-budget": "budget",
+  website: "laptop",
+  content: "content",
+  seo: "laptop",
+  sns: "form",
+  "lead-gen": "form",
+  email: "mail",
+  events: "form",
+  crm: "mail",
+  analysis: "laptop",
+  "org-sales": "budget",
+  team: "budget",
+  outsourcing: "content",
+};
+
+export function illustrationFor(measures: string[] = []): string {
+  const name = measureSlugs(measures).map((s) => BY_MEASURE[s]).find(Boolean) ?? "content";
+  return `/images/demo/${name}.png`;
+}
+
+export const formatDate = (iso: string) => {
+  const p = new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(iso));
+  const get = (type: string) => p.find((x) => x.type === type)?.value ?? "";
+  return `${get("year")}.${get("month")}.${get("day")}`;
+};

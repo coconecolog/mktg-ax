@@ -3,6 +3,9 @@
 // SITE_URL は astro.config.mjs の `site` と必ず同じ値にしてください（内部リンク判定・OGP・sitemapに影響）。
 export const SITE_URL = import.meta.env.PUBLIC_SITE_URL || "https://meerkitlab.com";
 
+/** 検討用サイト（demoブランチ）のビルドかどうか。計測タグを出さない・noindexにする */
+export const IS_DEMO = import.meta.env.PUBLIC_DEMO === "1";
+
 export const SITE_NAME = "MeerKitLab";
 // サイト名の読み方（2026-10-31）。検索エンジン・生成AI・読者に「ミーアキットラボ」と読んでもらうため、
 // 構造化データ（alternateName）・トップのtitle・ロゴ下・フッター・llms.txt・OGP画像で同じ表記を使う。

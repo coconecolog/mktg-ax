@@ -1,249 +1,237 @@
 ---
+// 記事ページ（検討用サイト。2026-12-22 運営者のモック）。
+// グレーの見出しエリア → 目次 → 先に結論 → リード文 → 本文（2章のあとに無料ツール）→ 資料・ツール → 関連記事 → 要望の帯
 import BaseLayout from "./BaseLayout.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
-import ArticleToc from "@/components/ArticleToc.astro";
 import NotionBlocks from "@/components/NotionBlocks.astro";
+import ItemCard from "@/components/ItemCard.astro";
+import RequestBand from "@/components/RequestBand.astro";
 import { collectCites } from "@/lib/cite";
-import ContactCta from "@/components/ContactCta.astro";
-import ResourceCta from "@/components/ResourceCta.astro";
-import ToolCta from "@/components/ToolCta.astro";
-import ArticleTopCta from "@/components/ArticleTopCta.astro";
 import { getResourceById } from "@/lib/resources";
-import { getSideKits, getToolById } from "@/lib/tools";
+import { getToolById } from "@/lib/tools";
 import { buildArticleSchema, buildFaqSchema } from "@/lib/schema";
 import { knownIssues, knownMeasures, labFilterHref } from "@/data/taxonomy";
-import { buildToc, getAllPosts, getAuthorByName, getAuthorPath, getCategoryPath, getTagPath } from "@/lib/posts";
-import { getLibraryItemsByCategory, getRelatedTagsBySubcategories } from "@/lib/library";
-import type { Post } from "@/lib/types";
-import { DEFAULT_OG_IMAGE } from "@/consts";
+import { buildToc, getAuthorByName, getAuthorPath } from "@/lib/posts";
+import { getLibraryItems } from "@/lib/library";
+import { formatDate, illustrationFor } from "@/lib/illustration";
+import type { BlockNode, Post } from "@/lib/types";
 
 interface Props {
   post: Post;
 }
 
 const { post } = Astro.props;
-const toc = buildToc(post.blocks);
 // OGP画像：サムネイルと同じ絵柄のPNG（fetch-notion で作成）。無ければ自動生成のOGP画像
 const ogImage = post.ogImage || `/open-graph/blog/${post.slug}.png`;
-const ogImageSize = post.ogImage ? { width: 1200, height: 675 } : { width: 1200, height: 630 };
 const articleSchema = buildArticleSchema(post, ogImage);
 const faqSchema = buildFaqSchema(post.blocks);
-// 本文中のタグ名をタグページへ自動リンクする処理（src/lib/tagKeywordLinks.ts）は、2026-12-17に止めた
-// （旧カテゴリ・タグのページは残すが、サイト内からリンクしない決定）。戻すときは autoLinkTagKeywords(post.blocks) にする。
-const bodyBlocks = post.blocks;
-
 const author = post.author ? getAuthorByName(post.author) : undefined;
 
-// 記事DBの「CTA資料」に値がある記事だけ、資料DLのCTAを出す。値が無い、または資料が非公開で
-// 資料キャッシュに存在しない場合は undefined になり、CTAは表示されない。
+// 記事DBの「CTA資料」「CTAツール」。未設定・非公開なら出さない
 const ctaResource = post.ctaResourceId ? getResourceById(post.ctaResourceId) : undefined;
-// 記事DBの「CTAツール」に値がある記事だけ、ツールCTAを出す（資料CTAの下に縦に並べて表示）。
 const ctaTool = post.ctaToolId ? getToolById(post.ctaToolId) : undefined;
-if (post.ctaToolId && !ctaTool) {
-  console.warn(
-    `[PostLayout] 「${post.title}」の「CTAツール」に指定されたツールが見つかりません（ツールDBで「公開」がOFF、またはSlugに対応するページが無いためスキップされた可能性があります）。`,
-  );
-}
 
-// 2026-11-30〜 記事ページの構成：タイトル → アイキャッチ → 目次（本文内）→ リード文 → 資料・ツールのCTA → 本文。
-// 結論のボックス（記事DB「結論」）は出さない。右カラムは無くし、本文は読みやすい幅の1カラムにする。
-// リード文 = 本文の最初のH2より前のブロック。CTAはその直後に出す。H2が無い記事は本文の前に出す。
-const firstH2Index = bodyBlocks.findIndex((b) => b.type === "heading_2");
-const ctaSplitIndex = Math.max(firstH2Index, 0);
-const leadBlocks = ctaSplitIndex > 0 ? bodyBlocks.slice(0, ctaSplitIndex) : [];
-const restBlocks = ctaSplitIndex > 0 ? bodyBlocks.slice(ctaSplitIndex) : bodyBlocks;
-// 出典の番号リンク：リード文と本文で出典の行を共有する
+// H2に「1. 」の番号を付ける（すでに番号がある見出し・出典には付けない）。目次は「01」を付ける
+const plain = (b: BlockNode) => (b.richText || []).map((r) => r.text).join("").trim();
+const HAS_NUMBER = /^\d+\s*[.．、)）]\s*/;
+const isSource = (text: string) => /^(出典|参考)/.test(text);
+let h2No = 0;
+const bodyBlocks = post.blocks.map((b) => {
+  if (b.type !== "heading_2" || isSource(plain(b))) return b;
+  h2No += 1;
+  if (HAS_NUMBER.test(plain(b))) return b;
+  const number = { text: `${h2No}. `, href: null, bold: false, italic: false, strikethrough: false, underline: false, code: false, color: null };
+  return { ...b, richText: [number, ...(b.richText || [])] };
+});
+const toc = buildToc(post.blocks)
+  .filter((t) => t.level === 2 && !isSource(t.text))
+  .map((t) => ({ ...t, text: t.text.replace(HAS_NUMBER, "") }));
+
+// リード文＝最初のH2より前。無料ツールの帯は、2章のあと（3つめのH2の前）に入れる
+const h2Indexes = bodyBlocks.flatMap((b, i) => (b.type === "heading_2" ? [i] : []));
+const toolAt = ctaTool && h2Indexes.length > 2 ? h2Indexes[2] : bodyBlocks.length;
+const firstBlocks = bodyBlocks.slice(0, toolAt);
+const restBlocks = bodyBlocks.slice(toolAt);
 const cites = collectCites(bodyBlocks);
-const hasTopCta = !!(ctaResource || ctaTool);
 
-// 右カラムの「関連するKit」（CTAツールがKitならそれ、なければカテゴリで決める）
-const sideKits = getSideKits(post.category, ctaTool?.href);
-
-// 同じカテゴリの他記事（自分自身を除く、最大2件）。ブログ記事ページのみで表示するため PostLayout.astro 側に置く。
-// 共通するタグが多い記事を先に出す（同じ数なら新しい順）。関係の近い記事へ内部リンクを集めるため。
-const postTagSet = new Set(post.tags || []);
-const tagsBySlug = new Map(getAllPosts().map((p) => [p.slug, p.tags || []]));
-const relatedItems = post.category
-  ? getLibraryItemsByCategory(post.category, "post")
-      .filter((item) => item.slug !== post.slug)
-      .map((item, index) => ({
-        item,
-        index,
-        score: (tagsBySlug.get(item.slug) || []).filter((tag) => postTagSet.has(tag)).length,
-      }))
-      .sort((a, b) => b.score - a.score || a.index - b.index)
-      .slice(0, 2)
-      .map(({ item }) => item)
-  : [];
-
-const breadcrumbItems = [
-  { name: "トップ", href: "/" },
-  { name: "Lab（記事・資料）", href: "/lab" },
-  { name: post.title, href: `/lab/blog/${post.slug}` },
-];
-
+// 記事DB「結論」：1行目＝見出し、2行目以降＝箇条書き
+const [conclusionHead = "", ...conclusionLines] = (post.conclusion || "").split("\n").map((l) => l.trim()).filter(Boolean);
+const conclusionTitle = conclusionHead.replace(/^結論\s*[：:]\s*/, "");
 
 const postIssues = knownIssues(post.issues);
 const postMeasures = knownMeasures(post.measures);
+const allPosts = getLibraryItems("post");
+const readMinutes = allPosts.find((p) => p.slug === post.slug)?.readMinutes ?? null;
+// 関連記事：施策・課題の重なりが多い順（同じなら新しい順）に3件
+const overlap = (a: string[], b: string[] = []) => a.filter((x) => b.includes(x)).length;
+const relatedItems = allPosts
+  .filter((p) => p.slug !== post.slug)
+  .map((item, index) => ({ item, index, score: overlap(item.measures, post.measures) * 2 + overlap(item.issues, post.issues) }))
+  .sort((a, b) => b.score - a.score || a.index - b.index)
+  .slice(0, 3)
+  .map(({ item }) => item);
 
-const dateLabel = (iso: string) =>
-  new Date(iso).toLocaleDateString("ja-JP", { year: "numeric", month: "2-digit", day: "2-digit" });
-// フッター手前の「関連するタグ」：記事のサブカテゴリと重なるタグ（2026-11-07）。0件ならブロックごと出さない
-const relatedTags = getRelatedTagsBySubcategories(post.subcategoryIds || []);
+const mainMeasure = postMeasures[0];
+const breadcrumbItems = [
+  { name: "トップ", href: "/" },
+  { name: "Lab（記事・資料）", href: "/lab" },
+  ...(mainMeasure ? [{ name: mainMeasure.name, href: labFilterHref({ measure: mainMeasure.slug }) }] : []),
+  { name: post.title, href: `/lab/blog/${post.slug}` },
+];
+
+const nextCards = [
+  ctaResource && {
+    href: `/lab/whitepapers/${ctaResource.slug}`,
+    label: "無料資料",
+    meta: ctaResource.fileFormat || "",
+    title: ctaResource.title,
+    text: ctaResource.ctaDescription || ctaResource.metaDescription || ctaResource.description,
+    button: "資料を見る",
+    icon: '<path d="M6 21a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 6 3h8l5.5 5.5v11A1.5 1.5 0 0 1 18 21zM14 3v5.5h5.5M8.5 13h7M8.5 17h5"/>',
+  },
+  ctaTool && {
+    href: ctaTool.href,
+    label: "無料ツール",
+    meta: ctaTool.duration || "",
+    title: ctaTool.title,
+    text: ctaTool.description,
+    button: "ツールを使う",
+    icon: '<path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 5h8M13 12h8M13 19h8"/>',
+  },
+].filter((c) => !!c);
+const chip = "rounded bg-neutral-200/70 px-2 py-1 font-bold text-neutral-700 hover:bg-neutral-300";
 ---
 
 <BaseLayout
   title={post.title}
   description={post.description}
   ogImage={ogImage}
-  ogImageWidth={ogImageSize.width}
-  ogImageHeight={ogImageSize.height}
+  ogImageWidth={1200}
+  ogImageHeight={post.ogImage ? 675 : 630}
   jsonLd={faqSchema ? [articleSchema, faqSchema] : articleSchema}
   ogType="article"
   publishedTime={post.publishedAt}
   modifiedTime={post.updatedAt}
 >
-  <Breadcrumb items={breadcrumbItems} />
-
-  <article class="mx-auto max-w-[820px] px-5 py-10">
-      <div class="min-w-0">
-        <header>
-          {/* 2026-12-17：旧カテゴリ・タグの代わりに、施策・課題（Labトップの絞り込みへ） */}
+  <article class="bg-white">
+    <header class="border-b border-neutral-200 bg-neutral-100">
+      <Breadcrumb items={breadcrumbItems} narrow />
+      <div class="mx-auto max-w-[912px] px-5 pb-6 pt-4">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="rounded border border-neutral-300 bg-white px-2 py-1 font-bold text-ink-950">記事</span>
+          {postMeasures.map((m) => <a href={labFilterHref({ measure: m.slug })} class={chip}>{m.name}</a>)}
+          {postIssues.map((i) => <a href={labFilterHref({ issue: i.slug })} class={chip}>{i.name}</a>)}
+          {readMinutes && <span class="ml-auto text-neutral-600">読了目安 {readMinutes}分</span>}
+        </div>
+        <h1 class="card-title mt-4 text-[1.6rem] font-extrabold leading-[1.45] tracking-tight text-ink-950 md:text-[2.2rem]">{post.title}</h1>
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-neutral-300 pt-4">
           {
-            (postMeasures.length > 0 || postIssues.length > 0) && (
-              <div class="mb-4 flex flex-wrap items-center gap-1.5">
-                {postMeasures.map((m) => (
-                  <a href={labFilterHref({ measure: m.slug })}
-                    class="rounded border border-brand-300 px-2.5 py-0.5 text-xs font-medium text-brand-700 no-underline hover:bg-brand-50"
-                  >
-                    {m.name}
-                  </a>
-                ))}
-                {postIssues.map((i) => (
-                  <a href={labFilterHref({ issue: i.slug })}
-                    class="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700 no-underline hover:bg-brand-100"
-                  >
-                    {i.name}
-                  </a>
-                ))}
-              </div>
+            author && (
+              <a href={getAuthorPath(author.name)} class="group flex min-w-0 items-center gap-3">
+                {author.image && <img src={author.image} alt="" width="40" height="40" class="h-10 w-10 shrink-0 rounded-full object-cover" />}
+                <span class="min-w-0">
+                  <span class="block text-sm font-bold text-ink-950 group-hover:underline">執筆：{author.name}{author.title && `（${author.title}）`}</span>
+                  {author.expertise && <span class="block truncate text-xs text-neutral-600">{author.expertise.split("\n")[0]}</span>}
+                </span>
+              </a>
             )
           }
-          <h1 class="text-[32px] font-extrabold leading-tight tracking-tight text-ink-950 md:text-[41.6px]">
-            {post.title}
-          </h1>
-          <div class="mt-4 flex flex-wrap items-center gap-3">
-            {
-              author && (
-                <a href={getAuthorPath(author.name)} class="flex items-center gap-2.5 no-underline">
-                  {author.image && (
-                    <img src={author.image} alt={author.name} class="aspect-square h-10 w-10 shrink-0 rounded-full object-cover" />
-                  )}
-                  <span class="flex flex-wrap items-center gap-2">
-                    <span class="text-sm font-bold text-ink-950">{author.name}</span>
-                    {author.title && (
-                      <span class="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-brand-700 shadow-sm">
-                        {author.title}
-                      </span>
-                    )}
-                  </span>
-                </a>
-              )
-            }
-            <p class="ml-auto text-sm text-neutral-400">
-              公開日: <time datetime={post.publishedAt}>{dateLabel(post.publishedAt)}</time>
-              {post.updatedAt !== post.publishedAt && (
-                <>
-                  {" "}／ 更新日: <time datetime={post.updatedAt}>{dateLabel(post.updatedAt)}</time>
-                </>
-              )}
-            </p>
-          </div>
-        </header>
-
-{/* 2026-11-16〜：最初の画面に本文が入るよう、記事ページは横長のアイキャッチ（1200×280）を出す。
-    古いキャッシュで横長版が無いときだけ、16:9のサムネイルを出す */}
-{
-  post.banner ? (
-    <div class="mt-8 aspect-[30/7] w-full overflow-hidden border border-neutral-300 bg-neutral-100">
-      <img src={post.banner} alt={post.title} width="1200" height="280" class="h-full w-full object-cover" />
-    </div>
-  ) : post.thumbnail && (
-    <div class="mt-8 aspect-video w-full overflow-hidden border border-neutral-300 bg-neutral-100">
-      <img src={post.thumbnail} alt={post.title} class="h-full w-full object-cover" />
-    </div>
-  )
-}
-
-        {/* 目次（2026-11-30〜：右カラムをやめ、アイキャッチの下・リード文の前に置く。PC・スマホ共通。H3も含める） */}
-        <ArticleToc items={toc} />
-
-        <div class="prose-notion article-body mt-10 w-full">
-          {leadBlocks.length > 0 && <NotionBlocks blocks={leadBlocks} cites={cites} />}
-          {hasTopCta && <ArticleTopCta resource={ctaResource} tool={ctaTool} />}
-          <NotionBlocks blocks={restBlocks} cites={cites} />
+          <p class="text-xs tabular-nums text-neutral-600">
+            公開 <time datetime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+            {formatDate(post.updatedAt) !== formatDate(post.publishedAt) && <span class="ml-4">更新 <time datetime={post.updatedAt}>{formatDate(post.updatedAt)}</time></span>}
+          </p>
         </div>
-
-        {ctaResource && <ResourceCta resource={ctaResource} kits={sideKits} />}
-
-        {ctaTool && <ToolCta tool={ctaTool} attached={!!ctaResource} />}
-
-        {/* 執筆者（2026-11-01：枠付きカードをやめ、上下の細線だけの1行に。記事上部の執筆者名・構造化データと合わせてEEATを担保） */}
-        {
-          author && (
-            <a href={getAuthorPath(author.name)} class="group mt-12 flex items-center gap-3 border-y border-neutral-300 py-3 no-underline">
-              {author.image && (
-                <img src={author.image} alt={author.name} class="aspect-square h-9 w-9 shrink-0 rounded-full object-cover" loading="lazy" />
-              )}
-              <span class="min-w-0 flex-1 text-sm leading-relaxed">
-                <span class="text-neutral-500">執筆者</span>
-                <span class="ml-3 font-bold text-ink-950">{author.name}</span>
-                {author.expertise && <span class="ml-3 hidden text-neutral-500 sm:inline">{author.expertise.split("\n")[0]}</span>}
-              </span>
-              <span class="shrink-0 text-sm font-bold text-ink-950 group-hover:underline">
-                プロフィール<span aria-hidden="true" class="ml-1 inline-block transition-transform group-hover:translate-x-1">→</span>
-              </span>
-            </a>
-          )
-        }
-
-        {/* 関連記事（2026-11-01：カテゴリページの「まずはこの記事から」と同じ横長の行に） */}
-        {
-          relatedItems.length > 0 && (
-            <div class="mt-12">
-              <h2 class="text-xl font-extrabold tracking-tight text-ink-950">{post.category}の記事</h2>
-              <ul class="mt-4 border-t border-neutral-300">
-                {relatedItems.map((item) => (
-                  <li class="border-b border-neutral-300">
-                    <a href={item.href} class="group flex flex-col items-start gap-4 py-6 no-underline sm:flex-row sm:gap-5">
-                      <span class="block aspect-video w-full shrink-0 overflow-hidden bg-neutral-100 sm:w-60">
-                        <img src={item.thumbnail || DEFAULT_OG_IMAGE} alt="" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
-                      </span>
-                      <span class="min-w-0 flex-1">
-                        <span class="flex items-center gap-2">
-                          <span class="inline-flex shrink-0 items-center border border-ink-950 bg-white px-1.5 py-0.5 text-[11px] font-bold leading-none text-ink-950">記事</span>
-                          <span class="text-xs text-neutral-500">{post.category}</span>
-                        </span>
-                        <span class="mt-3 block text-lg font-bold leading-relaxed text-ink-950 group-hover:underline">{item.title}</span>
-                        {item.description && <span class="mt-2 line-clamp-2 text-sm text-neutral-500">{item.description}</span>}
-                      </span>
-                      <span aria-hidden="true" class="mt-8 hidden shrink-0 text-lg text-ink-950 transition-transform group-hover:translate-x-1 sm:block">→</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <p class="mt-6 text-center">
-                <a href="/lab" class="text-sm font-bold text-ink-950 hover:underline">
-                  Lab（記事・資料）一覧へ →
-                </a>
-              </p>
-            </div>
-          )
-        }
+        <img src={illustrationFor(post.measures)} alt="" width="872" height="176" class="mt-5 h-32 w-full rounded-xl border border-neutral-200 bg-[#f1f1f1] object-contain md:h-44" />
       </div>
+    </header>
 
+    <div class="mx-auto max-w-[912px] px-5 pb-14 pt-8">
+      {
+        toc.length > 0 && (
+          <details open class="group rounded-xl border border-neutral-200 bg-neutral-100 p-5 sm:p-6">
+            <summary class="flex cursor-pointer list-none items-center justify-between font-bold text-ink-950 [&::-webkit-details-marker]:hidden">
+              この記事の目次
+              <span class="rounded-lg border border-neutral-300 bg-white px-3 py-1 text-xs"><span class="group-open:hidden">開く</span><span class="hidden group-open:inline">閉じる</span></span>
+            </summary>
+            <ol class="mt-4 space-y-2.5 border-t border-neutral-300 pt-4">
+              {toc.map((t, i) => (
+                <li>
+                  <a href={`#${t.anchor}`} class="flex gap-3 leading-relaxed text-ink-950 hover:underline">
+                    <span class="shrink-0 pt-0.5 text-sm tabular-nums text-neutral-600">{String(i + 1).padStart(2, "0")}</span>{t.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )
+      }
+
+      {
+        conclusionTitle && (
+          <section aria-label="先に結論" class="mt-8 rounded-xl border border-ink-950 bg-white p-5 sm:p-6">
+            <p class="w-fit rounded bg-ink-950 px-2.5 py-1.5 text-xs font-bold leading-none text-white">先に結論</p>
+            <p class="mt-3 text-lg font-bold leading-relaxed text-ink-950">{conclusionTitle}</p>
+            {conclusionLines.length > 0 && <ul class="mt-3 list-disc space-y-2 pl-5 text-[0.95rem] leading-relaxed text-neutral-700">{conclusionLines.map((l) => <li>{l}</li>)}</ul>}
+          </section>
+        )
+      }
+
+      <div class="prose-notion article-body demo-article mt-9 w-full"><NotionBlocks blocks={firstBlocks} cites={cites} /></div>
+
+      {
+        ctaTool && restBlocks.length > 0 && (
+          <aside aria-label="無料ツール" class="mt-10 flex flex-col gap-5 rounded-xl border border-neutral-200 bg-neutral-100 p-5 sm:flex-row sm:items-center sm:p-6">
+            <div class="min-w-0 flex-1">
+              <p class="text-xs text-neutral-600"><span class="mr-2 rounded border border-neutral-300 bg-white px-2 py-0.5 font-bold text-ink-950">無料ツール</span>{ctaTool.duration}</p>
+              <p class="mt-2 text-lg font-bold leading-snug text-ink-950">{ctaTool.title}</p>
+              {ctaTool.description && <p class="mt-1 line-clamp-2 text-sm leading-relaxed text-neutral-600">{ctaTool.description}</p>}
+            </div>
+            <a href={ctaTool.href} class="shrink-0 rounded-lg bg-ink-950 px-6 py-3.5 text-center text-sm font-bold text-white hover:bg-neutral-800">ツールを使う<span aria-hidden="true" class="ml-2">→</span></a>
+          </aside>
+        )
+      }
+
+      {restBlocks.length > 0 && <div class="prose-notion article-body demo-article w-full"><NotionBlocks blocks={restBlocks} cites={cites} /></div>}
+
+      {
+        nextCards.length > 0 && (
+          <section aria-labelledby="next-action" class="mt-14 rounded-2xl border border-neutral-200 bg-neutral-100 p-5 sm:p-8">
+            <h2 id="next-action" class="text-xl font-bold text-ink-950">この記事の内容を、自社で実践する</h2>
+            <div class:list={["mt-5 grid gap-5", nextCards.length > 1 && "md:grid-cols-2"]}>
+              {nextCards.map((c, i) => (
+                <div class="flex flex-col rounded-xl border border-neutral-200 bg-white p-5 sm:p-6">
+                  <div class="flex items-start gap-4">
+                    <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-neutral-100"><svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" set:html={c.icon} /></span>
+                    <div class="min-w-0">
+                      <p class="text-xs text-neutral-600"><span class="mr-2 rounded border border-ink-950 px-2 py-0.5 font-bold text-ink-950">{c.label}</span>{c.meta}</p>
+                      <p class="card-title mt-2 font-bold leading-snug text-ink-950">{c.title}</p>
+                      {c.text && <p class="mt-1.5 line-clamp-3 text-sm leading-relaxed text-neutral-600">{c.text}</p>}
+                    </div>
+                  </div>
+                  <div class="mt-auto pt-5">
+                    <a href={c.href} class:list={["block rounded-lg border border-ink-950 px-5 py-3 text-center text-sm font-bold", i === 0 ? "bg-ink-950 text-white hover:bg-neutral-800" : "bg-white text-ink-950 hover:bg-neutral-100"]}>{c.button}<span aria-hidden="true" class="ml-2">→</span></a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )
+      }
+    </div>
   </article>
 
-  {/* 関連するタグ：右カラムを無くしたため、フッター手前の一覧でPCにも出す（2026-11-30） */}
-  <ContactCta tags={relatedTags} tagsOnPc />
+  {
+    relatedItems.length > 0 && (
+      <section aria-labelledby="related" class="border-t border-neutral-200 bg-white" data-pagefind-ignore>
+        <div class="mx-auto max-w-6xl px-5 py-14">
+          <div class="flex items-end justify-between gap-4">
+            <h2 id="related" class="text-2xl font-bold tracking-tight text-ink-950 md:text-[1.75rem]">あわせて読みたい記事</h2>
+            <a href="/lab" class="shrink-0 text-sm font-bold text-ink-950 hover:underline">Lab一覧を見る<span aria-hidden="true" class="ml-1.5">→</span></a>
+          </div>
+          <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{relatedItems.map((item) => <li><ItemCard item={item} /></li>)}</ul>
+        </div>
+      </section>
+    )
+  }
+  <RequestBand />
 </BaseLayout>

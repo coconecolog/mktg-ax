@@ -9,15 +9,17 @@ const isActive = (href: string) => currentPath === href || currentPath.startsWit
 ---
 
 <header class="sticky top-0 z-40 border-b border-neutral-200 bg-white/95 backdrop-blur">
-  <div class="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-5">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-4">
     <a href="/" class="flex shrink-0 items-center gap-4" aria-label={`${SITE_NAME_WITH_KANA} トップへ`}>
       <img src="/images/logo/meerkitlab.svg" alt={SITE_NAME} width="143" height="32" class="h-7 w-auto" />
       <span class="hidden border-l border-neutral-300 pl-4 text-xs text-neutral-600 lg:inline">{SITE_HEADER_TAGLINE}</span>
     </a>
 
-    <nav class="hidden items-center gap-9 md:flex" aria-label="グローバルナビゲーション">
+    <nav class="hidden items-center gap-7 md:flex" aria-label="グローバルナビゲーション">
       {
-        NAV_LINKS.map((link) => (
+        NAV_LINKS.map((link) => link.href === "/contact" ? (
+          <a href={link.href} aria-current={isActive(link.href) ? "page" : undefined} class="rounded-lg bg-ink-950 px-4 py-2.5 text-sm font-bold text-white hover:bg-neutral-800">{link.label}</a>
+        ) : (
           <a href={link.href} aria-current={isActive(link.href) ? "page" : undefined} class="flex items-center gap-2 text-sm font-bold text-ink-950 hover:underline">
             {isActive(link.href) && <span class="h-1.5 w-1.5 rounded-full bg-ink-950" aria-hidden="true" />}
             {link.label}

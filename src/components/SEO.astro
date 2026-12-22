@@ -1,5 +1,5 @@
 ---
-import { SITE_NAME, GSC_VERIFICATION, DEFAULT_OG_IMAGE } from "@/consts";
+import { SITE_NAME, GSC_VERIFICATION, DEFAULT_OG_IMAGE, IS_DEMO } from "@/consts";
 
 interface Props {
   title: string;
@@ -81,7 +81,7 @@ const articleModified = ogType === "article" ? toIso(modifiedTime) : undefined;
 <meta name="description" content={description} />
 <link rel="canonical" href={canonicalURL} />
 {/* noindex のページ（入力画面・検索・サンクスなど）も、ページ内のリンクはたどってもらう（follow） */}
-{noindex && <meta name="robots" content="noindex, follow" />}
+{IS_DEMO ? <meta name="robots" content="noindex, nofollow" /> : noindex && <meta name="robots" content="noindex, follow" />}
 {GSC_VERIFICATION && <meta name="google-site-verification" content={GSC_VERIFICATION} />}
 
 <meta property="og:locale" content="ja_JP" />

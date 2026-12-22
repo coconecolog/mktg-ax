@@ -55,6 +55,11 @@ const CTA_RESOURCE_PROP = "CTA資料";
 const CTA_TOOL_PROP = "CTAツール";
 let warnedMissingCtaToolProp = false;
 
+// 検討用サイト（DEMO_ONLY=1）：記事DBの「デモ用」にチェックがある記事だけを、公開の状態に関係なく最新の内容で出す。
+// GitHub Actionsのログは誰でも読めるので、未公開の記事タイトルは出力しない。
+const DEMO_ONLY = process.env.DEMO_ONLY === "1";
+const DEMO_PROP = "デモ用";
+
 const CACHE_DIR = path.resolve(process.cwd(), ".notion-cache");
 const CACHE_FILE = path.join(CACHE_DIR, "posts.json");
 // 「公開後の編集中」記事が、編集中もサイト上は前回公開時点の内容のまま保たれるようにするためのスナップショット。
@@ -400,6 +405,7 @@ async function main() {
     allPages = await queryAllPages(token, dataSourceId, {});
   }
   const rawPages = allPages.filter((p) => {
+    if (DEMO_ONLY) return p.properties?.[DEMO_PROP]?.checkbox === true;
     const status = getStatusOrSelectName(p, PROP.status);
     if (status !== POST_STATUS.published && status !== POST_STATUS.editing) return false;
     // 予約公開：公開日が未来の記事は、その日時になるまで出さない
@@ -458,14 +464,14 @@ async function main() {
 
     // rawPages は既にステータスで絞り込み済みだが、念のための二重チェック
     // （未設定・想定外の値は「未公開」と同じ扱いにして、意図せず公開されないようにする）。
-    if (status !== POST_STATUS.published && status !== POST_STATUS.editing) {
+    if (!DEMO_ONLY && status !== POST_STATUS.published && status !== POST_STATUS.editing) {
       console.log(`  - ${title}（ステータスが「${status || "未設定"}」のためスキップ）`);
       continue;
     }
 
     // 「公開後の編集中」は、Notionの最新の下書きを一切見ずに前回公開時点のものをそのまま使い回す
     // （画像ダウンロードやブロック変換もスキップする）。編集中に半端な内容が公開されるのを防ぐため。
-    if (status === POST_STATUS.editing) {
+    if (!DEMO_ONLY && status === POST_STATUS.editing) {
       const previousPost = previousPostsById.get(page.id);
       if (previousPost) {
         console.log(`  - ${title}（編集中のため前回公開時点の内容を維持）`);
@@ -485,7 +491,7 @@ async function main() {
       continue;
     }
 
-    console.log(`  - ${title}`);
+    if (!DEMO_ONLY) console.log(`  - ${title}`);
 
     const slug = resolveSlug(getRichTextPlain(page, PROP.slug), page.id, title);
     // タグ・カテゴリは「マスタータグ」「マスターカテゴリ」DBとのリレーションプロパティ。
@@ -563,6 +569,7 @@ async function main() {
       thumbnail,
       banner,
       ogImage,
+      conclusion: getRichTextPlain(page, "結論").trim(),
       blocks,
     });
   }
