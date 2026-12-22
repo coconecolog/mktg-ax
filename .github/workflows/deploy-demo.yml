@@ -1,6 +1,6 @@
 name: 検討用サイトを更新
 
-# demo ブランチの内容を、検討用サイト（https://demo.mktg-ax.pages.dev）に出す。今のサイト（meerkitlab.com）には影響しない。
+# demo ブランチの内容を、検討用サイト（https://demo.mktg-ax-422.pages.dev）に出す。今のサイト（meerkitlab.com）には影響しない。
 # Notionの記事を直したら、3時間以内に自動で反映される。すぐ反映したいときは「Run workflow」を押す。
 on:
   push:
