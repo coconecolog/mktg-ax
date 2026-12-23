@@ -1,38 +1,26 @@
 ---
-// トップページ（2026-12-17 ブログ型リニューアル。Figmaのモック）。文言・リンクは src/data/home.ts。
-// 構成：ヒーロー → 課題で絞り込む帯 → 左：新着・実務ガイド／右：そのまま使える資料・無料ツール・要望の枠
-// ・課題のボタン：押すと新着・実務ガイドをその課題の記事だけにする（ページ内のJS。課題は src/data/taxonomy.ts）
-// ・「一通り読んでできる・実務シリーズ」はフェーズ2（Notionにシリーズを持たせてから）
+// トップページ。文言・リンクは src/data/home.ts。
+// 構成：ヒーロー → いまの課題から探す（記事のカード・課題で絞り込み）→ そのまま使える資料 → 無料ツール → 要望の枠
+// 2026-12-23：ヒーローはそのままで、その下を検討用サイトのデザインにした
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import PostListRow from "@/components/PostListRow.astro";
+import ItemCard from "@/components/ItemCard.astro";
+import RequestBand from "@/components/RequestBand.astro";
 import { getLibraryItems } from "@/lib/library";
 import { HOME_TITLE, HOME_META_DESCRIPTION } from "@/consts";
 import { buildOrganizationSchema } from "@/lib/schema";
 import { HOME_HERO, HOME_LATEST, HOME_RESOURCES, HOME_TOOLS, HOME_CONTACT } from "@/data/home";
-import { FREE_TOOLS } from "@/data/tools";
+import { FREE_TOOLS, ICONS } from "@/data/tools";
 import { ISSUES, issueSlugs } from "@/data/taxonomy";
 
-const organizationSchema = buildOrganizationSchema();
-
-
-// 記事は全件をHTMLに入れ、表示する件数（HOME_LATEST.count）だけをJSで出す。課題で絞り込んでも新しい順に count 件まで
 const posts = getLibraryItems("post");
 const resources = getLibraryItems("resource").slice(0, HOME_RESOURCES.count);
-const issueCounts = Object.fromEntries(ISSUES.map((i) => [i.slug, posts.filter((p) => issueSlugs(p.issues).includes(i.slug)).length]));
-
-// 資料の小さなアイコン（形式で分ける）
-const resourceIcon = (format: string | null) =>
-  /シート|xls|excel|csv/i.test(format ?? "")
-    ? '<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 9h16M4 15h16M10 9v12"/>'
-    : '<path d="M6 21a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 6 3h8l5.5 5.5v11A1.5 1.5 0 0 1 18 21z"/><path d="M14 3v5.5h5.5M8.5 13h7M8.5 17h5"/>';
-const toolIcons = [
-  '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/>',
-  '<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',
-  '<rect x="5" y="2.5" width="14" height="19" rx="1.5"/><path d="M8 6.5h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/>',
-];
+// 記事がまだ無い課題も、押せないグレーで出す
+const issues = ISSUES.map((i) => ({ ...i, empty: !posts.some((p) => issueSlugs(p.issues).includes(i.slug)) }));
+const toolIcon: Record<string, string> = { "ma-selection": "list-checks", "seo-aeo-aio-check": "scan-search", "inhouse-vs-outsource": "calculator" };
+const chip = "rounded-full bg-neutral-100 px-4 py-2 text-xs font-bold text-ink-950 transition-colors hover:bg-neutral-200 aria-pressed:bg-ink-950 aria-pressed:text-white disabled:cursor-not-allowed disabled:bg-neutral-50 disabled:text-neutral-400";
 ---
 
-<BaseLayout title={HOME_TITLE} description={HOME_META_DESCRIPTION} ogImage="/open-graph/default.png" pagefindIgnore jsonLd={organizationSchema}>
+<BaseLayout title={HOME_TITLE} description={HOME_META_DESCRIPTION} ogImage="/open-graph/default.png" pagefindIgnore jsonLd={buildOrganizationSchema()}>
   {/* ===== ヒーロー ===== */}
   <section class="border-b border-neutral-200 bg-neutral-100">
     <div class="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 md:py-28 lg:min-h-[520px] lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-16">
@@ -70,143 +58,82 @@ const toolIcons = [
     </div>
   </section>
 
-  {/* ===== 課題で絞り込む帯 ===== */}
-  <div class="border-b border-neutral-200 bg-white" data-home-filter>
-    <div class="mx-auto max-w-6xl px-5 py-7">
-      <div class="flex flex-wrap gap-3" role="group" aria-label="課題で絞り込む">
-        <button type="button" data-issue="" aria-pressed="true" class="border border-neutral-300 bg-white px-4 py-2.5 text-xs font-bold text-ink-950 transition-colors aria-pressed:border-ink-950 aria-pressed:bg-ink-950 aria-pressed:text-white">すべて</button>
-        {
-          ISSUES.filter((i) => issueCounts[i.slug] > 0).map((issue) => (
-            <button type="button" data-issue={issue.slug} aria-pressed="false" class="border border-neutral-300 bg-white px-4 py-2.5 text-xs font-bold text-ink-950 transition-colors hover:border-ink-950 aria-pressed:border-ink-950 aria-pressed:bg-ink-950 aria-pressed:text-white">
-              {issue.name}
-            </button>
-          ))
-        }
-      </div>
-    </div>
-  </div>
-
-  <div class="mx-auto grid max-w-6xl gap-14 px-5 pb-28 pt-16 lg:grid-cols-[minmax(0,1fr)_356px] lg:gap-16">
-    {/* ===== 左：新着・実務ガイド ===== */}
-    <section aria-labelledby="home-latest">
+  <section aria-labelledby="home-latest" class="bg-white" data-home>
+    <div class="mx-auto max-w-6xl px-5 py-14">
       <div class="flex items-end justify-between gap-4">
         <div>
-          <p class="font-mono text-[0.7rem] tracking-[0.15em] text-neutral-600">{HOME_LATEST.eyebrow}</p>
-          <h2 id="home-latest" class="mt-3 text-2xl font-bold tracking-tight text-ink-950 md:text-[1.75rem]">{HOME_LATEST.heading}</h2>
+          <h2 id="home-latest" class="scroll-mt-24 text-2xl font-bold tracking-tight text-ink-950 md:text-[1.75rem]">{HOME_LATEST.heading}</h2>
+          <p class="mt-2 text-sm text-neutral-600">{HOME_LATEST.description}</p>
         </div>
-        <a href={HOME_LATEST.listLink.href} data-list-link class="inline-flex shrink-0 items-center gap-3 border border-neutral-300 bg-white px-3.5 py-2.5 text-xs font-bold text-ink-950 hover:border-ink-950">
-          {HOME_LATEST.listLink.label}<span aria-hidden="true">→</span>
-        </a>
+        <p data-status aria-live="polite" class="shrink-0 text-xs text-neutral-600">{Math.min(posts.length, HOME_LATEST.count)}件表示</p>
       </div>
-      <ul class="mt-8 border-t border-neutral-400" data-list>
-        {
-          posts.map((post, i) => (
-            <li data-row data-issues={issueSlugs(post.issues).join(" ")} hidden={i >= HOME_LATEST.count} class="border-b border-neutral-200">
-              <PostListRow post={post} />
-            </li>
-          ))
-        }
+      <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="課題で絞り込む">
+        <button type="button" data-issue="" aria-pressed="true" class={chip}>すべて</button>
+        {issues.map((i) => <button type="button" data-issue={i.slug} aria-pressed="false" disabled={i.empty} class={chip}>{i.name}</button>)}
+      </div>
+      <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {posts.map((post, i) => (
+          <li data-row data-issues={issueSlugs(post.issues).join(" ")} hidden={i >= HOME_LATEST.count}><ItemCard item={post} /></li>
+        ))}
       </ul>
-      <p data-empty hidden class="py-10 text-center text-sm text-neutral-600">{HOME_LATEST.empty}</p>
-      <a href={HOME_LATEST.moreLink.href} data-more-link class="mt-10 inline-flex items-center gap-3 border border-neutral-300 bg-white px-4 py-3 text-sm font-bold text-ink-950 hover:border-ink-950">
-        {HOME_LATEST.moreLink.label}<span aria-hidden="true">→</span>
-      </a>
-    </section>
+      <p class="mt-10 text-center">
+        <a href={HOME_LATEST.moreLink.href} data-more class="inline-block rounded-lg border border-neutral-300 bg-white px-8 py-4 text-sm font-bold text-ink-950 hover:border-ink-950">{HOME_LATEST.moreLink.label}<span aria-hidden="true" class="ml-2">→</span></a>
+      </p>
+    </div>
+  </section>
 
-    {/* ===== 右：資料・無料ツール・要望 ===== */}
-    <aside class="space-y-6">
-      {
-        resources.length > 0 && (
-          <section aria-labelledby="home-resources" class="border border-neutral-300 bg-neutral-50 p-6">
-            <h2 id="home-resources" class="flex items-center gap-2 font-bold text-ink-950">
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M4 19h16" /></svg>
-              {HOME_RESOURCES.heading}
-            </h2>
-            <ul class="mt-5 space-y-3">
-              {resources.map((res) => (
-                <li>
-                  <a href={res.href} class="group flex items-center gap-3 border border-neutral-300 bg-white px-4 py-4 hover:border-ink-950">
-                    <span class="flex h-8 w-8 shrink-0 items-center justify-center bg-neutral-100" aria-hidden="true">
-                      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" set:html={resourceIcon(res.fileFormat)} />
-                    </span>
-                    <span class="min-w-0 flex-1">
-                      {res.fileFormat && <span class="block text-[0.65rem] text-neutral-500">{res.fileFormat}</span>}
-                      <span class="block text-sm font-bold leading-snug text-ink-950 group-hover:underline">{res.title}</span>
-                    </span>
-                    <span class="text-ink-950" aria-hidden="true">→</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <a href={HOME_RESOURCES.link.href} class="mt-5 flex items-center justify-between px-1 py-1 text-xs font-bold text-ink-950 hover:underline">
-              {HOME_RESOURCES.link.label}<span aria-hidden="true">→</span>
-            </a>
-          </section>
-        )
-      }
+  <div class="border-t border-neutral-200 bg-neutral-100">
+    <div class="mx-auto max-w-6xl space-y-14 px-5 py-14">
+      {resources.length > 0 && (
+        <section aria-labelledby="home-resources">
+          <div class="flex items-end justify-between gap-4">
+            <h2 id="home-resources" class="text-2xl font-bold tracking-tight text-ink-950 md:text-[1.75rem]">{HOME_RESOURCES.heading}</h2>
+            <a href={HOME_RESOURCES.link.href} class="shrink-0 text-sm font-bold text-ink-950 hover:underline">{HOME_RESOURCES.link.label}<span aria-hidden="true" class="ml-1.5">→</span></a>
+          </div>
+          <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{resources.map((res) => <li><ItemCard item={res} /></li>)}</ul>
+        </section>
+      )}
 
-      <section aria-labelledby="home-tools" class="border border-neutral-300 bg-white p-6">
-        <div class="flex items-center justify-between gap-3">
-          <h2 id="home-tools" class="flex items-center gap-2 font-bold text-ink-950">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3.2" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" /></svg>
-            {HOME_TOOLS.heading}
-          </h2>
-          <span class="border border-neutral-300 px-2 py-0.5 text-[0.65rem] text-neutral-600">{HOME_TOOLS.badge}</span>
+      <section aria-labelledby="home-tools">
+        <div class="flex items-end justify-between gap-4">
+          <h2 id="home-tools" class="flex flex-wrap items-center gap-3 text-2xl font-bold tracking-tight text-ink-950 md:text-[1.75rem]">{HOME_TOOLS.heading}<span class="rounded-full border border-neutral-300 bg-white px-3 py-1 text-xs tracking-normal text-neutral-700">{HOME_TOOLS.badge}</span></h2>
+          <a href={HOME_TOOLS.listLink.href} class="shrink-0 text-sm font-bold text-ink-950 hover:underline">{HOME_TOOLS.listLink.label}<span aria-hidden="true" class="ml-1.5">→</span></a>
         </div>
-        <ul class="mt-4">
-          {FREE_TOOLS.map((tool, i) => (
-            <li class="border-b border-neutral-200">
-              <a href={tool.href} class="group flex items-start gap-3 py-4">
-                <svg class="mt-0.5 h-4 w-4 shrink-0 text-neutral-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" set:html={toolIcons[i % toolIcons.length]} />
-                <span class="min-w-0 flex-1">
-                  <span class="block text-sm font-bold text-ink-950 group-hover:underline">{tool.home.name}</span>
-                  <span class="mt-0.5 block text-xs text-neutral-600">{tool.home.description}</span>
+        <ul class="mt-6 grid gap-6 lg:grid-cols-3">
+          {FREE_TOOLS.map((tool) => (
+            <li>
+              <a href={tool.href} class="group flex h-full flex-col rounded-xl border border-neutral-200 bg-white p-6 hover:border-ink-950">
+                <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-neutral-100">
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" set:html={ICONS[toolIcon[tool.slug] ?? "list-checks"]} />
                 </span>
-                <span class="text-sm text-neutral-600" aria-hidden="true">↗</span>
+                <span class="mt-4 block text-[1.05rem] font-bold text-ink-950">{tool.home.name}</span>
+                <span class="mt-1.5 block text-sm text-neutral-600">{tool.home.description}</span>
+                <span class="mt-5 block text-sm font-bold text-ink-950 group-hover:underline">ツールを開く<span aria-hidden="true" class="ml-1.5">→</span></span>
               </a>
             </li>
           ))}
         </ul>
-        <div class="mt-5 flex items-center justify-between text-xs">
-          <a href={HOME_TOOLS.noteHref} class="text-neutral-600 hover:underline">{HOME_TOOLS.note}</a>
-          <a href={HOME_TOOLS.listLink.href} class="flex items-center gap-2 font-bold text-ink-950 hover:underline">{HOME_TOOLS.listLink.label}<span aria-hidden="true">→</span></a>
-        </div>
+        <p class="mt-5 text-sm"><a href={HOME_TOOLS.noteHref} class="text-neutral-600 hover:underline">{HOME_TOOLS.note}</a></p>
       </section>
-
-      <section aria-labelledby="home-contact" class="bg-ink-950 p-7 text-white">
-        <p class="font-mono text-[0.65rem] tracking-[0.15em] text-white/70">{HOME_CONTACT.eyebrow}</p>
-        <h2 id="home-contact" class="mt-3 text-lg font-bold leading-snug">
-          {HOME_CONTACT.headingLines.map((line) => <span class="block">{line}</span>)}
-        </h2>
-        <p class="mt-4 text-xs leading-relaxed text-white/75">{HOME_CONTACT.description}</p>
-        <a href={HOME_CONTACT.link.href} class="mt-6 flex items-center justify-between bg-white px-4 py-3.5 text-xs font-bold text-ink-950 hover:bg-neutral-100">
-          {HOME_CONTACT.link.label}<span aria-hidden="true">→</span>
-        </a>
-      </section>
-    </aside>
+    </div>
+    <RequestBand boxed heading={HOME_CONTACT.heading} />
   </div>
 </BaseLayout>
 
 <script>
-  // 課題のボタンで「新着・実務ガイド」を絞り込む。新しい順に data-count 件まで出す。
-  // 「記事一覧へ」「すべての記事を見る」は、選んだ課題で絞ったLabトップへのリンクに変える。
+  // 課題のボタンで記事を絞り込む（新しい順に6件まで）。「すべての記事を見る」は、選んだ課題で絞ったLabトップへ
   import { HOME_LATEST } from "@/data/home";
-
-  const bar = document.querySelector<HTMLElement>("[data-home-filter]");
-  const rows = Array.from(document.querySelectorAll<HTMLElement>("[data-row]"));
-  const empty = document.querySelector<HTMLElement>("[data-empty]");
-  const buttons = Array.from(bar?.querySelectorAll<HTMLButtonElement>("[data-issue]") ?? []);
-  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-list-link], [data-more-link]"));
-
-  function apply(issue: string) {
-    const matched = rows.filter((row) => !issue || (row.dataset.issues || "").split(" ").includes(issue));
-    const shown = new Set(matched.slice(0, HOME_LATEST.count));
-    rows.forEach((row) => (row.hidden = !shown.has(row)));
-    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.issue === issue)));
-    if (empty) empty.hidden = matched.length > 0;
-    const href = issue ? `/lab?type=post&issue=${issue}` : "/lab?type=post";
-    links.forEach((a) => (a.href = href));
-  }
-
-  buttons.forEach((button) => button.addEventListener("click", () => apply(button.dataset.issue || "")));
+  const root = document.querySelector<HTMLElement>("[data-home]")!;
+  const rows = Array.from(root.querySelectorAll<HTMLElement>("[data-row]"));
+  const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-issue]"));
+  buttons.forEach((button) =>
+    button.addEventListener("click", () => {
+      const issue = button.dataset.issue || "";
+      const shown = new Set(rows.filter((r) => !issue || (r.dataset.issues || "").split(" ").includes(issue)).slice(0, HOME_LATEST.count));
+      rows.forEach((r) => (r.hidden = !shown.has(r)));
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+      root.querySelector("[data-status]")!.textContent = `${shown.size}件表示`;
+      root.querySelector<HTMLAnchorElement>("[data-more]")!.href = `/lab?type=post${issue ? `&issue=${issue}` : ""}`;
+    }),
+  );
 </script>

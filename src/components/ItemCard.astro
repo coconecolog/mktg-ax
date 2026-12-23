@@ -1,6 +1,6 @@
 ---
 // 記事の画像は、記事DBの「サムネ用タイトル」「サムネ用サブタイトル」＋施策ごとの挿絵（2026-12-23）。未入力なら挿絵だけ
-// 記事・資料のカード（Labトップ・記事下の関連記事で共通）
+// 記事・資料のカード（トップ・Labトップ・記事下の関連記事で共通）
 import type { LibraryItem } from "@/lib/library";
 import { cardPositionFor, cardTitleSize, formatDate, illustrationFor } from "@/lib/illustration";
 
@@ -25,7 +25,10 @@ const summary = isPost ? item.description : item.ctaDescription || item.descript
   ) : isPost ? (
     <img src={illustrationFor(item.measures)} alt="" width="358" height="224" loading="lazy" class="aspect-[8/5] w-full border-b border-neutral-200 object-cover" />
   ) : item.thumbnail ? (
-    <img src={item.thumbnail} alt="" width="358" height="224" loading="lazy" class="aspect-[8/5] w-full border-b border-neutral-200 bg-white object-cover object-top" />
+    <span class="relative block aspect-[8/5] w-full border-b border-neutral-200 bg-neutral-100">
+      {/* 資料の表紙：縦長でも横長でも全体を見せ、影を付ける */}
+      <span class="absolute inset-5 flex items-center justify-center"><img src={item.thumbnail} alt="" loading="lazy" class="block max-h-full max-w-full rounded-md shadow-[0_10px_24px_-6px_rgba(11,11,18,0.28)] ring-1 ring-black/5" /></span>
+    </span>
   ) : (
     <span class="flex aspect-[8/5] w-full flex-col items-center justify-center gap-3 border-b border-neutral-200 bg-neutral-100">
       <span class="flex h-16 w-16 items-center justify-center rounded-xl border border-neutral-200 bg-white">
