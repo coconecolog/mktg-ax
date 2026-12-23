@@ -91,7 +91,7 @@ export const CATEGORY_SECTION_POST_LIMIT = 4; // まずはこの記事から1件
 export const TAG_PAGE_SIZE = 5;
 
 // ラボ（記事・資料統合）ページで1ページに表示する件数
-export const LIBRARY_PAGE_SIZE = 8;
+export const LIBRARY_PAGE_SIZE = 9;
 
 // 執筆者ページで1ページに表示する記事・資料数（カテゴリ/タグページと同じ考え方で分けている）
 export const AUTHOR_PAGE_SIZE = 9;

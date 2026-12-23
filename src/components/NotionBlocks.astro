@@ -179,7 +179,7 @@ const groups = groupBlocks(blocks);
         return (
           <div class="point-box border-2 border-neutral-300 bg-white px-5 py-4 not-italic">
             <p class="!m-0">
-              {block.emoji && <span class="mr-1">{block.emoji}</span>}
+              {block.emoji && <span class="point-icon mr-1">{block.emoji}</span>}
               <RichText cites={cites} items={text} />
             </p>
             {block.children && block.children.length > 0 && (

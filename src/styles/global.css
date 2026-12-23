@@ -88,15 +88,6 @@
 .prose-notion a:active {
   color: #ff0000;
 }
-/* 本文の途中に置く細いCTA（ArticleTopCta）は、本文のリンク色（青・下線）にしない */
-.prose-notion .article-top-cta a,
-.prose-notion .article-top-cta a:visited {
-  color: var(--color-ink-950, #0b0b12);
-  text-decoration: none;
-}
-.prose-notion .article-top-cta a:hover {
-  background-color: #fafafa;
-}
 .prose-notion strong {
   @apply font-bold text-ink-950;
 }
@@ -185,4 +176,65 @@ a.is-external.flex::after {
   top: 1rem;
   right: 0.75rem;
   margin-left: 0;
+}
+
+/* 記事ページ・Labトップの新デザイン（2026-12-23〜。検討用サイトのデザインを反映） */
+.card-title {
+  word-break: auto-phrase; /* 対応ブラウザでは文節で改行する */
+}
+.prose-notion.log-article {
+  font-size: 17px;
+}
+.prose-notion.log-article > h2 {
+  margin-top: 3.25rem;
+  border-left: 0;
+  border-bottom: 1px solid #d4d4d4;
+  padding: 0 0 0.6rem;
+  font-size: 1.5em;
+  line-height: 1.45;
+  word-break: auto-phrase;
+}
+.prose-notion.log-article > h3 {
+  margin-top: 2.25rem;
+  padding-bottom: 0;
+}
+.prose-notion.log-article > h3::after {
+  display: none;
+}
+.prose-notion.log-article .point-box {
+  border: 1px solid #e0e0e0;
+  border-radius: 0.75rem;
+  background: #f5f5f5;
+  font-size: 0.95em;
+}
+@media (max-width: 768px) {
+  .prose-notion.log-article {
+    font-size: 16px;
+  }
+  .prose-notion.log-article > h2 {
+    font-size: 1.35em;
+  }
+}
+
+/* コールアウト：絵文字を左の白い枠に入れ、文章はその右にそろえる */
+.prose-notion.log-article .point-box {
+  position: relative;
+  padding-left: 4.25rem;
+}
+.prose-notion.log-article .point-box:not(:has(.point-icon)) {
+  padding-left: 1.25rem;
+}
+.prose-notion.log-article .point-icon {
+  position: absolute;
+  left: 1.1rem;
+  top: 1.05rem;
+  display: flex;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e0e0e0;
+  border-radius: 0.5rem;
+  background: #fff;
 }
