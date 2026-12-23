@@ -34,9 +34,10 @@ const ctaTool = post.ctaToolId ? getToolById(post.ctaToolId) : undefined;
 
 // H2に「1. 」の番号を付ける（出典には付けない。番号を手で書いたH2が1つでもある記事は、二重にならないよう何も付けない）。目次は「01」を付ける
 const plain = (b: BlockNode) => (b.richText || []).map((r) => r.text).join("").trim();
-const HAS_NUMBER = /^\d+\s*[.．、)）]\s*/;
+const HAS_NUMBER = /^[\d０-９]{1,2}(?:\s*[.．、)）]\s*|\s+)/; // 「1. 」「01 」
+const HAS_STEP = /^(?:[①-⑳]|(?:STEP|ステップ|手順)\s*[\d０-９])/i; // 「①」「ステップ1」「手順1」
 const isSource = (text: string) => /^(出典|参考)/.test(text);
-const hasManualNumber = post.blocks.some((b) => b.type === "heading_2" && HAS_NUMBER.test(plain(b)));
+const hasManualNumber = post.blocks.some((b) => b.type === "heading_2" && (HAS_NUMBER.test(plain(b)) || HAS_STEP.test(plain(b))));
 let h2No = 0;
 const bodyBlocks = post.blocks.map((b) => {
   if (hasManualNumber || b.type !== "heading_2" || isSource(plain(b))) return b;
@@ -56,8 +57,8 @@ const firstBlocks = bodyBlocks.slice(0, splitAt);
 const restBlocks = bodyBlocks.slice(splitAt);
 const cites = collectCites(bodyBlocks);
 
-// 記事DB「結論」：1行目＝見出し、2行目以降＝箇条書き
-const [conclusionHead = "", ...conclusionLines] = (post.conclusion || "").split("\n").map((l) => l.trim()).filter(Boolean);
+// 記事DB「結論」：1行目＝見出し、2行目以降＝箇条書き（行頭の「- 」は取り除く）
+const [conclusionHead = "", ...conclusionLines] = (post.conclusion || "").split("\n").map((l) => l.replace(/^\s*[-・•]\s*/, "").trim()).filter(Boolean);
 const conclusionTitle = conclusionHead.replace(/^結論\s*[：:]\s*/, "");
 
 const postIssues = knownIssues(post.issues);
