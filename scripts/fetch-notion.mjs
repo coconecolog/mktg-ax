@@ -563,6 +563,8 @@ async function main() {
       thumbnail,
       banner,
       ogImage,
+      cardTitle: getRichTextPlain(page, PROP.thumbnailTitle).trim(),
+      cardSubtitle: thumbnailSubtitle,
       conclusion: getRichTextPlain(page, "結論").trim(),
       ctaPlaces: getMultiSelectNames(page, "CTAの表示"),
       blocks,
