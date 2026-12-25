@@ -49,6 +49,18 @@ function splitPointCallout(items: RichTextItem[] | undefined): RichTextItem[] | 
   return rest;
 }
 
+// コールアウトの1行目と、2行目以降に分ける（書式は残す）
+function splitFirstLine(items: RichTextItem[]): { head: RichTextItem[]; rest: RichTextItem[] } {
+  const i = items.findIndex((r) => r.text.includes("\n"));
+  if (i < 0) return { head: items, rest: [] };
+  const at = items[i].text.indexOf("\n");
+  const cut = (text: string) => ({ ...items[i], text });
+  return {
+    head: [...items.slice(0, i), cut(items[i].text.slice(0, at))].filter((r) => r.text),
+    rest: [cut(items[i].text.slice(at + 1).replace(/^\n+/, "")), ...items.slice(i + 1)].filter((r) => r.text),
+  };
+}
+
 type ListKind = "bulleted" | "numbered" | "todo";
 type Group = { kind: "list"; listType: ListKind; items: BlockNode[] } | { kind: "single"; block: BlockNode };
 
@@ -172,17 +184,25 @@ const groups = groupBlocks(blocks);
         );
 
       case "callout": {
-        // コールアウト（「ポイント：」で始まるものも含めて同じ見た目・2026-12-01 統一）：
-        // グレーの枠線（2px）＋白背景。絵文字は文の先頭に並べ、折り返しは絵文字の下から始める。太字にはしない。
-        // 先頭の「ポイント：」は表示しない
-        const text = splitPointCallout(block.richText) ?? block.richText;
+        // コールアウトは1種類（2026-12-25 運営者決定）：薄い茶色の面。Notionの絵文字は出さない。
+        // 2行以上なら1行目を太字の見出しにする。先頭の「ポイント：」は表示しない
+        const text = splitPointCallout(block.richText) ?? block.richText ?? [];
+        const hasChildren = !!block.children && block.children.length > 0;
+        const { head, rest } = splitFirstLine(text);
+        const hasHead = head.length > 0 && (rest.length > 0 || hasChildren);
         return (
-          <div class="point-box border-2 border-neutral-300 bg-white px-5 py-4 not-italic">
-            <p class="!m-0">
-              {block.emoji && <span class="point-icon mr-1">{block.emoji}</span>}
-              <RichText cites={cites} items={text} />
-            </p>
-            {block.children && block.children.length > 0 && (
+          <div class="point-box rounded-xl bg-callout px-5 py-4 not-italic">
+            {hasHead && (
+              <p class="!m-0 font-bold text-umber-dark">
+                <RichText cites={cites} items={head} />
+              </p>
+            )}
+            {(!hasHead || rest.length > 0) && (
+              <p class:list={["!mb-0", hasHead ? "!mt-1" : "!mt-0"]}>
+                <RichText cites={cites} items={hasHead ? rest : text} />
+              </p>
+            )}
+            {hasChildren && (
               <div class="mt-2 [&>p]:m-0">
                 <NotionBlocksSelf blocks={block.children} cites={cites} />
               </div>
@@ -192,9 +212,9 @@ const groups = groupBlocks(blocks);
       }
 
       case "quote":
-        // 引用: 枠線＋斜体（コールアウトとは見た目を区別する）
+        // 引用：左の線だけ。日本語の斜体は読みにくいので使わない
         return (
-          <blockquote class="border-l-4 border-brand-300 pl-4 italic text-neutral-700">
+          <blockquote class="border-l-4 border-neutral-300 pl-4 text-neutral-700">
             <RichText cites={cites} items={block.richText} />
             {block.children && block.children.length > 0 && <NotionBlocksSelf blocks={block.children} cites={cites} />}
           </blockquote>

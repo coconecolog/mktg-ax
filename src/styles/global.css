@@ -16,6 +16,7 @@
   --color-umber-dark: #57472d; /* 主ボタンにマウスを乗せたとき */
   --color-bronze: #8c734b; /* 中間の茶：黒い面の上の札（文字は黒） */
   --color-gold: #dfc18a; /* 明るい金：黒い面の上の線・アイコン・強調 */
+  --color-callout: #f2e9d8; /* 薄い茶：コールアウトの面 */
   --color-night: #0d0e10; /* 黒い面 */
   --color-night-card: #1a1c22;
   --color-night-line: #2a2d36;
@@ -226,12 +227,6 @@ a.is-external.flex::after {
 .prose-notion.log-article > h3::after {
   display: none;
 }
-.prose-notion.log-article .point-box {
-  border: 0;
-  border-radius: 0.75rem;
-  background: var(--color-neutral-100);
-  font-size: 0.95em;
-}
 @media (max-width: 768px) {
   .prose-notion.log-article {
     font-size: 16px;
@@ -239,27 +234,4 @@ a.is-external.flex::after {
   .prose-notion.log-article > h2 {
     font-size: 1.35em;
   }
-}
-
-/* コールアウト：絵文字を左の白い枠に入れ、文章はその右にそろえる */
-.prose-notion.log-article .point-box {
-  position: relative;
-  padding-left: 4.25rem;
-}
-.prose-notion.log-article .point-box:not(:has(.point-icon)) {
-  padding-left: 1.25rem;
-}
-.prose-notion.log-article .point-icon {
-  position: absolute;
-  left: 1.1rem;
-  top: 1.05rem;
-  display: flex;
-  width: 2.1rem;
-  height: 2.1rem;
-  margin: 0;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--color-neutral-200);
-  border-radius: 0.5rem;
-  background: #fff;
 }
