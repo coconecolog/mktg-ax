@@ -1,6 +1,6 @@
 ---
 // ヘッダー（2026-12-17 ブログ型リニューアル。Figmaのモック）。
-// 左：ロゴ＋短い説明／右：ナビ（今いるページに黒丸）。サイト内検索は置かない（2026-12-17運営者指示）。
+// 左：ロゴ＋短い説明／右：ナビ（今いるページは茶色の文字と下線）と主ボタン。サイト内検索は置かない（2026-12-17運営者指示）。
 // スマホはナビを「メニュー」の中にまとめる。
 import { NAV_LINKS, SITE_NAME, SITE_NAME_WITH_KANA, SITE_HEADER_TAGLINE } from "@/consts";
 
@@ -8,30 +8,27 @@ const currentPath = Astro.url.pathname.replace(/\.html$/, "").replace(/\/+$/, ""
 const isActive = (href: string) => currentPath === href || currentPath.startsWith(`${href}/`);
 ---
 
-<header class="sticky top-0 z-40 border-b border-neutral-200 bg-white/95 backdrop-blur">
-  <div class="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-4">
+<header class="sticky top-0 z-40 border-b border-neutral-200 bg-neutral-50/95 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-3.5">
     <a href="/" class="flex shrink-0 items-center gap-4" aria-label={`${SITE_NAME_WITH_KANA} トップへ`}>
       <img src="/images/logo/meerkitlab.svg" alt={SITE_NAME} width="143" height="32" class="h-7 w-auto" />
-      <span class="hidden border-l border-neutral-300 pl-4 text-xs text-neutral-600 lg:inline">{SITE_HEADER_TAGLINE}</span>
+      <span class="hidden border-l border-neutral-300 pl-4 text-xs text-neutral-600 xl:inline">{SITE_HEADER_TAGLINE}</span>
     </a>
 
-    <nav class="hidden items-center gap-7 md:flex" aria-label="グローバルナビゲーション">
+    <nav class="hidden items-center gap-6 md:flex lg:gap-7" aria-label="グローバルナビゲーション">
       {
-        NAV_LINKS.map((link) => link.href === "/contact" ? (
-          <a href={link.href} aria-current={isActive(link.href) ? "page" : undefined} class="rounded-lg bg-ink-950 px-4 py-2.5 text-sm font-bold text-white hover:bg-neutral-800">{link.label}</a>
-        ) : (
-          <a href={link.href} aria-current={isActive(link.href) ? "page" : undefined} class="flex items-center gap-2 text-sm font-bold text-ink-950 hover:underline">
-            {isActive(link.href) && <span class="h-1.5 w-1.5 rounded-full bg-ink-950" aria-hidden="true" />}
+        NAV_LINKS.map((link) => (
+          <a href={link.href} aria-current={isActive(link.href) ? "page" : undefined} class:list={["border-b-2 py-1 text-sm font-bold transition-colors hover:text-umber", isActive(link.href) ? "border-umber text-umber" : "border-transparent text-neutral-600"]}>
             {link.label}
           </a>
         ))
       }
+      <a href="/tools" class="hidden rounded-lg bg-umber px-4 py-2.5 text-sm font-bold text-white hover:bg-umber-dark lg:block">無料ツールを試す</a>
     </nav>
 
-
     <details class="relative md:hidden">
-      <summary class="list-none border border-neutral-300 px-3 py-1.5 text-sm font-bold text-ink-950 [&::-webkit-details-marker]:hidden">メニュー</summary>
-      <div class="absolute right-0 mt-2 w-72 border border-neutral-200 bg-white p-3 shadow-lg">
+      <summary class="list-none rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-bold text-ink-950 [&::-webkit-details-marker]:hidden">メニュー</summary>
+      <div class="absolute right-0 mt-2 w-72 rounded-xl border border-neutral-200 bg-white p-3 shadow-lg">
         <nav aria-label="グローバルナビゲーション（スマホ）">
           {
             NAV_LINKS.map((link) => (

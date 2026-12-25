@@ -1,7 +1,7 @@
 ---
-// 記事ページ（検討用サイト。2026-12-22 運営者決定の「失敗ログ」の構成）。
+// 記事ページ（2026-12-23〜。検討用サイトのデザインを反映）。
 // タイトル → 執筆者・日付 → キービジュアル → 目次 → 先に結論 → H2 起きた失敗 → H2 原因 → 途中のCTA → H2 直し方 → H2 今回の教訓 → H2 〇〇のよくある質問 → 最後のCTA
-// CTAは途中・最後とも0〜2つ。記事DBの「CTAの表示」で選ぶ
+// CTAは記事DBの「CTA資料」「CTAツール」から自動で差し込む（Notionの本文には書かない）。両方空なら何も出さない。出す場所は「CTAの表示」で選ぶ
 import BaseLayout from "./BaseLayout.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import NotionBlocks from "@/components/NotionBlocks.astro";
@@ -14,7 +14,7 @@ import { buildArticleSchema, buildFaqSchema } from "@/lib/schema";
 import { knownIssues, knownMeasures, labFilterHref } from "@/data/taxonomy";
 import { buildToc, getAuthorByName, getAuthorPath } from "@/lib/posts";
 import { getLibraryItems } from "@/lib/library";
-import { focusFor, formatDate, illustrationFor } from "@/lib/illustration";
+import { formatDate, illustrationFor } from "@/lib/illustration";
 import type { BlockNode, Post } from "@/lib/types";
 
 interface Props {
@@ -32,15 +32,16 @@ const author = post.author ? getAuthorByName(post.author) : undefined;
 const ctaResource = post.ctaResourceId ? getResourceById(post.ctaResourceId) : undefined;
 const ctaTool = post.ctaToolId ? getToolById(post.ctaToolId) : undefined;
 
-// H2に「1. 」の番号を付ける（すでに番号がある見出し・出典には付けない）。目次は「01」を付ける
+// H2に「1. 」の番号を付ける（出典には付けない。番号を手で書いたH2が1つでもある記事は、二重にならないよう何も付けない）。目次は「01」を付ける
 const plain = (b: BlockNode) => (b.richText || []).map((r) => r.text).join("").trim();
-const HAS_NUMBER = /^\d+\s*[.．、)）]\s*/;
+const HAS_NUMBER = /^[\d０-９]{1,2}(?:\s*[.．、)）]\s*|\s+)/; // 「1. 」「01 」
+const HAS_STEP = /^(?:[①-⑳]|(?:STEP|ステップ|手順)\s*[\d０-９])/i; // 「①」「ステップ1」「手順1」
 const isSource = (text: string) => /^(出典|参考)/.test(text);
+const hasManualNumber = post.blocks.some((b) => b.type === "heading_2" && (HAS_NUMBER.test(plain(b)) || HAS_STEP.test(plain(b))));
 let h2No = 0;
 const bodyBlocks = post.blocks.map((b) => {
-  if (b.type !== "heading_2" || isSource(plain(b))) return b;
+  if (hasManualNumber || b.type !== "heading_2" || isSource(plain(b))) return b;
   h2No += 1;
-  if (HAS_NUMBER.test(plain(b))) return b;
   const number = { text: `${h2No}. `, href: null, bold: false, italic: false, strikethrough: false, underline: false, code: false, color: null };
   return { ...b, richText: [number, ...(b.richText || [])] };
 });
@@ -56,8 +57,8 @@ const firstBlocks = bodyBlocks.slice(0, splitAt);
 const restBlocks = bodyBlocks.slice(splitAt);
 const cites = collectCites(bodyBlocks);
 
-// 記事DB「結論」：1行目＝見出し、2行目以降＝箇条書き
-const [conclusionHead = "", ...conclusionLines] = (post.conclusion || "").split("\n").map((l) => l.trim()).filter(Boolean);
+// 記事DB「結論」：1行目＝見出し、2行目以降＝箇条書き（行頭の「- 」は取り除く）
+const [conclusionHead = "", ...conclusionLines] = (post.conclusion || "").split("\n").map((l) => l.replace(/^\s*[-・•]\s*/, "").trim()).filter(Boolean);
 const conclusionTitle = conclusionHead.replace(/^結論\s*[：:]\s*/, "");
 
 const postIssues = knownIssues(post.issues);
@@ -82,6 +83,7 @@ const breadcrumbItems = [
 ];
 
 const resourceCard = ctaResource && {
+    isTool: false,
     href: `/lab/whitepapers/${ctaResource.slug}`,
     label: "無料資料",
     meta: ctaResource.fileFormat || "",
@@ -91,6 +93,7 @@ const resourceCard = ctaResource && {
     icon: '<path d="M6 21a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 6 3h8l5.5 5.5v11A1.5 1.5 0 0 1 18 21zM14 3v5.5h5.5M8.5 13h7M8.5 17h5"/>',
 };
 const toolCard = ctaTool && {
+    isTool: true, // ツールだけ黒い面＋青
     href: ctaTool.href,
     label: "無料ツール",
     meta: ctaTool.duration || "",
@@ -99,12 +102,12 @@ const toolCard = ctaTool && {
     button: "ツールを使う",
     icon: '<path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 5h8M13 12h8M13 19h8"/>',
 };
-// 出す場所。「CTAの表示」が空なら、最後にだけ全部出す
-const places = post.ctaPlaces?.length ? post.ctaPlaces : ["最後：資料", "最後：ツール"];
+// 出す場所。「CTAの表示」が空なら、途中に資料、最後に資料とツールを出す（2026-12-23 運営者決定）
+const places = post.ctaPlaces?.length ? post.ctaPlaces : ["途中：資料", "最後：資料", "最後：ツール"];
 const cardsAt = (where: string) => [places.includes(`${where}：資料`) && resourceCard, places.includes(`${where}：ツール`) && toolCard].filter((c) => !!c);
 const midCards = restBlocks.length > 0 ? cardsAt("途中") : [];
 const nextCards = cardsAt("最後");
-const chip = "rounded bg-neutral-200/70 px-2 py-1 font-bold text-neutral-700 hover:bg-neutral-300";
+const chip = "rounded border border-neutral-200 bg-neutral-100 px-2 py-1 font-bold text-neutral-600 hover:border-umber hover:text-umber";
 ---
 
 <BaseLayout
@@ -118,18 +121,18 @@ const chip = "rounded bg-neutral-200/70 px-2 py-1 font-bold text-neutral-700 hov
   publishedTime={post.publishedAt}
   modifiedTime={post.updatedAt}
 >
-  <article class="bg-white">
-    <header class="border-b border-neutral-200 bg-neutral-100">
+  <article>
+    <header>
       <Breadcrumb items={breadcrumbItems} narrow />
-      <div class="mx-auto max-w-[912px] px-5 pb-6 pt-4">
+      <div class="mx-auto max-w-[912px] px-5 pt-4">
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <span class="rounded border border-neutral-300 bg-white px-2 py-1 font-bold text-ink-950">失敗ログ</span>
+          <span class="rounded border border-umber bg-umber px-2 py-1 font-bold text-white">記事</span>
           {postMeasures.map((m) => <a href={labFilterHref({ measure: m.slug })} class={chip}>{m.name}</a>)}
           {postIssues.map((i) => <a href={labFilterHref({ issue: i.slug })} class={chip}>{i.name}</a>)}
           {readMinutes && <span class="ml-auto text-neutral-600">読了目安 {readMinutes}分</span>}
         </div>
         <h1 class="card-title mt-4 text-[1.6rem] font-extrabold leading-[1.45] tracking-tight text-ink-950 md:text-[2.2rem]">{post.title}</h1>
-        <div class="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-neutral-300 pt-4">
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-neutral-200 pb-4">
           {
             author && (
               <a href={getAuthorPath(author.name)} class="group flex min-w-0 items-center gap-3">
@@ -146,23 +149,28 @@ const chip = "rounded bg-neutral-200/70 px-2 py-1 font-bold text-neutral-700 hov
             {formatDate(post.updatedAt) !== formatDate(post.publishedAt) && <span class="ml-4">更新 <time datetime={post.updatedAt}>{formatDate(post.updatedAt)}</time></span>}
           </p>
         </div>
-        <img src={illustrationFor(post.measures)} alt="" width="872" height="176" class="mt-5 h-32 w-full rounded-xl border border-neutral-200 object-cover md:h-44" style={`object-position: 50% ${focusFor(illustrationFor(post.measures))}`} />
+        {/* キービジュアル：施策ごとの線画を、左右の点線と四角でつなぐ */}
+        <div class="mt-4 flex h-32 items-center justify-center gap-4 rounded-2xl bg-neutral-100 md:h-44" aria-hidden="true">
+          <span class="h-7 w-7 rounded border-2 border-ink-950 bg-white"></span><span class="w-8 border-t-2 border-dashed border-neutral-300 sm:w-12"></span>
+          <img src={illustrationFor(post.measures)} alt="" width="200" height="120" class="h-[62%] w-auto" />
+          <span class="w-8 border-t-2 border-dashed border-neutral-300 sm:w-12"></span><span class="h-7 w-7 rounded bg-umber"></span>
+        </div>
       </div>
     </header>
 
     <div class="mx-auto max-w-[912px] px-5 pb-14 pt-8">
       {
         toc.length > 0 && (
-          <details open class="group rounded-xl border border-neutral-200 bg-neutral-100 p-5 sm:p-6">
+          <details open class="group rounded-xl border border-neutral-200 bg-white p-5 sm:p-6">
             <summary class="flex cursor-pointer list-none items-center justify-between font-bold text-ink-950 [&::-webkit-details-marker]:hidden">
               この記事の目次
-              <span class="rounded-lg border border-neutral-300 bg-white px-3 py-1 text-xs"><span class="group-open:hidden">開く</span><span class="hidden group-open:inline">閉じる</span></span>
+              <span class="rounded border border-neutral-200 bg-neutral-100 px-3 py-1 text-xs text-neutral-600"><span class="group-open:hidden">開く</span><span class="hidden group-open:inline">閉じる</span></span>
             </summary>
-            <ol class="mt-4 space-y-2.5 border-t border-neutral-300 pt-4">
+            <ol class="mt-4 grid gap-x-8 gap-y-2.5 text-[0.95rem] md:grid-cols-2">
               {toc.map((t, i) => (
                 <li>
-                  <a href={`#${t.anchor}`} class="flex gap-3 leading-relaxed text-ink-950 hover:underline">
-                    <span class="shrink-0 pt-0.5 text-sm tabular-nums text-neutral-600">{String(i + 1).padStart(2, "0")}</span>{t.text}
+                  <a href={`#${t.anchor}`} class="flex gap-3 leading-relaxed text-neutral-600 hover:text-umber hover:underline">
+                    <span class="shrink-0 pt-px text-sm font-bold tabular-nums text-umber">{String(i + 1).padStart(2, "0")}</span>{t.text}
                   </a>
                 </li>
               ))}
@@ -173,54 +181,54 @@ const chip = "rounded bg-neutral-200/70 px-2 py-1 font-bold text-neutral-700 hov
 
       {
         conclusionTitle && (
-          <section aria-label="先に結論" class="mt-8 rounded-xl border border-ink-950 bg-white p-5 sm:p-6">
-            <p class="w-fit rounded bg-ink-950 px-2.5 py-1.5 text-xs font-bold leading-none text-white">先に結論</p>
-            <p class="mt-3 text-lg font-bold leading-relaxed text-ink-950">{conclusionTitle}</p>
-            {conclusionLines.length > 0 && <ul class="mt-3 list-disc space-y-2 pl-5 text-[0.95rem] leading-relaxed text-neutral-700">{conclusionLines.map((l) => <li>{l}</li>)}</ul>}
+          <section aria-label="先に結論" class="mt-8 rounded-xl bg-night p-5 sm:p-6">
+            <p class="w-fit rounded bg-bronze px-2.5 py-1.5 text-xs font-bold leading-none text-black">先に結論</p>
+            <p class="mt-3 text-lg font-bold leading-relaxed text-white">{conclusionTitle}</p>
+            {conclusionLines.length > 0 && <ul class="mt-3 list-disc space-y-2 pl-5 text-[0.95rem] leading-relaxed text-night-sub marker:text-gold">{conclusionLines.map((l) => <li>{l}</li>)}</ul>}
           </section>
         )
       }
 
-      <div class="prose-notion article-body demo-article mt-9 w-full"><NotionBlocks blocks={firstBlocks} cites={cites} /></div>
+      <div class="prose-notion article-body log-article mt-9 w-full"><NotionBlocks blocks={firstBlocks} cites={cites} /></div>
 
       {
         midCards.length > 0 && (
           <div class="mt-10 space-y-4">
             {midCards.map((c) => (
-              <aside aria-label={c.label} class="flex flex-col gap-4 rounded-xl border border-neutral-200 bg-neutral-100 p-5 sm:flex-row sm:items-center">
-                <span class="hidden h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-white sm:flex"><svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" set:html={c.icon} /></span>
+              <aside aria-label={c.label} class:list={["flex flex-col gap-4 rounded-xl p-5 sm:flex-row sm:items-center", c.isTool ? "bg-night" : "border border-neutral-200 bg-neutral-100"]}>
+                <span class:list={["hidden h-14 w-14 shrink-0 items-center justify-center rounded-lg border sm:flex", c.isTool ? "border-night-line bg-night-card text-tool" : "border-neutral-200 bg-white text-umber"]}><svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" set:html={c.icon} /></span>
                 <div class="min-w-0 flex-1">
-                  <p class="text-xs text-neutral-600"><span class="mr-2 rounded border border-neutral-300 bg-white px-2 py-0.5 font-bold text-ink-950">{c.label}</span>{c.meta}</p>
-                  <p class="card-title mt-2 font-bold leading-snug text-ink-950">{c.title}</p>
-                  {c.text && <p class="mt-1 line-clamp-2 text-sm leading-relaxed text-neutral-600">{c.text}</p>}
+                  <p class:list={["text-xs", c.isTool ? "text-night-sub" : "text-neutral-600"]}><span class:list={["mr-2 rounded px-2 py-0.5 font-bold", c.isTool ? "bg-tool text-black" : "bg-umber text-white"]}>{c.label}</span>{c.meta}</p>
+                  <p class:list={["card-title mt-2 font-bold leading-snug", c.isTool ? "text-white" : "text-ink-950"]}>{c.title}</p>
+                  {c.text && <p class:list={["mt-1 line-clamp-2 text-sm leading-relaxed", c.isTool ? "text-night-sub" : "text-neutral-600"]}>{c.text}</p>}
                 </div>
-                <a href={c.href} class="shrink-0 rounded-lg bg-ink-950 px-5 py-3.5 text-center text-sm font-bold text-white hover:bg-neutral-800">{c.button}<span aria-hidden="true" class="ml-2">→</span></a>
+                <a href={c.href} class:list={["shrink-0 rounded-lg px-5 py-3.5 text-center text-sm font-bold", c.isTool ? "bg-tool text-black hover:bg-tool-light" : "bg-umber text-white hover:bg-umber-dark"]}>{c.button}<span aria-hidden="true" class="ml-2">→</span></a>
               </aside>
             ))}
           </div>
         )
       }
 
-      {restBlocks.length > 0 && <div class="prose-notion article-body demo-article w-full"><NotionBlocks blocks={restBlocks} cites={cites} /></div>}
+      {restBlocks.length > 0 && <div class="prose-notion article-body log-article w-full"><NotionBlocks blocks={restBlocks} cites={cites} /></div>}
 
       {
         nextCards.length > 0 && (
           <section aria-labelledby="next-action" class="mt-14 rounded-2xl border border-neutral-200 bg-neutral-100 p-5 sm:p-8">
-            <p class="text-xs font-bold text-neutral-600">NEXT ACTION</p>
+            <p class="text-xs font-bold text-umber">NEXT ACTION</p>
             <h2 id="next-action" class="mt-1 text-xl font-bold text-ink-950">この記事の内容を、自社サイトですぐ確認・実践する</h2>
             <div class:list={["mt-5 grid gap-5", nextCards.length > 1 && "md:grid-cols-2"]}>
-              {nextCards.map((c, i) => (
-                <div class="flex flex-col rounded-xl border border-neutral-200 bg-white p-5 sm:p-6">
+              {nextCards.map((c) => (
+                <div class:list={["flex flex-col rounded-xl p-5 sm:p-6", c.isTool ? "bg-night" : "border border-neutral-200 bg-white"]}>
                   <div class="flex items-start gap-4">
-                    <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-neutral-100"><svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" set:html={c.icon} /></span>
+                    <span class:list={["flex h-14 w-14 shrink-0 items-center justify-center rounded-lg", c.isTool ? "border border-night-line bg-night-card text-tool" : "bg-neutral-100 text-umber"]}><svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" set:html={c.icon} /></span>
                     <div class="min-w-0">
-                      <p class="text-xs text-neutral-600"><span class="mr-2 rounded border border-ink-950 px-2 py-0.5 font-bold text-ink-950">{c.label}</span>{c.meta}</p>
-                      <p class="card-title mt-2 font-bold leading-snug text-ink-950">{c.title}</p>
-                      {c.text && <p class="mt-1.5 line-clamp-3 text-sm leading-relaxed text-neutral-600">{c.text}</p>}
+                      <p class:list={["text-xs", c.isTool ? "text-night-sub" : "text-neutral-600"]}><span class:list={["mr-2 rounded px-2 py-0.5 font-bold", c.isTool ? "bg-tool text-black" : "bg-umber text-white"]}>{c.label}</span>{c.meta}</p>
+                      <p class:list={["card-title mt-2 font-bold leading-snug", c.isTool ? "text-white" : "text-ink-950"]}>{c.title}</p>
+                      {c.text && <p class:list={["mt-1.5 line-clamp-3 text-sm leading-relaxed", c.isTool ? "text-night-sub" : "text-neutral-600"]}>{c.text}</p>}
                     </div>
                   </div>
                   <div class="mt-auto pt-5">
-                    <a href={c.href} class:list={["block rounded-lg border border-ink-950 px-5 py-3 text-center text-sm font-bold", i === 0 ? "bg-ink-950 text-white hover:bg-neutral-800" : "bg-white text-ink-950 hover:bg-neutral-100"]}>{c.button}<span aria-hidden="true" class="ml-2">→</span></a>
+                    <a href={c.href} class:list={["block rounded-lg px-5 py-3 text-center text-sm font-bold", c.isTool ? "bg-tool text-black hover:bg-tool-light" : "bg-umber text-white hover:bg-umber-dark"]}>{c.button}<span aria-hidden="true" class="ml-2">→</span></a>
                   </div>
                 </div>
               ))}
@@ -233,11 +241,11 @@ const chip = "rounded bg-neutral-200/70 px-2 py-1 font-bold text-neutral-700 hov
 
   {
     relatedItems.length > 0 && (
-      <section aria-labelledby="related" class="border-t border-neutral-200 bg-white" data-pagefind-ignore>
+      <section aria-labelledby="related" class="border-t border-neutral-200" data-pagefind-ignore>
         <div class="mx-auto max-w-6xl px-5 py-14">
           <div class="flex items-end justify-between gap-4">
-            <h2 id="related" class="text-2xl font-bold tracking-tight text-ink-950 md:text-[1.75rem]">あわせて読みたい失敗ログ</h2>
-            <a href="/lab" class="shrink-0 text-sm font-bold text-ink-950 hover:underline">Lab一覧を見る<span aria-hidden="true" class="ml-1.5">→</span></a>
+            <h2 id="related" class="card-title text-xl sm:text-2xl font-bold tracking-tight text-ink-950 md:text-[1.75rem]">あわせて読みたい記事</h2>
+            <a href="/lab" class="shrink-0 text-sm font-bold text-umber hover:underline">Lab一覧を見る<span aria-hidden="true" class="ml-1.5">→</span></a>
           </div>
           <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{relatedItems.map((item) => <li><ItemCard item={item} /></li>)}</ul>
         </div>

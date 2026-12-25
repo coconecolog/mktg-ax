@@ -10,33 +10,58 @@
     "Inter", "Noto Sans JP", ui-sans-serif, system-ui, -apple-system, "Hiragino Kaku Gothic ProN",
     "Yu Gothic", sans-serif;
 
---color-brand-50: #fafafa;
---color-brand-100: #ededed;
---color-brand-200: #d9d9d9;
---color-brand-300: #bfbfbf;
---color-brand-400: #999999;
---color-brand-500: #737373;
---color-brand-600: #0b0b12;
---color-brand-700: #0b0b12;
---color-brand-800: #08080d;
---color-brand-900: #000000;
+/* 黒×金茶（2026-12-25〜。運営者のモック）。色はここだけで決め、各ページに直接書かない。
+     役割と使う所は notes の meerkitlab-v2/01_サイト.md「黒×金茶のデザインの実装準備」 */
+  --color-umber: #6e5b3b; /* 濃い茶：主ボタン・選択中・リンク風の文字 */
+  --color-umber-dark: #57472d; /* 主ボタンにマウスを乗せたとき */
+  --color-bronze: #8c734b; /* 中間の茶：黒い面の上の札（文字は黒） */
+  --color-gold: #dfc18a; /* 明るい金：黒い面の上の線・アイコン・強調 */
+  --color-night: #0d0e10; /* 黒い面 */
+  --color-night-card: #1a1c22;
+  --color-night-line: #2a2d36;
+  --color-night-sub: #a4a9b6; /* 黒い面の上の説明文 */
+  --color-tool: #75a9f9; /* 青：ツールだけに使う（文字は黒） */
+  --color-tool-light: #9cc1fb;
 
-  --color-ink-950: #0b0b12;
+  /* グレーは少し暖かい色にそろえる（neutral-* の使い方は今までどおり） */
+  --color-neutral-50: #faf9f6; /* ページの背景 */
+  --color-neutral-100: #f2f1ec; /* 面 */
+  --color-neutral-200: #e2e0d8; /* 線 */
+  --color-neutral-300: #c9c5b8; /* 白いボタンの枠 */
+  --color-neutral-400: #8b8d95;
+  --color-neutral-500: #6b6e77;
+  --color-neutral-600: #5a5d66; /* 補助の文字 */
+  --color-neutral-700: #45474f;
+  --color-neutral-800: #2a2d36;
+  --color-neutral-900: #18191d;
+
+  --color-brand-50: #faf9f6;
+  --color-brand-100: #f2f1ec;
+  --color-brand-200: #e2e0d8;
+  --color-brand-300: #c9c5b8;
+  --color-brand-400: #8c734b;
+  --color-brand-500: #8c734b;
+  --color-brand-600: #6e5b3b;
+  --color-brand-700: #57472d;
+  --color-brand-800: #463924;
+  --color-brand-900: #18191d;
+
+  --color-ink-950: #18191d;
 
   /* 「数字の基準」（/standards/metrics・/standards/model）のグレー（Figma「数字の定義・計算ルール」「モデル企業の全体像」） */
-  --color-std-sub: #4f5057; /* 説明文 */
-  --color-std-mute: #74757c; /* 章番号・ラベル */
+  --color-std-sub: #5a5d66; /* 説明文 */
+  --color-std-mute: #6b6e77; /* 章番号・ラベル */
   --color-std-faint: #babac0; /* 黒地の上の単位 */
-  --color-std-line: #dedee2; /* 罫線 */
-  --color-std-bar: #dddee1; /* 費用バーの人件費 */
-  --color-std-bg: #f5f5f6; /* 囲み・表の見出し行 */
+  --color-std-line: #e2e0d8; /* 罫線 */
+  --color-std-bar: #dcd8cc; /* 費用バーの人件費 */
+  --color-std-bg: #f2f1ec; /* 囲み・表の見出し行 */
 
   /* トップ・/tools（2026-12-02 Figmaモック）の、少し暖かいグレー */
-  --color-paper: #f5f5f2; /* セクション背景・囲み */
-  --color-paper-line: #dcdcd7; /* 罫線 */
-  --color-paper-border: #c8c8c2; /* 白ボタンの枠 */
-  --color-paper-sub: #62625b; /* 説明文・ラベル */
-  --color-paper-ink: #151519; /* 本文 */
+  --color-paper: #f2f1ec; /* セクション背景・囲み */
+  --color-paper-line: #e2e0d8; /* 罫線 */
+  --color-paper-border: #c9c5b8; /* 白ボタンの枠 */
+  --color-paper-sub: #5a5d66; /* 説明文・ラベル */
+  --color-paper-ink: #18191d; /* 本文 */
 }
 
 @layer base {
@@ -45,7 +70,7 @@
     scroll-padding-top: 5rem;
   }
   body {
-    @apply bg-[#FAF9F9] text-ink-950 antialiased;
+    @apply bg-neutral-50 text-ink-950 antialiased;
     font-feature-settings: "palt";
   }
 }
@@ -88,15 +113,6 @@
 .prose-notion a:active {
   color: #ff0000;
 }
-/* 本文の途中に置く細いCTA（ArticleTopCta）は、本文のリンク色（青・下線）にしない */
-.prose-notion .article-top-cta a,
-.prose-notion .article-top-cta a:visited {
-  color: var(--color-ink-950, #0b0b12);
-  text-decoration: none;
-}
-.prose-notion .article-top-cta a:hover {
-  background-color: #fafafa;
-}
 .prose-notion strong {
   @apply font-bold text-ink-950;
 }
@@ -125,10 +141,6 @@
 .prose-notion table th,
 .prose-notion table td {
   @apply border-r border-b border-neutral-200;
-}
-/* 見出しのセル（グレー背景）の中では、内枠が見えるように1段濃くする */
-.prose-notion table th {
-  @apply border-neutral-300;
 }
 .prose-notion table tr > :last-child {
   @apply border-r-0;
@@ -187,53 +199,57 @@ a.is-external.flex::after {
   margin-left: 0;
 }
 
-/* 検討用サイト（2026-12-22 運営者のモック） */
+/* 記事ページ・Labトップの新デザイン（2026-12-23〜。検討用サイトのデザインを反映） */
 .card-title {
   word-break: auto-phrase; /* 対応ブラウザでは文節で改行する */
 }
-.prose-notion.demo-article {
+.prose-notion.log-article {
   font-size: 17px;
 }
-.prose-notion.demo-article > h2 {
+/* 箇条書きの「・」と番号は茶色 */
+.prose-notion.log-article li::marker {
+  color: var(--color-umber);
+}
+.prose-notion.log-article > h2 {
   margin-top: 3.25rem;
   border-left: 0;
-  border-bottom: 1px solid #d4d4d4;
+  border-bottom: 1px solid var(--color-neutral-200);
   padding: 0 0 0.6rem;
   font-size: 1.5em;
   line-height: 1.45;
   word-break: auto-phrase;
 }
-.prose-notion.demo-article > h3 {
+.prose-notion.log-article > h3 {
   margin-top: 2.25rem;
   padding-bottom: 0;
 }
-.prose-notion.demo-article > h3::after {
+.prose-notion.log-article > h3::after {
   display: none;
 }
-.prose-notion.demo-article .point-box {
-  border: 1px solid #e0e0e0;
+.prose-notion.log-article .point-box {
+  border: 0;
   border-radius: 0.75rem;
-  background: #f5f5f5;
+  background: var(--color-neutral-100);
   font-size: 0.95em;
 }
 @media (max-width: 768px) {
-  .prose-notion.demo-article {
+  .prose-notion.log-article {
     font-size: 16px;
   }
-  .prose-notion.demo-article > h2 {
+  .prose-notion.log-article > h2 {
     font-size: 1.35em;
   }
 }
 
 /* コールアウト：絵文字を左の白い枠に入れ、文章はその右にそろえる */
-.prose-notion.demo-article .point-box {
+.prose-notion.log-article .point-box {
   position: relative;
   padding-left: 4.25rem;
 }
-.prose-notion.demo-article .point-box:not(:has(.point-icon)) {
+.prose-notion.log-article .point-box:not(:has(.point-icon)) {
   padding-left: 1.25rem;
 }
-.prose-notion.demo-article .point-icon {
+.prose-notion.log-article .point-icon {
   position: absolute;
   left: 1.1rem;
   top: 1.05rem;
@@ -243,7 +259,7 @@ a.is-external.flex::after {
   margin: 0;
   align-items: center;
   justify-content: center;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--color-neutral-200);
   border-radius: 0.5rem;
   background: #fff;
 }

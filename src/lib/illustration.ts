@@ -1,5 +1,5 @@
-// 記事カード・記事ページの挿絵。施策ごとに1枚を割り当てる（画像は public/images/demo/）。
-// 高解像度の元画像に差しかえるときは、同じファイル名で上書きする。
+// 記事カード・記事ページの挿絵。施策ごとに1枚を割り当てる（画像は public/images/illustrations/）。
+// 絵は黒＋茶の線画のSVG（背景は透明、200×120）。直すときは同じファイル名で上書きする。
 import { measureSlugs } from "@/data/taxonomy";
 
 const BY_MEASURE: Record<string, string> = {
@@ -21,12 +21,14 @@ const BY_MEASURE: Record<string, string> = {
 
 export function illustrationFor(measures: string[] = []): string {
   const name = measureSlugs(measures).map((s) => BY_MEASURE[s]).find(Boolean) ?? "content";
-  return `/images/demo/${name}.png`;
+  return `/images/illustrations/${name}.svg`;
 }
 
-/** 記事ページのキービジュアルで、絵のどの高さを見せるか（大きく見切れる形で出すため、絵ごとに決める） */
-const FOCUS_Y: Record<string, string> = { budget: "20%", laptop: "54%", strategy: "38%", mail: "46%", form: "42%", content: "34%" };
-export const focusFor = (src: string) => FOCUS_Y[src.replace(/^.*\/|\.png$/g, "")] ?? "40%";
+/** 一覧カードの大きい文字のサイズ（カード幅に対する%）。長い言葉ほど小さくし、15文字くらいまで1行に収める */
+export const cardTitleSize = (text: string) => {
+  const length = [...text].reduce((n, ch) => n + (/[\x20-\x7e]/.test(ch) ? 0.6 : 1), 0);
+  return Math.max(4.8, Math.min(6, 78 / length)).toFixed(2);
+};
 
 export const formatDate = (iso: string) => {
   const p = new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(iso));

@@ -26,6 +26,9 @@ export interface LibraryItem {
   measures: string[];
   publishedAt: string;
   thumbnail: string | null;
+  /** 一覧カードの画像に載せる文字（記事だけ。資料・未入力は空文字） */
+  cardTitle: string;
+  cardSubtitle: string;
   /** 記事の読了目安（分）。資料はnull */
   readMinutes: number | null;
   /** 資料ファイルの拡張子（PDF・XLSX等）。記事・不明はnull */
@@ -77,6 +80,8 @@ function postToItem(post: Post): LibraryItem {
     measures: knownMeasures(post.measures).map((m) => m.name),
     publishedAt: post.publishedAt,
     thumbnail: post.thumbnail,
+    cardTitle: post.cardTitle || "",
+    cardSubtitle: post.cardSubtitle || "",
     readMinutes: estimateReadMinutes(post),
     fileExt: null,
     fileFormat: null,
@@ -103,6 +108,8 @@ function resourceToItem(resource: Resource): LibraryItem {
     measures: knownMeasures(resource.measures).map((m) => m.name),
     publishedAt: resource.publishedAt,
     thumbnail: resource.thumbnail,
+    cardTitle: "",
+    cardSubtitle: "",
     readMinutes: null,
     fileExt: ext,
     fileFormat: resource.fileFormat || ext,

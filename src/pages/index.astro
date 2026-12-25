@@ -1,49 +1,81 @@
 ---
-// トップページ（検討用サイト。2026-12-22 運営者のモック）。
-// ヒーロー → いまの課題から探す（記事6件・課題で絞り込み）→ 資料3件 → 無料ツール3つ → 要望の枠
+// トップページ。文言・リンクは src/data/home.ts。
+// 構成：ヒーロー → いまの課題から探す（記事のカード・課題で絞り込み）→ そのまま使える資料 → 無料ツール → 要望の枠
+// 2026-12-25：黒×金茶のデザイン（運営者のモック）。文言・件数・並び順の決まりは今までどおり
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import ItemCard from "@/components/ItemCard.astro";
 import RequestBand from "@/components/RequestBand.astro";
 import { getLibraryItems } from "@/lib/library";
-import { HOME_TITLE } from "@/consts";
+import { HOME_TITLE, HOME_META_DESCRIPTION } from "@/consts";
 import { buildOrganizationSchema } from "@/lib/schema";
-import { HOME_LATEST, HOME_RESOURCES } from "@/data/home";
+import { HOME_HERO, HOME_LATEST, HOME_RESOURCES, HOME_TOOLS, HOME_CONTACT } from "@/data/home";
 import { FREE_TOOLS, ICONS } from "@/data/tools";
 import { ISSUES, issueSlugs } from "@/data/taxonomy";
 
-const lead = "難しい一般論は抜き。現場でつまずいたリアルな失敗と、3分でわかる対処法をまとめました。";
 const posts = getLibraryItems("post");
 const resources = getLibraryItems("resource").slice(0, HOME_RESOURCES.count);
 // 記事がまだ無い課題も、押せないグレーで出す
 const issues = ISSUES.map((i) => ({ ...i, empty: !posts.some((p) => issueSlugs(p.issues).includes(i.slug)) }));
+const stepIcons = [
+  '<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>',
+  '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  '<path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h8M18 18h2"/><path d="M15 4v4M9 10v4M15 16v4"/>',
+];
 const toolIcon: Record<string, string> = { "ma-selection": "list-checks", "seo-aeo-aio-check": "scan-search", "inhouse-vs-outsource": "calculator" };
-const chip = "rounded-full bg-neutral-100 px-4 py-2 text-xs font-bold text-ink-950 transition-colors hover:bg-neutral-200 aria-pressed:bg-ink-950 aria-pressed:text-white disabled:cursor-not-allowed disabled:bg-neutral-50 disabled:text-neutral-400";
+const chip = "rounded-full border border-neutral-200 bg-white px-4 py-2 text-xs font-bold text-neutral-600 transition-colors hover:border-umber aria-pressed:border-umber aria-pressed:bg-umber aria-pressed:text-white disabled:cursor-not-allowed disabled:border-neutral-200 disabled:bg-neutral-100 disabled:text-neutral-400";
 ---
 
-<BaseLayout title={HOME_TITLE} description={lead} ogImage="/open-graph/default.png" pagefindIgnore jsonLd={buildOrganizationSchema()}>
-  <section class="border-b border-neutral-200 bg-neutral-100">
-    <div class="mx-auto grid max-w-6xl items-center gap-10 px-5 py-12 md:py-14 lg:grid-cols-2">
+<BaseLayout title={HOME_TITLE} description={HOME_META_DESCRIPTION} ogImage="/open-graph/default.png" pagefindIgnore jsonLd={buildOrganizationSchema()}>
+  {/* ===== ヒーロー ===== */}
+  <section>
+    <div class="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-10 pt-12 md:pt-14 lg:grid-cols-[minmax(0,1fr)_478px] lg:gap-14">
       <div>
-        <p class="inline-block rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-xs font-bold text-neutral-700">BtoBマーケの失敗ログ</p>
-        <h1 class="mt-6 text-[2rem] font-extrabold leading-[1.35] tracking-tight text-ink-950 md:text-[2.9rem]">
-          <span class="block">ひとりWeb担当の、</span><span class="block">失敗から学ぶ実務メモ。</span>
+        <p class="text-sm font-bold text-umber">{HOME_HERO.eyebrow}</p>
+        <h1 class="mt-5 text-[2rem] font-bold leading-[1.3] tracking-tight text-ink-950 md:text-[2.75rem]">
+          {HOME_HERO.titleLines.map((line) => <span class="block">{line}</span>)}
         </h1>
-        <p class="mt-5 max-w-lg text-base leading-[1.8] text-neutral-700">{lead}</p>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a href="#home-latest" class="rounded-lg bg-ink-950 px-6 py-4 text-sm font-bold text-white hover:bg-neutral-800">失敗ログを見る<span aria-hidden="true" class="ml-2">↓</span></a>
-          <a href="/tools" class="rounded-lg border border-neutral-300 bg-white px-6 py-4 text-sm font-bold text-ink-950 hover:border-ink-950">無料ツールを使う</a>
+        <p class="mt-6 text-[0.95rem] leading-[1.8] text-neutral-600 md:text-base">
+          {HOME_HERO.descriptionLines.map((line) => <span class="md:block">{line}</span>)}
+        </p>
+        <div class="mt-8 flex flex-wrap gap-4">
+          {HOME_HERO.buttons.map((b, i) => (
+            <a href={b.href} class:list={["rounded-lg border px-6 py-3 text-sm font-bold", i === 0 ? "border-umber bg-umber text-white hover:bg-umber-dark" : "border-neutral-300 bg-white text-ink-950 hover:border-umber"]}>{b.label}</a>
+          ))}
         </div>
       </div>
-      <img src="/images/demo/hero.png" alt="" width="552" height="410" class="w-full rounded-2xl" fetchpriority="high" />
+      {/* 右の黒いパネル（分析の流れと記入シートの絵。飾りなので読み上げない） */}
+      <div class="rounded-2xl border border-dashed border-gold bg-night p-4 sm:p-6" aria-hidden="true">
+        <p class="flex items-center justify-between gap-3 text-xs font-bold text-gold">{HOME_HERO.panel.heading}<span class="rounded bg-bronze px-2.5 py-1 text-black">{HOME_HERO.panel.badge}</span></p>
+        <div class="mt-5 grid grid-cols-3 gap-2">
+          {HOME_HERO.panel.steps.map((step, i) => (
+            <div class:list={["rounded-xl border bg-night-card px-1 py-4 text-center", i === 1 ? "border-dashed border-gold" : "border-night-line"]}>
+              <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-gold text-gold">
+                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" set:html={stepIcons[i]} />
+              </span>
+              <span class:list={["mt-3 block text-base font-bold sm:text-lg", i === 1 ? "text-gold" : "text-white"]}>{step.name}</span>
+              <span class="mt-1 block text-[0.7rem] font-medium text-night-sub sm:text-xs">{step.note}</span>
+            </div>
+          ))}
+        </div>
+        <div class="mt-5 grid grid-cols-4 gap-1 gap-y-2 rounded-xl border border-night-line bg-night-card p-3 text-center text-xs font-medium text-night-sub sm:p-4">
+          {HOME_HERO.panel.columns.map((c) => <span>{c}</span>)}
+          {HOME_HERO.panel.rows.map((row) => (
+            <Fragment>
+              <span class="rounded bg-bronze py-1 font-bold text-black">{row}</span>
+              <span class="rounded border border-dashed border-night-line"></span><span class="rounded border border-dashed border-night-line"></span><span class="rounded border border-dashed border-gold"></span>
+            </Fragment>
+          ))}
+        </div>
+      </div>
     </div>
   </section>
 
-  <section aria-labelledby="home-latest" class="bg-white" data-home>
-    <div class="mx-auto max-w-6xl px-5 py-14">
-      <div class="flex items-end justify-between gap-4">
+  <section aria-labelledby="home-latest" data-home>
+    <div class="mx-auto max-w-6xl px-5 pb-14">
+      <div class="flex items-end justify-between gap-4 border-t border-neutral-200 pt-12">
         <div>
-          <h2 id="home-latest" class="scroll-mt-24 text-2xl font-bold tracking-tight text-ink-950 md:text-[1.75rem]">いまの課題から探す</h2>
-          <p class="mt-2 text-sm text-neutral-600">気になる課題を選ぶと、該当する失敗ログに絞り込めます。</p>
+          <h2 id="home-latest" class="scroll-mt-24 text-2xl font-bold tracking-tight text-ink-950 md:text-[1.75rem]">{HOME_LATEST.heading}</h2>
+          <p class="mt-2 text-sm text-neutral-600">{HOME_LATEST.description}</p>
         </div>
         <p data-status aria-live="polite" class="shrink-0 text-xs text-neutral-600">{Math.min(posts.length, HOME_LATEST.count)}件表示</p>
       </div>
@@ -57,62 +89,57 @@ const chip = "rounded-full bg-neutral-100 px-4 py-2 text-xs font-bold text-ink-9
         ))}
       </ul>
       <p class="mt-10 text-center">
-        <a href="/lab?type=post" data-more class="inline-block rounded-lg border border-neutral-300 bg-white px-8 py-4 text-sm font-bold text-ink-950 hover:border-ink-950">すべての失敗ログを見る<span aria-hidden="true" class="ml-2">→</span></a>
+        <a href={HOME_LATEST.moreLink.href} data-more class="inline-block rounded-lg border border-neutral-300 bg-white px-8 py-4 text-sm font-bold text-ink-950 hover:border-umber">{HOME_LATEST.moreLink.label}<span aria-hidden="true" class="ml-2">→</span></a>
       </p>
     </div>
   </section>
 
-  <div class="border-t border-neutral-200 bg-neutral-100">
-    <div class="mx-auto max-w-6xl space-y-14 px-5 py-14">
+  <div class="border-t border-neutral-200">
+    <div class="mx-auto max-w-6xl space-y-14 px-5 pb-2 pt-14">
       {resources.length > 0 && (
         <section aria-labelledby="home-resources">
           <div class="flex items-end justify-between gap-4">
-            <h2 id="home-resources" class="text-2xl font-bold tracking-tight text-ink-950 md:text-[1.75rem]">そのまま使える資料</h2>
-            <a href="/lab?type=resource" class="shrink-0 text-sm font-bold text-ink-950 hover:underline">すべて見る<span aria-hidden="true" class="ml-1.5">→</span></a>
+            <h2 id="home-resources" class="text-2xl font-bold tracking-tight text-ink-950 md:text-[1.75rem]">{HOME_RESOURCES.heading}</h2>
+            <a href={HOME_RESOURCES.link.href} class="shrink-0 text-sm font-bold text-umber hover:underline">{HOME_RESOURCES.link.label}<span aria-hidden="true" class="ml-1.5">→</span></a>
           </div>
-          <ul class="mt-6 grid gap-6 lg:grid-cols-3">
-            {resources.map((res) => (
-              <li>
-                <a href={res.href} class="group flex h-full items-center gap-4 rounded-xl border border-neutral-200 bg-white p-5 hover:border-ink-950">
-                  <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-neutral-100">
-                    <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" set:html={ICONS[/シート|xls|excel/i.test(res.fileFormat ?? "") ? "sheet" : "file-text"]} />
-                  </span>
-                  <span class="min-w-0 flex-1">
-                    {res.fileFormat && <span class="block text-xs text-neutral-600">{res.fileFormat}</span>}
-                    <span class="card-title mt-0.5 block font-bold leading-snug text-ink-950 group-hover:underline">{res.title}</span>
-                  </span>
-                  <span aria-hidden="true">→</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{resources.map((res) => <li><ItemCard item={res} /></li>)}</ul>
         </section>
       )}
 
-      <section aria-labelledby="home-tools">
-        <h2 id="home-tools" class="flex items-center gap-3 text-2xl font-bold tracking-tight text-ink-950 md:text-[1.75rem]">無料ツール<span class="rounded-full border border-neutral-300 bg-white px-3 py-1 text-xs tracking-normal text-neutral-700">登録不要</span></h2>
-        <ul class="mt-6 grid gap-6 lg:grid-cols-3">
+      {/* 無料ツール：黒い面＋青。青はツールだけに使う */}
+      <section aria-labelledby="home-tools" class="rounded-2xl bg-night p-5 sm:p-8">
+        <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <h2 id="home-tools" class="flex flex-wrap items-center gap-3 text-2xl font-bold tracking-tight text-white md:text-[1.75rem]">{HOME_TOOLS.heading}<span class="rounded border border-tool px-2.5 py-1 text-xs tracking-normal text-tool">{HOME_TOOLS.badge}</span></h2>
+          <a href={HOME_TOOLS.listLink.href} class="shrink-0 self-start rounded-lg bg-tool px-6 py-3 text-sm font-bold text-black hover:bg-tool-light sm:self-auto">{HOME_TOOLS.listLink.label}<span aria-hidden="true" class="ml-1.5">→</span></a>
+        </div>
+        <ul class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
           {FREE_TOOLS.map((tool) => (
             <li>
-              <a href={tool.href} class="group flex h-full flex-col rounded-xl border border-neutral-200 bg-white p-6 hover:border-ink-950">
-                <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-neutral-100">
-                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" set:html={ICONS[toolIcon[tool.slug] ?? "list-checks"]} />
-                </span>
-                <span class="mt-4 block text-[1.05rem] font-bold text-ink-950">{tool.home.name}</span>
-                <span class="mt-1.5 block text-sm text-neutral-600">{tool.home.description}</span>
-                <span class="mt-5 block text-sm font-bold text-ink-950 group-hover:underline">ツールを開く<span aria-hidden="true" class="ml-1.5">→</span></span>
+              <a href={tool.href} class="group flex h-full flex-col rounded-xl border border-night-line bg-night-card p-5 hover:border-tool">
+                <svg class="h-6 w-6 text-tool" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS[toolIcon[tool.slug] ?? "list-checks"]} />
+                <span class="card-title mt-4 block text-[1.05rem] font-bold leading-snug text-white">{tool.home.name}</span>
+                <span class="mb-5 mt-2 block text-sm leading-relaxed text-night-sub">{tool.home.description}</span>
+                <span class="mt-auto flex justify-between border-t border-night-line pt-3 text-xs font-bold text-tool group-hover:underline">ツールを開く<span aria-hidden="true">→</span></span>
               </a>
             </li>
           ))}
+          <li>
+            <a href={HOME_TOOLS.noteHref} class="group flex h-full flex-col rounded-xl border border-dashed border-neutral-600 bg-night-card p-5 hover:border-tool">
+              <span class="w-fit rounded border border-night-line bg-night px-2 py-1 text-xs font-bold leading-none text-tool">{HOME_TOOLS.developing.badge}</span>
+              <span class="mt-4 block text-[1.05rem] font-bold leading-snug text-white">{HOME_TOOLS.developing.name}</span>
+              <span class="mb-5 mt-2 block text-sm leading-relaxed text-night-sub">{HOME_TOOLS.developing.description}</span>
+              <span class="mt-auto flex justify-between border-t border-night-line pt-3 text-xs font-bold text-night-sub group-hover:underline">{HOME_TOOLS.developing.link}<span aria-hidden="true">→</span></span>
+            </a>
+          </li>
         </ul>
       </section>
     </div>
-    <RequestBand boxed />
+    <RequestBand heading={HOME_CONTACT.heading} />
   </div>
 </BaseLayout>
 
 <script>
-  // 課題のボタンで記事を絞り込む（新しい順に6件まで）。「すべての失敗ログを見る」は、選んだ課題で絞ったLabトップへ
+  // 課題のボタンで記事を絞り込む（新しい順に6件まで）。「すべての記事を見る」は、選んだ課題で絞ったLabトップへ
   import { HOME_LATEST } from "@/data/home";
   const root = document.querySelector<HTMLElement>("[data-home]")!;
   const rows = Array.from(root.querySelectorAll<HTMLElement>("[data-row]"));

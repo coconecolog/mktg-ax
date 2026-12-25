@@ -179,7 +179,7 @@ const breadcrumbItems = [
           <span class="sr-only">このカテゴリ内を検索</span>
           <input type="search" data-search-input placeholder="このカテゴリ内を検索　例：予算案、ROI、稟議書" class="w-full bg-transparent text-sm text-ink-950 placeholder:text-neutral-400 focus:outline-none" />
         </label>
-        <button type="submit" class="bg-ink-950 px-6 py-3 text-sm font-bold text-white hover:opacity-90">検索する</button>
+        <button type="submit" class="bg-umber px-6 py-3 text-sm font-bold text-white hover:bg-umber-dark">検索する</button>
       </div>
       <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
         <div class="flex items-center gap-3">
@@ -187,7 +187,7 @@ const breadcrumbItems = [
           <div class="flex gap-1.5" role="group" aria-label="形式で絞り込む">
             {
               kindFilters.map((f) => (
-                <button type="button" data-type={f.key} aria-pressed={f.key === "all" ? "true" : "false"} class="border border-neutral-300 bg-white px-3.5 py-2 text-xs font-bold text-ink-950 transition-colors aria-pressed:border-ink-950 aria-pressed:bg-ink-950 aria-pressed:text-white">
+                <button type="button" data-type={f.key} aria-pressed={f.key === "all" ? "true" : "false"} class="border border-neutral-300 bg-white px-3.5 py-2 text-xs font-bold text-ink-950 transition-colors aria-pressed:border-umber aria-pressed:bg-umber aria-pressed:text-white">
                   {f.label} <span class="font-normal tabular-nums">{f.count}</span>
                 </button>
               ))

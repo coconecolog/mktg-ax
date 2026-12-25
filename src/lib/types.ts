@@ -65,9 +65,12 @@ export interface Post {
   ogImage?: string | null;
   /** 記事ページの最初の画面に出す横長のアイキャッチ（1200×280のSVG、2026-11-16〜）。古いキャッシュには無い。 */
   banner?: string | null;
+  /** 記事DB「サムネ用タイトル」「サムネ用サブタイトル」。一覧カードの画像に載せる文字。古いキャッシュには無い */
+  cardTitle?: string;
+  cardSubtitle?: string;
   /** 記事DB「結論」。1行目＝見出し、2行目以降＝箇条書き。未入力は空文字、古いキャッシュには無い */
   conclusion?: string;
-  /** 記事DB「CTAの表示」。「途中：資料」「途中：ツール」「最後：資料」「最後：ツール」。空なら最後にだけ全部出す */
+  /** 記事DB「CTAの表示」。「途中：資料」「途中：ツール」「最後：資料」「最後：ツール」。空なら途中に資料、最後に資料とツールを出す */
   ctaPlaces?: string[];
   blocks: BlockNode[];
 }

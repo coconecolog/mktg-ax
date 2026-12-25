@@ -193,7 +193,7 @@ const breadcrumbItems = [
                   <span class="text-xs font-bold text-ink-950">形式</span>
                   <div class="flex flex-wrap gap-1.5">
                     {filters.map((f) => (
-                      <button type="button" data-type={f.key} aria-pressed={f.key === "all" ? "true" : "false"} class="border border-neutral-300 bg-white px-3.5 py-2 text-xs font-bold text-ink-950 transition-colors aria-pressed:border-ink-950 aria-pressed:bg-ink-950 aria-pressed:text-white">
+                      <button type="button" data-type={f.key} aria-pressed={f.key === "all" ? "true" : "false"} class="border border-neutral-300 bg-white px-3.5 py-2 text-xs font-bold text-ink-950 transition-colors aria-pressed:border-umber aria-pressed:bg-umber aria-pressed:text-white">
                         {f.label} <span class="font-normal tabular-nums">{f.count}</span>
                       </button>
                     ))}
@@ -308,7 +308,7 @@ const breadcrumbItems = [
         class="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-ink-950 bg-white px-5 py-3 no-underline transition-transform duration-200 data-[hidden=true]:translate-y-full lg:hidden"
       >
         <span class="min-w-0">
-          <span class="block text-[11px] font-bold text-[#665334]">無料テンプレート</span>
+          <span class="block text-[11px] font-bold text-umber">無料テンプレート</span>
           <span class="block truncate text-[13px] font-bold text-ink-950">{representativeResource.title}</span>
         </span>
         <span class="shrink-0 bg-ink-950 px-4 py-2.5 text-xs font-bold text-white">ダウンロード</span>
@@ -347,7 +347,7 @@ const breadcrumbItems = [
       if (opts.current) b.setAttribute("aria-current", "page");
       b.className = opts.wide
         ? "h-10 border border-neutral-200 bg-white px-4 text-ink-950 hover:border-ink-950"
-        : `h-10 min-w-10 border px-2 tabular-nums ${opts.current ? "border-ink-950 bg-ink-950 text-white" : "border-neutral-300 bg-white text-ink-950 hover:border-ink-950"}`;
+        : `h-10 min-w-10 border px-2 tabular-nums ${opts.current ? "border-umber bg-umber text-white" : "border-neutral-300 bg-white text-ink-950 hover:border-ink-950"}`;
       b.addEventListener("click", () => {
         current = page;
         render();

@@ -229,14 +229,19 @@ const groups = groupBlocks(blocks);
         const rows = block.rows || [];
         const headerRow = block.hasColumnHeader ? rows[0] : null;
         const bodyRows = block.hasColumnHeader ? rows.slice(1) : rows;
+        // 列の幅：いちばん長い文字が6文字以内の列は折り返さない（「判断」などが縦に割れるのを防ぐ）。長い列は、スマホで細くなりすぎないようにして横にスクロールさせる
+        const colClass = (rows[0]?.cells ?? []).map((_, c) => {
+          const longest = Math.max(...rows.map((r) => (r.cells[c] ?? []).map((t) => t.text).join("").length));
+          return longest <= 6 ? "whitespace-nowrap" : longest >= 12 ? "min-w-[10em]" : "min-w-[6em]";
+        });
         return (
-          <div class="overflow-x-auto rounded-xl border border-neutral-300">
+          <div class="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
             <table>
               {headerRow && (
                 <thead>
                   <tr class="bg-brand-100">
-                    {headerRow.cells.map((cell) => (
-                      <th scope="col" class="p-3 text-left align-top font-semibold">
+                    {headerRow.cells.map((cell, c) => (
+                      <th scope="col" class={`p-3 text-left align-top font-semibold ${colClass[c] ?? ""}`}>
                         <RichText cites={cites} items={cell} />
                       </th>
                     ))}
@@ -248,11 +253,11 @@ const groups = groupBlocks(blocks);
                   <tr>
                     {row.cells.map((cell, cellIndex) =>
                       block.hasRowHeader && cellIndex === 0 ? (
-                        <th scope="row" class="bg-brand-100 p-3 text-left align-top font-semibold">
+                        <th scope="row" class={`p-3 text-left align-top font-semibold text-ink-950 ${colClass[cellIndex] ?? ""}`}>
                           <RichText cites={cites} items={cell} />
                         </th>
                       ) : (
-                        <td class="p-3 align-top">
+                        <td class={`p-3 align-top ${colClass[cellIndex] ?? ""}`}>
                           <RichText cites={cites} items={cell} />
                         </td>
                       ),

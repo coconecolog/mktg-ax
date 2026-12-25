@@ -1,19 +1,20 @@
 ---
-// フッター手前の黒い帯（要望・質問）。トップ・Labトップ・記事ページで共通
+// フッター手前の枠（要望・質問）。トップ・Labトップ・記事ページで共通
 import { HOME_REQUEST } from "@/data/home";
 interface Props {
-  boxed?: boolean;
+  /** 見出し。省略時は記事ページ用の文 */
+  heading?: string;
 }
-const { boxed = false } = Astro.props;
+const { heading = "「この記事について詳しく聞きたい」など、お気軽にどうぞ。" } = Astro.props;
 ---
 
-<section class:list={[boxed ? "mx-auto max-w-6xl px-5 pb-16" : "bg-ink-950"]} aria-labelledby="request-band">
-  <div class:list={["flex flex-col gap-6 text-white md:flex-row md:items-center md:justify-between", boxed ? "rounded-2xl bg-ink-950 p-7 md:px-10 md:py-9" : "mx-auto max-w-6xl px-5 py-10"]}>
+<section class="mx-auto w-full max-w-6xl px-5 py-12 md:py-14" aria-labelledby="request-band">
+  <div class="flex flex-col gap-6 rounded-2xl border border-neutral-300 bg-neutral-100 p-7 md:flex-row md:items-center md:justify-between md:px-8 md:py-9">
     <div>
-      <h2 id="request-band" class="text-xl font-bold leading-snug md:text-2xl">{boxed ? "「ここがわからない」を、次のログに。" : "「この失敗について詳しく聞きたい」など、お気軽にどうぞ。"}</h2>
-      <p class="mt-2 text-sm text-white/80">取り上げてほしいテーマや実務の疑問をお送りください。</p>
+      <h2 id="request-band" class="card-title text-xl font-bold leading-snug text-ink-950 md:text-2xl">{heading}</h2>
+      <p class="mt-2 text-sm text-neutral-600">取り上げてほしいテーマや実務の疑問をお送りください。</p>
     </div>
-    <a href={HOME_REQUEST.link.href} class="inline-flex shrink-0 items-center justify-center gap-3 rounded-lg bg-white px-6 py-4 text-sm font-bold text-ink-950 no-underline hover:bg-neutral-200">
+    <a href={HOME_REQUEST.link.href} class="inline-flex shrink-0 items-center justify-center gap-3 rounded-lg bg-umber px-6 py-4 text-sm font-bold text-white no-underline hover:bg-umber-dark">
       <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5.5h18v13H3zM3 6.5l9 6.5 9-6.5" /></svg>
       {HOME_REQUEST.link.label}
     </a>
