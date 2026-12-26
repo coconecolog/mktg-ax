@@ -27,6 +27,8 @@ export interface BlockNode {
   caption?: string;
   src?: string;
   alt?: string;
+  width?: number;
+  height?: number;
   visibleCaption?: string | null;
   hasColumnHeader?: boolean;
   hasRowHeader?: boolean;
