@@ -33,14 +33,14 @@ const links = [
 
     <section class="mt-12">
       <div class="h-[2px] bg-ink-950"></div>
-      <ul class="mt-8 border-t border-[#dedee2]">
+      <ul class="mt-8 border-t border-neutral-200">
         {
           links.map((link) => (
-            <li class="border-b border-[#dedee2] bg-white">
+            <li class="border-b border-neutral-200 bg-white">
               <a href={link.href} class="group flex items-center gap-4 px-4 py-4 sm:gap-6 sm:px-6">
                 <span class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-6">
                   <span class="text-base font-bold text-ink-950 sm:w-56 sm:shrink-0">{link.title}</span>
-                  <span class="text-sm leading-[1.8] text-[#4f5057]">{link.text}</span>
+                  <span class="text-sm leading-[1.8] text-neutral-600">{link.text}</span>
                 </span>
                 <span class="shrink-0 text-xl text-ink-950 transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
               </a>

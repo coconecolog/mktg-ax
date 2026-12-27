@@ -49,7 +49,7 @@ const breadcrumbItems = [
 ];
 
 const dateLabel = (iso: string) =>
-  new Date(iso).toLocaleDateString("ja-JP", { year: "numeric", month: "2-digit", day: "2-digit" });
+  new Date(iso).toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" });
 
 // 種別ラベル：「無料資料 ／ ファイル形式 ／ 内容物」。Notionの「ファイル形式」「内容物」が空なら、その部分は出さない
 const typeLabel = ["無料資料", resource.fileFormat, resource.contents].filter((s) => s && s.trim()).join(" ／ ");
@@ -131,7 +131,7 @@ const resourceTags = (resource.tags || []).filter((t) => tagPages.has(t));
           resource.fileUrl && (
             <a
               href="#download"
-              class="mt-6 block bg-ink-950 px-5 py-3 text-center text-sm font-bold text-white no-underline hover:bg-neutral-800 lg:hidden"
+              class="mt-6 block bg-umber px-5 py-3 text-center text-sm font-bold text-white no-underline hover:bg-umber-dark lg:hidden"
             >
               無料でダウンロードする<span aria-hidden="true" class="ml-1">↓</span>
             </a>
@@ -277,7 +277,7 @@ const resourceTags = (resource.tags || []).filter((t) => tagPages.has(t));
                 <button
                   id="rdf-submit"
                   type="submit"
-                  class="mt-2 w-full bg-ink-950 px-5 py-3 text-sm font-bold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
+                  class="mt-2 w-full bg-umber px-5 py-3 text-sm font-bold text-white transition hover:bg-umber-dark disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   無料でダウンロードする
                 </button>
@@ -339,7 +339,7 @@ const resourceTags = (resource.tags || []).filter((t) => tagPages.has(t));
     height: 2.5rem;
     border: none;
     border-radius: 0;
-    background: #0b0b12;
+    background: var(--color-umber);
     color: #fff;
     font-size: 1rem;
     line-height: 1;

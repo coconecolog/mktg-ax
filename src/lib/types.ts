@@ -62,6 +62,8 @@ export interface Post {
   ctaToolId: string | null;
   publishedAt: string;
   updatedAt: string;
+  /** Notionの「更新日」に入力された日付。空ならnull（古いキャッシュではundefined） */
+  updatedDate?: string | null;
   thumbnail: string | null;
   /** サムネイルのPNG版（OGP・構造化データ用）。古いキャッシュや作成失敗時は無い。 */
   ogImage?: string | null;
@@ -219,6 +221,8 @@ export interface Resource {
   targetToc: string[];
   publishedAt: string;
   updatedAt: string;
+  /** Notionの「更新日」に入力された日付。空ならnull（古いキャッシュではundefined） */
+  updatedDate?: string | null;
   /** 一覧・詳細ページの見出し画像。資料ファイル（PDF）の1ページ目を自動キャプチャしたもの（旧「資料サムネイル」プロパティは廃止）。PDF以外や生成失敗時はnull */
   thumbnail: string | null;
   /** 資料本体ファイルの配信パス。Notion側に「資料ファイル」プロパティが無い間はnull */

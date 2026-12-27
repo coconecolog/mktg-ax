@@ -134,7 +134,9 @@ async function main() {
     // 執筆者は「執筆者リスト」DBとのリレーション（単一選択想定）。記事DBと同じ考え方。
     const author = await getFirstRelationName(token, page, RESOURCE_PROP.author);
     const publishedAt = getDateISO(page, RESOURCE_PROP.publishedAt) || page.created_time;
-    const updatedAt = getDateISO(page, RESOURCE_PROP.updatedAt) || page.last_edited_time;
+    // 「更新日」に入力された日付だけ（空ならnull）。トップの「新着・更新」に使う。最終編集日時は誤字の修正でも変わるため使わない
+    const updatedDate = getDateISO(page, RESOURCE_PROP.updatedAt) || null;
+    const updatedAt = updatedDate || page.last_edited_time;
 
     // 資料ファイル本体はNotionにはアップロードせず、GitHubリポジトリの
     // public/files/resources/ に直接アップロードしてもらう運用。
@@ -190,6 +192,7 @@ async function main() {
       targetToc,
       publishedAt,
       updatedAt,
+      updatedDate,
       thumbnail,
       fileUrl,
       coverImage,

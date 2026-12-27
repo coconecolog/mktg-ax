@@ -27,17 +27,17 @@ const faqSchema = buildFaqSchemaFromItems(items);
       <div class="h-[2px] bg-ink-950"></div>
       <div class="mt-6 flex items-center justify-between gap-4">
         <h2 class="text-2xl font-bold leading-[1.5] text-ink-950 md:text-[30px]">{heading}</h2>
-        <p class="shrink-0 text-[11px] font-semibold tracking-wider text-[#7b7c83]">{label}</p>
+        <p class="shrink-0 text-[11px] font-semibold tracking-wider text-neutral-500">{label}</p>
       </div>
-      <div class="mt-8 border-t border-[#dedee2]">
+      <div class="mt-8 border-t border-neutral-200">
         {items.map((item, i) => (
-          <details class="group border-b border-[#dedee2] bg-white">
+          <details class="group border-b border-neutral-200 bg-white">
             <summary class="flex cursor-pointer list-none items-center gap-4 px-4 py-4 sm:gap-6 sm:px-6 [&::-webkit-details-marker]:hidden">
-              <span class="w-6 shrink-0 text-xs text-[#7b7c83] tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+              <span class="w-6 shrink-0 text-xs text-neutral-500 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
               <span class="min-w-0 flex-1 text-[15px] font-bold leading-[1.7] text-ink-950">{item.question}</span>
               <span class="shrink-0 text-xl font-normal leading-none text-ink-950 transition-transform group-open:rotate-45" aria-hidden="true">＋</span>
             </summary>
-            <p class="pb-5 pl-14 pr-4 text-sm leading-[1.9] text-[#4f5057] sm:pl-[4.5rem] sm:pr-6">{item.answer}</p>
+            <p class="pb-5 pl-14 pr-4 text-sm leading-[1.9] text-neutral-600 sm:pl-[4.5rem] sm:pr-6">{item.answer}</p>
           </details>
         ))}
       </div>
