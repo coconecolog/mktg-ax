@@ -1,10 +1,9 @@
 ---
-// 事例ページ（2026-12-27〜 検討用サイト）。運営者の画像の構成。データは src/data/cases.ts
+// 事例ページ（2026-12-27〜 検討用サイト）。運営者の画像の構成。データはNotionの事例DB（src/data/cases.ts が読み込む）
 // 並び順：成果の数字 → マネできるポイント（いちばん目立たせる）→ 課題 → やったこと → 変化 → しくみ → 企業情報 → 出典
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import { CASES, type CaseCard, type CaseStudy } from "@/data/cases";
-import { MEASURES, labFilterHref } from "@/data/taxonomy";
 import { getLibraryItems } from "@/lib/library";
 
 export function getStaticPaths() {
@@ -12,12 +11,12 @@ export function getStaticPaths() {
 }
 const { c } = Astro.props as { c: CaseStudy };
 
-// 記事か資料が1件以上ある施策だけ、リンクを出す
-const items = [...getLibraryItems("post"), ...getLibraryItems("resource")];
-const measureLink = (name: string) => {
-  const m = MEASURES.find((x) => x.name === name);
-  return m && items.some((i) => i.measures.includes(name)) ? labFilterHref({ measure: m.slug }) : null;
-};
+// 関連する記事・資料：同じ「施策」のものを3件まで自動で出す。重なる施策が多い順、同じなら新しい順。なければ枠ごと出さない
+const overlap = (measures: string[]) => measures.filter((m) => c.measures.includes(m)).length;
+const related = getLibraryItems()
+  .filter((i) => overlap(i.measures) > 0)
+  .sort((a, b) => overlap(b.measures) - overlap(a.measures))
+  .slice(0, 3);
 const needs = [
   { label: "人数", value: c.needs.people },
   { label: "費用", value: c.needs.cost },
@@ -32,7 +31,7 @@ const others = CASES.filter((x) => x.slug !== c.slug).slice(0, 2);
 const tag = "rounded bg-neutral-100 px-2.5 py-1 text-xs font-bold text-neutral-600";
 ---
 
-<BaseLayout title={`${c.title}（${c.name}） | MeerKitLab`} description={`${c.name}の事例。${c.tips.map((t) => t.title).join("、")}など、自社でマネできるポイントをまとめています。`}>
+<BaseLayout title={`${c.title}（${c.name}） | MeerKitLab`} description={c.description || `${c.name}の事例。${c.tips.map((t) => t.title).join("、")}など、自社でマネできるポイントをまとめています。`}>
   <Breadcrumb narrow items={[{ name: "トップ", href: "/" }, { name: "事例検索", href: "/cases" }, { name: c.name, href: `/cases/${c.slug}` }]} />
   <article class="mx-auto max-w-[912px] px-5 pb-20 pt-7">
     <header>
@@ -56,17 +55,13 @@ const tag = "rounded bg-neutral-100 px-2.5 py-1 text-xs font-bold text-neutral-6
         マネできるポイント
       </h2>
       <ol class="mt-6 grid gap-4 md:grid-cols-3">
-        {c.tips.map((t, i) => {
-          const href = measureLink(t.measure);
-          return (
+        {c.tips.map((t, i) => (
             <li class="flex flex-col rounded-xl border border-night-line bg-night-card p-5">
               <p class="text-xs font-bold text-gold">STEP {i + 1}｜{t.label}</p>
               <h3 class="card-title mt-2 text-lg font-bold leading-relaxed text-white">{t.title}</h3>
-              <p class="mb-5 mt-2 text-sm leading-relaxed text-night-sub">{t.body}</p>
-              {href && <a href={href} class="mt-auto flex justify-between gap-2 border-t border-night-line pt-3 text-xs font-bold text-gold hover:underline">{t.measure}の記事・資料<span aria-hidden="true">→</span></a>}
+              <p class="mt-2 text-sm leading-relaxed text-night-sub">{t.body}</p>
             </li>
-          );
-        })}
+        ))}
       </ol>
       <dl class="mt-4 grid gap-x-6 gap-y-3 rounded-xl border border-night-line px-5 py-4 text-sm sm:grid-cols-3" aria-label="この会社で必要だったもの">
         {needs.map((n) => <div><dt class="text-xs font-bold text-gold">この会社の{n.label}</dt><dd class="mt-0.5 text-white">{n.value}</dd></div>)}
@@ -121,14 +116,23 @@ const tag = "rounded bg-neutral-100 px-2.5 py-1 text-xs font-bold text-neutral-6
       <p class="flex flex-wrap justify-between gap-2 border-t border-neutral-200 pt-4 text-sm text-neutral-600"><span>最終確認日：{c.checkedAt}</span><a href="/contact" class="underline underline-offset-2">掲載内容の修正・削除を依頼する</a></p>
     </section>
 
+    {related.length > 0 && (
+      <section class="mt-8 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-8" aria-labelledby="case-related">
+        <h2 id="case-related" class="text-xl font-bold tracking-tight text-ink-950">関連する記事・資料</h2>
+        <ul class="mt-3">
+          {related.map((r) => <li class="border-t border-neutral-200 py-3"><span class="block text-xs font-bold text-neutral-600">{r.kind === "post" ? "記事" : "無料資料"}</span><a href={r.href} class="mt-0.5 block font-bold text-umber underline underline-offset-2">{r.title}</a></li>)}
+        </ul>
+      </section>
+    )}
+
     <section class="mt-8 rounded-2xl bg-night p-5 sm:p-8" aria-labelledby="case-others">
       <div class="flex flex-wrap items-center justify-between gap-4">
-        <h2 id="case-others" class="text-xl font-bold tracking-tight text-white md:text-2xl">ほかの会社の事例</h2>
+        <h2 id="case-others" class="text-xl font-bold tracking-tight text-white md:text-2xl">{others.length > 0 ? "ほかの会社の事例" : "事例をさがす"}</h2>
         <a href="/cases" class="rounded-lg bg-bronze px-5 py-3 text-sm font-bold text-black hover:bg-gold">事例検索にもどる<span aria-hidden="true" class="ml-1.5">→</span></a>
       </div>
-      <ul class="mt-5 grid gap-4 md:grid-cols-2">
+      {others.length > 0 && <ul class="mt-5 grid gap-4 md:grid-cols-2">
         {others.map((o) => <li><a href={`/cases/${o.slug}`} class="flex h-full flex-col rounded-xl border border-night-line bg-night-card p-5 hover:border-gold"><span class="text-xs text-night-sub">{o.name}｜{o.size}</span><span class="card-title mt-1 font-bold leading-relaxed text-white">{o.title}</span></a></li>)}
-      </ul>
+      </ul>}
     </section>
   </article>
 </BaseLayout>
