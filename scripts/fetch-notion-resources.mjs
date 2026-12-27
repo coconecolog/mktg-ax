@@ -153,7 +153,7 @@ async function main() {
     // 資料ファイルがPDFの場合、1ページ目を自動キャプチャしてサムネイルに使う
     // （旧「資料サムネイル」プロパティは廃止。PDFをアップロードするだけで画像が出るようにする）。
     // あわせて、抜粋ページの指定があればそのページも自動キャプチャする。
-    const { thumbnail, coverImage, excerptImages } = await generateResourcePreviewImages(
+    const { thumbnail, coverImage, excerptImages, ctaImage } = await generateResourcePreviewImages(
       fileUrl,
       `resource-preview-${page.id}`,
       excerptPageNumbers,
@@ -194,6 +194,7 @@ async function main() {
       fileUrl,
       coverImage,
       excerptImages,
+      ctaImage,
       homeOrder,
       fileFormat,
       homeCatch,
