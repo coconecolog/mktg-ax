@@ -218,7 +218,7 @@ const groups = groupBlocks(blocks);
       case "image":
         return (
           <figure class="my-6">
-            <img src={block.src} alt={block.alt || ""} loading="lazy" decoding="async" class="w-full" />
+            <img src={block.src} alt={block.alt || ""} width={block.width} height={block.height} loading="lazy" decoding="async" class="h-auto w-full" />
             {block.visibleCaption && (
               <figcaption class="mt-2 text-center text-sm text-neutral-500">{block.visibleCaption}</figcaption>
             )}

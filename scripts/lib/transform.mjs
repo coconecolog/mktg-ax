@@ -624,6 +624,43 @@ export async function downloadImage(url, idHint) {
   }
 }
 
+/**
+ * 保存済みの記事画像（/images/notion/…）から縦横のサイズ（px）を読む。
+ * 読み込み中に本文がずれないよう、<img> に width・height を出すために使う。
+ * PNG・JPEG・SVGだけに対応し、読めないときは null を返す（サイズなしで表示され、ビルドは止まらない）。
+ */
+export async function readImageSize(publicPath) {
+  if (!publicPath) return null;
+  try {
+    const buf = await fs.readFile(path.join(IMAGE_OUT_DIR, path.basename(publicPath)));
+    // PNG
+    if (buf.length > 24 && buf.toString("latin1", 1, 4) === "PNG") {
+      return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+    }
+    // JPEG（Exifの回転で縦横が入れかわる画像は、読み違えないようサイズなしにする）
+    if (buf.length > 4 && buf[0] === 0xff && buf[1] === 0xd8) {
+      let i = 2;
+      while (i + 9 < buf.length && buf[i] === 0xff) {
+        const marker = buf[i + 1];
+        if (marker === 0xe1 && buf.toString("latin1", i + 4, i + 8) === "Exif") return null;
+        if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+          return { width: buf.readUInt16BE(i + 7), height: buf.readUInt16BE(i + 5) };
+        }
+        i += 2 + buf.readUInt16BE(i + 2);
+      }
+      return null;
+    }
+    // SVG
+    const tag = buf.toString("utf8", 0, 4096).match(/<svg\b[^>]*>/i)?.[0];
+    const box = tag?.match(/\bviewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i);
+    const width = Math.round(Number(box?.[1]));
+    const height = Math.round(Number(box?.[2]));
+    return width > 0 && height > 0 ? { width, height } : null;
+  } catch {
+    return null;
+  }
+}
+
 // ------------------------------------------------------------
 // サムネイル画像未設定の記事用に、カテゴリの色＋記事タイトルから
 // その場でSVG画像を自動生成する（画像アップロード・外部サービス・追加npm依存いずれも不要）。
@@ -1192,7 +1229,8 @@ async function transformBlock(block, makeAnchor, idHint, linkMap) {
       const sourceUrl = img.type === "external" ? img.external.url : img.file.url;
       const localSrc = await downloadImage(sourceUrl, `${idHint}-${block.id}`);
       const { alt, visibleCaption } = resolveImageCaption(img.caption);
-      return { ...base, src: localSrc || sourceUrl, alt, visibleCaption };
+      const size = await readImageSize(localSrc);
+      return { ...base, src: localSrc || sourceUrl, alt, visibleCaption, ...(size || {}) };
     }
 
     case "table": {
