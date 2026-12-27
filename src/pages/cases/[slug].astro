@@ -17,11 +17,6 @@ const related = getLibraryItems()
   .filter((i) => overlap(i.measures) > 0)
   .sort((a, b) => overlap(b.measures) - overlap(a.measures))
   .slice(0, 3);
-const needs = [
-  { label: "人数", value: c.needs.people },
-  { label: "費用", value: c.needs.cost },
-  { label: "期間", value: c.needs.period },
-];
 const sections: { no: string; en: string; heading: string; word: string; cards: CaseCard[] }[] = [
   { no: "01", en: "BEFORE", heading: "取り組む前の課題", word: "課題", cards: c.before },
   { no: "02", en: "ACTION", heading: "やったこと", word: "施策", cards: c.did },
@@ -38,12 +33,11 @@ const tag = "rounded bg-neutral-100 px-2.5 py-1 text-xs font-bold text-neutral-6
       <p class="flex flex-wrap gap-2">{c.measures.map((m) => <span class={tag}>{m}</span>)}</p>
       <h1 class="card-title mt-4 text-[1.7rem] font-bold leading-[1.45] tracking-tight text-ink-950 md:text-[2.1rem]">{c.title}</h1>
       <p class="mt-5 flex flex-wrap items-center gap-2"><span class="mr-2 font-bold text-ink-950">{c.name}</span>{[c.industry, c.size, c.pref, c.deal === "両方" ? "BtoB・BtoC" : c.deal].map((t) => <span class="rounded-full border border-neutral-200 bg-white px-3 py-0.5 text-xs font-bold text-neutral-600">{t}</span>)}</p>
-      <dl class="mt-6 grid gap-5 rounded-xl bg-neutral-100 px-6 py-5 sm:grid-cols-3">
+      <dl class="mt-5 flex flex-wrap gap-x-9 gap-y-1.5 rounded-xl bg-neutral-100 px-5 py-3">
         {c.results.map((r) => (
-          <div class="flex flex-col">
+          <div class="flex flex-wrap items-baseline gap-x-2">
             <dt class="text-xs font-bold text-neutral-600">{r.label}</dt>
-            <dd class="mt-0.5 whitespace-nowrap text-2xl font-bold text-umber">{r.value}</dd>
-            <dd class="mt-0.5 text-xs text-neutral-600">{r.when}</dd>
+            <dd class="whitespace-nowrap text-lg font-bold leading-snug text-umber">{r.value}{r.when && <span class="ml-1.5 text-xs font-normal text-neutral-600">{r.when}</span>}</dd>
           </div>
         ))}
       </dl>
@@ -63,9 +57,6 @@ const tag = "rounded bg-neutral-100 px-2.5 py-1 text-xs font-bold text-neutral-6
             </li>
         ))}
       </ol>
-      <dl class="mt-4 grid gap-x-6 gap-y-3 rounded-xl border border-night-line px-5 py-4 text-sm sm:grid-cols-3" aria-label="この会社で必要だったもの">
-        {needs.map((n) => <div><dt class="text-xs font-bold text-gold">この会社の{n.label}</dt><dd class="mt-0.5 text-white">{n.value}</dd></div>)}
-      </dl>
     </section>
 
     {sections.map((s) => (

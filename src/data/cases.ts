@@ -23,7 +23,6 @@ export interface CaseStudy {
   /** 1つめを、一覧カードの大きな数字に使う */
   results: { label: string; value: string; when: string }[];
   tips: CaseCard[];
-  needs: { people: string; cost: string; period: string };
   before: CaseCard[];
   did: CaseCard[];
   after: CaseCard[];

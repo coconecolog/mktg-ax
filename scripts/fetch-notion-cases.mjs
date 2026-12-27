@@ -44,7 +44,6 @@ const cards = (page, name) => rows(page, name).map(([label = "", title = "", ...
 function toCase(page) {
   const text = (name) => getRichTextPlain(page, name).trim();
   const title = getTitleText(page, "タイトル");
-  const need = Object.fromEntries(rows(page, "必要だった人数・費用・期間").map(([k, ...v]) => [k, v.join("｜")]));
   const officialUrl = page.properties?.["公式URL"]?.url || "";
   const slug = resolveSlug(text("スラッグ"), page.id, title);
   const pref = getSelectName(page, "都道府県") || "";
@@ -60,7 +59,6 @@ function toCase(page) {
     measures: getMultiSelectNames(page, "施策"),
     results: rows(page, "成果").map(([label = "", value = "", when = ""]) => ({ label, value, when })),
     tips: cards(page, "マネできるポイント"),
-    needs: { people: need["人数"] || "記載なし", cost: need["費用"] || "記載なし", period: need["期間"] || "記載なし" },
     before: cards(page, "取り組む前の課題"),
     did: cards(page, "やったこと"),
     after: cards(page, "得られた変化"),
