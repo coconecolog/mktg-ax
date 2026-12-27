@@ -34,12 +34,12 @@ const segments = [
   { key: "resource", label: "無料資料", count: resources.length },
 ];
 const chip =
-  "rounded-full border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-ink-950 transition-colors hover:border-ink-950 aria-pressed:border-ink-950 aria-pressed:bg-ink-950 aria-pressed:text-white disabled:cursor-not-allowed disabled:border-neutral-200 disabled:bg-neutral-100 disabled:text-neutral-400";
+  "rounded-full border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-ink-950 transition-colors hover:border-ink-950 aria-pressed:border-umber aria-pressed:bg-umber aria-pressed:text-white disabled:cursor-not-allowed disabled:border-neutral-200 disabled:bg-neutral-100 disabled:text-neutral-400";
 ---
 
 <BaseLayout title="Lab（記事・資料）" description={pageDescription} ogImage="/open-graph/default.png" pagefindIgnore>
   <div data-lab data-page-size={LIBRARY_PAGE_SIZE} data-total={all.length}>
-    <div class="border-b border-neutral-200 bg-neutral-100">
+    <div class="border-b border-neutral-200">
       <Breadcrumb items={breadcrumbItems} />
       <div class="mx-auto max-w-6xl px-5 pb-6 pt-3">
         <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -49,7 +49,7 @@ const chip =
           </div>
           <div class="inline-flex shrink-0 self-start rounded-lg border border-neutral-300 bg-white p-1 md:self-auto" role="group" aria-label="表示する種類">
             {segments.map((s) => (
-              <button type="button" data-type={s.key} aria-pressed={s.key === "all" ? "true" : "false"} class="rounded-md px-4 py-1.5 text-sm font-bold text-ink-950 aria-pressed:bg-ink-950 aria-pressed:text-white">
+              <button type="button" data-type={s.key} aria-pressed={s.key === "all" ? "true" : "false"} class="rounded-md px-4 py-1.5 text-sm font-bold text-ink-950 aria-pressed:bg-umber aria-pressed:text-white">
                 {s.label}<span class="ml-1.5 text-xs font-normal tabular-nums">{s.count}</span>
               </button>
             ))}
@@ -97,7 +97,7 @@ const chip =
       </div>
     </div>
 
-    <section aria-labelledby="lab-list" class="bg-white" data-section>
+    <section aria-labelledby="lab-list" data-section>
       <div class="mx-auto max-w-6xl px-5 py-12">
         <div class="flex flex-wrap items-center gap-3">
           <h2 id="lab-list" data-list-title class="text-2xl font-bold tracking-tight text-ink-950 md:text-[1.75rem]">すべての記事・資料</h2>
@@ -203,7 +203,7 @@ const chip =
       if (current) button.setAttribute("aria-current", "page");
       const isNumber = /^\d+$/.test(label);
       button.className = isNumber
-        ? `h-10 min-w-10 rounded-lg border px-2 tabular-nums ${current ? "border-ink-950 bg-ink-950 text-white" : "border-neutral-300 bg-white text-ink-950 hover:border-ink-950"}`
+        ? `h-10 min-w-10 rounded-lg border px-2 tabular-nums ${current ? "border-umber bg-umber text-white" : "border-neutral-300 bg-white text-ink-950 hover:border-ink-950"}`
         : "h-10 rounded-lg border border-neutral-300 bg-white px-4 font-bold text-ink-950 hover:border-ink-950";
       button.addEventListener("click", () => {
         state.page = page;

@@ -54,19 +54,19 @@ const links = [
       <div class="h-[2px] bg-ink-950"></div>
       <div class="mt-6 flex items-center justify-between gap-4">
         <h2 class="text-2xl font-bold leading-[1.5] text-ink-950 md:text-[30px]">今後の流れ</h2>
-        <p class="shrink-0 text-[11px] font-semibold tracking-wider text-[#7b7c83]">NEXT STEPS</p>
+        <p class="shrink-0 text-[11px] font-semibold tracking-wider text-neutral-500">NEXT STEPS</p>
       </div>
       <ol class="mt-8 flex flex-col gap-2 sm:flex-row sm:items-stretch">
         {
           steps.map((step, i) => (
             <>
-              <li class="flex-1 border border-[#dedee2] bg-white p-6">
+              <li class="flex-1 border border-neutral-200 bg-white p-6">
                 <span class="text-2xl font-medium text-ink-950 tabular-nums">{step.no.padStart(2, "0")}</span>
                 <p class="mt-4 text-base font-bold text-ink-950">{step.title}</p>
-                <p class="mt-2 text-sm leading-[1.9] text-[#4f5057]">{step.text}</p>
+                <p class="mt-2 text-sm leading-[1.9] text-neutral-600">{step.text}</p>
               </li>
               {i < steps.length - 1 && (
-                <span class="hidden shrink-0 self-center text-lg text-[#7b7c83] sm:block" aria-hidden="true">→</span>
+                <span class="hidden shrink-0 self-center text-lg text-neutral-500 sm:block" aria-hidden="true">→</span>
               )}
             </>
           ))
@@ -79,16 +79,16 @@ const links = [
       <div class="h-[2px] bg-ink-950"></div>
       <div class="mt-6 flex items-center justify-between gap-4">
         <h2 class="text-2xl font-bold leading-[1.5] text-ink-950 md:text-[30px]">引き続きサイトをご覧ください</h2>
-        <p class="shrink-0 text-[11px] font-semibold tracking-wider text-[#7b7c83]">EXPLORE</p>
+        <p class="shrink-0 text-[11px] font-semibold tracking-wider text-neutral-500">EXPLORE</p>
       </div>
-      <ul class="mt-8 border-t border-[#dedee2]">
+      <ul class="mt-8 border-t border-neutral-200">
         {
           links.map((link) => (
-            <li class="border-b border-[#dedee2] bg-white">
+            <li class="border-b border-neutral-200 bg-white">
               <a href={link.href} class="group flex items-center gap-4 px-4 py-4 sm:gap-6 sm:px-6">
                 <span class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-6">
                   <span class="text-base font-bold text-ink-950 sm:w-56 sm:shrink-0">{link.title}</span>
-                  <span class="text-sm leading-[1.8] text-[#4f5057]">{link.text}</span>
+                  <span class="text-sm leading-[1.8] text-neutral-600">{link.text}</span>
                 </span>
                 <span class="shrink-0 text-xl text-ink-950 transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
               </a>

@@ -25,6 +25,8 @@ export interface LibraryItem {
   issues: string[];
   measures: string[];
   publishedAt: string;
+  /** Notionの「更新日」に入力された日付。空ならnull */
+  updatedDate: string | null;
   thumbnail: string | null;
   /** 一覧カードの画像に載せる文字（記事だけ。資料・未入力は空文字） */
   cardTitle: string;
@@ -79,6 +81,7 @@ function postToItem(post: Post): LibraryItem {
     issues: knownIssues(post.issues).map((i) => i.name),
     measures: knownMeasures(post.measures).map((m) => m.name),
     publishedAt: post.publishedAt,
+    updatedDate: post.updatedDate ?? null,
     thumbnail: post.thumbnail,
     cardTitle: post.cardTitle || "",
     cardSubtitle: post.cardSubtitle || "",
@@ -107,6 +110,7 @@ function resourceToItem(resource: Resource): LibraryItem {
     issues: knownIssues(resource.issues).map((i) => i.name),
     measures: knownMeasures(resource.measures).map((m) => m.name),
     publishedAt: resource.publishedAt,
+    updatedDate: resource.updatedDate ?? null,
     thumbnail: resource.thumbnail,
     cardTitle: "",
     cardSubtitle: "",
@@ -129,6 +133,35 @@ export function getLibraryItems(filter: LibraryFilter = "all"): LibraryItem[] {
   return [...posts, ...resources].sort(
     (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
   );
+}
+
+export interface NewsItem {
+  label: "新着" | "更新";
+  /** 新着は公開日、更新は更新日 */
+  date: string;
+  item: LibraryItem;
+}
+
+/**
+ * トップの「新着・更新」（2026-12-27）。新着（公開日の新しい順）を上、更新（更新日の新しい順）を下に並べる。
+ * - 更新に出すのは、Notionの「更新日」が入っていて、公開日より後の日付のものだけ
+ * - 新着に出したものは、更新には出さない
+ * - 更新が足りないときは、新着で埋める
+ */
+export function getNewsItems(newCount: number, updateCount: number): NewsItem[] {
+  const time = (iso: string) => new Date(iso).getTime();
+  const day = (iso: string) => new Date(time(iso) + 9 * 60 * 60 * 1000).toISOString().slice(0, 10); // 日本時間の日付
+  const items = getLibraryItems("all");
+  const updates = items
+    .slice(newCount)
+    .filter((i) => i.updatedDate && time(i.updatedDate) <= Date.now() && day(i.updatedDate) > day(i.publishedAt))
+    .sort((a, b) => time(b.updatedDate!) - time(a.updatedDate!))
+    .slice(0, updateCount);
+  const news = items.filter((i) => !updates.includes(i)).slice(0, newCount + updateCount - updates.length);
+  return [
+    ...news.map((item) => ({ label: "新着" as const, date: item.publishedAt, item })),
+    ...updates.map((item) => ({ label: "更新" as const, date: item.updatedDate!, item })),
+  ];
 }
 
 export function getLibraryCounts() {
