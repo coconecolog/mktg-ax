@@ -1,0 +1,110 @@
+---
+// 事例検索（2026-12-27〜 検討用サイト）。データは src/data/cases.ts
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import { CASES, INDUSTRIES, SIZES, DEALS } from "@/data/cases";
+import { ISSUES, MEASURES } from "@/data/taxonomy";
+
+const count = (fn: (c: (typeof CASES)[number]) => boolean) => CASES.filter(fn).length;
+const issues = ISSUES.map((i) => ({ name: i.name, n: count((c) => c.issues.includes(i.name)) }));
+const selects = [
+  { key: "industry", label: "業種", options: INDUSTRIES.map((v) => ({ v, n: count((c) => c.industry === v) })) },
+  { key: "size", label: "社員数", options: SIZES.map((v) => ({ v, n: count((c) => c.size === v) })) },
+  { key: "pref", label: "地域", options: [...new Set(CASES.map((c) => c.pref))].map((v) => ({ v, n: count((c) => c.pref === v) })) },
+  { key: "deal", label: "取引先", options: DEALS.map((v) => ({ v, n: count((c) => c.deal === v) })) },
+  { key: "measure", label: "施策", options: MEASURES.map((m) => ({ v: m.name, n: count((c) => c.measures.includes(m.name)) })) },
+];
+const chip = "rounded-full border border-neutral-200 bg-white px-4 py-2.5 text-xs font-bold text-neutral-600 transition-colors hover:border-umber aria-pressed:border-umber aria-pressed:bg-umber aria-pressed:text-white disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:hover:border-neutral-200";
+---
+
+<BaseLayout title="中小企業のマーケティング事例検索 | MeerKitLab" description="中小企業のマーケティング事例を、課題・業種・社員数から探せます。成果の数字と、自社でマネできるポイントをまとめています。" pagefindIgnore>
+  <Breadcrumb items={[{ name: "トップ", href: "/" }, { name: "事例検索", href: "/cases" }]} />
+  <div class="mx-auto max-w-6xl px-5 pb-20 pt-8" data-cases>
+    <h1 class="text-[2rem] font-bold leading-snug tracking-tight text-ink-950 md:text-4xl">事例検索</h1>
+    <p class="mt-3 text-neutral-600">自社に近い会社の取り組みから、マネできるポイントを探せます。</p>
+
+    <section class="mt-8 rounded-2xl border border-neutral-200 bg-white p-5 md:p-7" aria-label="絞り込み">
+      <h2 class="text-base font-bold text-ink-950">いまの課題</h2>
+      <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="課題で絞り込む">
+        <button type="button" data-issue="" aria-pressed="true" class={chip}>すべて（{CASES.length}）</button>
+        {issues.map((i) => <button type="button" data-issue={i.name} aria-pressed="false" disabled={i.n === 0} class={chip}>{i.name}（{i.n}）</button>)}
+      </div>
+      <div class="mt-6 grid grid-cols-2 gap-4 border-t border-neutral-200 pt-6 md:grid-cols-3 lg:grid-cols-5">
+        {selects.map((s) => (
+          <label class="block min-w-0 text-xs font-bold text-ink-950">
+            {s.label}
+            <select data-key={s.key} class="mt-1.5 h-11 w-full rounded-lg border border-neutral-300 bg-white px-2.5 text-sm font-normal">
+              <option value="">すべて</option>
+              {s.options.map((o) => <option value={o.v} disabled={o.n === 0}>{o.v}（{o.n}）</option>)}
+            </select>
+          </label>
+        ))}
+      </div>
+    </section>
+
+    <div class="mt-10 flex items-center justify-between gap-4">
+      <h2 class="text-2xl font-bold tracking-tight text-ink-950" aria-live="polite"><span data-count>{CASES.length}</span>件の事例</h2>
+      <button type="button" data-clear class="rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm font-bold text-ink-950 hover:border-umber">条件をクリア</button>
+    </div>
+    <p data-empty hidden class="mt-6 rounded-xl bg-neutral-100 px-6 py-12 text-center text-neutral-600">条件に合う事例はまだありません。条件を減らしてお試しください。</p>
+
+    <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {CASES.map((c) => (
+        <li data-row data-issues={c.issues.join("|")} data-industry={c.industry} data-size={c.size} data-pref={c.pref} data-deal={c.deal} data-measures={c.measures.join("|")}>
+          <a href={`/cases/${c.slug}`} class="group flex h-full flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white hover:border-umber">
+            <span class="block border-b border-neutral-200 bg-neutral-100 px-6 py-5">
+              <span class="block text-xs font-bold text-neutral-600">{c.highlight.label}</span>
+              <span class="mt-1 block whitespace-nowrap text-[2rem] font-bold leading-tight text-umber">{c.highlight.value}</span>
+              <span class="mt-1 block text-xs text-neutral-600">{c.highlight.note}</span>
+            </span>
+            <span class="flex flex-1 flex-col px-6 py-5">
+              <span class="card-title block text-[1.05rem] font-bold leading-relaxed text-ink-950">{c.title}</span>
+              <span class="mt-2 block text-sm text-ink-950">{c.name}</span>
+              <span class="mb-5 mt-3 flex flex-wrap gap-1.5">{[c.industry, c.size, c.pref, c.deal === "両方" ? "BtoB・BtoC" : c.deal].map((t) => <span class="rounded bg-neutral-100 px-2 py-0.5 text-xs font-bold text-neutral-600">{t}</span>)}</span>
+              <span class="mt-auto block border-t border-neutral-200 pt-4 text-sm">
+                <span class="block text-xs font-bold text-neutral-600">マネできるポイント</span>
+                <span class="mt-1 flex items-end justify-between gap-3 font-bold text-umber group-hover:underline">{c.tips[0].title}<span aria-hidden="true">→</span></span>
+              </span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</BaseLayout>
+
+<script>
+  // 絞り込み。選んだ条件はURLに残すので、事例ページから戻っても消えない
+  const root = document.querySelector<HTMLElement>("[data-cases]")!;
+  const rows = [...root.querySelectorAll<HTMLElement>("[data-row]")];
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-issue]")];
+  const selects = [...root.querySelectorAll<HTMLSelectElement>("[data-key]")];
+  let issue = "";
+  function apply() {
+    let n = 0;
+    rows.forEach((r) => {
+      const ok =
+        (!issue || r.dataset.issues!.split("|").includes(issue)) &&
+        selects.every((s) => !s.value || (s.dataset.key === "measure" ? r.dataset.measures!.split("|").includes(s.value) : r.dataset[s.dataset.key!] === s.value));
+      r.hidden = !ok;
+      if (ok) n++;
+    });
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.issue === issue)));
+    root.querySelector("[data-count]")!.textContent = String(n);
+    root.querySelector<HTMLElement>("[data-empty]")!.hidden = n > 0;
+    const q = new URLSearchParams();
+    if (issue) q.set("issue", issue);
+    selects.forEach((s) => s.value && q.set(s.dataset.key!, s.value));
+    history.replaceState(null, "", q.size ? `?${q}` : location.pathname);
+  }
+  const q = new URLSearchParams(location.search);
+  if (buttons.some((b) => b.dataset.issue === q.get("issue"))) issue = q.get("issue")!;
+  selects.forEach((s) => {
+    const v = q.get(s.dataset.key!) || "";
+    s.value = [...s.options].some((o) => o.value === v) ? v : "";
+    s.addEventListener("change", apply);
+  });
+  buttons.forEach((b) => b.addEventListener("click", () => { issue = b.dataset.issue || ""; apply(); }));
+  root.querySelector("[data-clear]")!.addEventListener("click", () => { issue = ""; selects.forEach((s) => (s.value = "")); apply(); });
+  apply();
+</script>

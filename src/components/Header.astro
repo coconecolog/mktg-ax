@@ -23,7 +23,7 @@ const isActive = (href: string) => currentPath === href || currentPath.startsWit
           </a>
         ))
       }
-      <a href="/tools" class="hidden rounded-lg bg-umber px-4 py-2.5 text-sm font-bold text-white hover:bg-umber-dark lg:block">無料ツールを試す</a>
+      <a href="/contact" class="rounded-lg bg-umber px-4 py-2.5 text-sm font-bold text-white hover:bg-umber-dark">お問い合わせ</a>
     </nav>
 
     <details class="relative md:hidden">
@@ -35,6 +35,7 @@ const isActive = (href: string) => currentPath === href || currentPath.startsWit
               <a href={link.href} class="block px-2 py-2.5 text-sm font-bold text-ink-950 hover:underline">{link.label}</a>
             ))
           }
+          <a href="/contact" class="mt-2 block rounded-lg bg-umber px-4 py-2.5 text-center text-sm font-bold text-white">お問い合わせ</a>
         </nav>
       </div>
     </details>
