@@ -1513,7 +1513,7 @@ const RESOURCE_PREVIEW_OUT_DIR = path.resolve(process.cwd(), "public/images/reso
  * @param {number[]} excerptPageNumbers 抜粋したいページ番号（1始まり）の配列
  */
 export async function generateResourcePreviewImages(fileUrl, idHint, excerptPageNumbers = []) {
-  const result = { thumbnail: null, coverImage: null, excerptImages: [] };
+  const result = { thumbnail: null, coverImage: null, excerptImages: [], ctaImage: null };
   if (!fileUrl || !fileUrl.toLowerCase().endsWith(".pdf")) return result;
 
   const pdfLocalPath = path.join(process.cwd(), "public", fileUrl.replace(/^\//, ""));
@@ -1555,6 +1555,23 @@ export async function generateResourcePreviewImages(fileUrl, idHint, excerptPage
     }
   } else {
     result.coverImage = result.thumbnail;
+  }
+
+  // 記事のCTA用の小さい画像（横640px・JPEG）。「抜粋ページ」の1つめ、指定が無ければ表紙を使う（2026-12-27〜）。
+  const ctaPrefix = path.join(RESOURCE_PREVIEW_OUT_DIR, `${idHint}-cta`);
+  for (const pageNumber of new Set([excerptPageNumbers[0] ?? 1, 1])) {
+    try {
+      await execFileAsync("pdftoppm", [
+        "-jpeg", "-jpegopt", "quality=80",
+        "-scale-to-x", "640", "-scale-to-y", "-1",
+        "-f", String(pageNumber), "-l", String(pageNumber),
+        "-singlefile", pdfLocalPath, ctaPrefix,
+      ]);
+      result.ctaImage = `/images/resources/${idHint}-cta.jpg`;
+      break;
+    } catch (err) {
+      console.warn(`  [notion] CTA用の画像の生成に失敗しました (${idHint}, ${pageNumber}ページ目): ${err.message}`);
+    }
   }
 
   return result;

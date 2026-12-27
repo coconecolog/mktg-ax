@@ -70,8 +70,6 @@ export interface Post {
   cardSubtitle?: string;
   /** 記事DB「結論」。1行目＝見出し、2行目以降＝箇条書き。未入力は空文字、古いキャッシュには無い */
   conclusion?: string;
-  /** 記事DB「CTAの表示」。「途中：資料」「途中：ツール」「最後：資料」「最後：ツール」。空なら途中に資料、最後に資料とツールを出す */
-  ctaPlaces?: string[];
   blocks: BlockNode[];
 }
 
@@ -227,6 +225,8 @@ export interface Resource {
   coverImage: string | null;
   /** 「抜粋ページ」で指定したページ番号を自動キャプチャした画像（指定順）。未指定なら空配列 */
   excerptImages: string[];
+  /** 記事のCTA用の小さい画像（横640px）。「抜粋ページ」の1つめ、無ければ表紙。PDFが無いときはnull（古いキャッシュではundefined） */
+  ctaImage?: string | null;
   /** 「トップ掲載」（数値）。1 = トップ02エリアの大きい枠、2・3 = 小さい枠。未設定ならnull（古いキャッシュではundefinedの場合あり） */
   homeOrder?: number | null;
   /** 「ファイル形式」（例: PDF・スプレッドシート/Excel）。トップの新着資料に表示。未設定なら空文字（古いキャッシュではundefined） */
