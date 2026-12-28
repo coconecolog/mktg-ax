@@ -1,0 +1,16 @@
+---
+// 事例ページの本文（段落とコールアウト）。コールアウトの見た目は記事（NotionBlocks.astro）と同じ
+import type { CaseBlock } from "@/data/cases";
+const { blocks } = Astro.props as { blocks: CaseBlock[] };
+---
+
+{blocks.map((b) =>
+  typeof b === "string" ? (
+    <p class="text-[1.05rem] leading-[1.9] text-ink-950" set:html={b} />
+  ) : (
+    <div class="rounded-xl bg-callout px-5 py-4 text-[1.05rem] leading-[1.9] text-ink-950">
+      {b.head && <p class="font-bold text-umber-dark" set:html={b.head} />}
+      {b.body.map((v, i) => <p class:list={[(b.head || i > 0) && "mt-1"]} set:html={v} />)}
+    </div>
+  )
+)}

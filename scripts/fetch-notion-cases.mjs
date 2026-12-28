@@ -9,7 +9,7 @@
 //
 // 本文の項目は、1行に1つを「｜」で区切って書く（例：ラベル｜見出し｜説明）。
 // ページの本文は「MeerKitLabの見解」の記事。見出し2＝記事のタイトル、段落＝リード文、見出し3＝章、その下の段落＝章の本文。
-// 太字は使える。ほかの種類のブロックは出さずに警告する。本文が空なら、マネできるポイントだけを出す。
+// 太字とコールアウトは使える（コールアウトは記事と同じ見た目。2行以上なら1行目が見出し）。ほかの種類のブロックは出さずに警告する。本文が空なら、マネできるポイントだけを出す。
 // 取得に失敗したときはビルドを止める。理由：事例が全部消えたサイトを出さず、前回の内容を残すため。
 // 必須の項目が空の事例は、その1社だけを飛ばす。
 
@@ -45,7 +45,25 @@ const cards = (page, name) => rows(page, name).map(([label = "", title = "", ...
 
 const escapeHtml = (v) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const toHtml = (richText = []) =>
-  richText.map((t) => (t.annotations?.bold ? `<strong>${escapeHtml(t.plain_text)}</strong>` : escapeHtml(t.plain_text))).join("").replaceAll("\n", "<br>");
+  richText
+    .map((t) => t.plain_text.split("\n").map((v) => (t.annotations?.bold && v ? `<strong>${escapeHtml(v)}</strong>` : escapeHtml(v))).join("<br>"))
+    .join("");
+
+/** コールアウト。1行目を見出し、残りを本文にする（1行だけなら本文）。中の段落・箇条書きも出す。空なら null */
+function toCallout(block, name) {
+  const lines = toHtml(block.callout.rich_text).split("<br>");
+  for (const child of block._children ?? []) {
+    const richText = child[child.type]?.rich_text;
+    if (!richText) {
+      console.warn(`::warning::事例「${name}」のコールアウトに、出せないブロックがあります：${child.type}`);
+      continue;
+    }
+    lines.push((child.type.endsWith("list_item") ? "・" : "") + toHtml(richText));
+  }
+  const filled = lines.filter((v) => v.replace(/<[^>]+>|・/g, "").trim());
+  if (filled.length === 0) return null;
+  return filled.length === 1 ? { head: "", body: filled } : { head: filled[0], body: filled.slice(1) };
+}
 
 /** ページの本文（ブロック）を記事の形にする。書かれていなければ null */
 export function toArticle(blocks, name = "") {
@@ -57,6 +75,9 @@ export function toArticle(blocks, name = "") {
     else if (block.type === "heading_3" && plain) article.sections.push({ heading: plain, paragraphs: [] });
     else if (block.type === "paragraph") {
       if (plain) (article.sections.at(-1)?.paragraphs ?? article.lead).push(toHtml(richText));
+    } else if (block.type === "callout") {
+      const callout = toCallout(block, name);
+      if (callout) (article.sections.at(-1)?.paragraphs ?? article.lead).push(callout);
     } else console.warn(`::warning::事例「${name}」の本文に、出せないブロックがあります：${block.type}`);
   }
   return article.sections.length > 0 ? article : null;
