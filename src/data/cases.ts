@@ -22,7 +22,10 @@ export interface CaseStudy {
   measures: string[];
   /** 1つめを、一覧カードの大きな数字に使う */
   results: { label: string; value: string; when: string }[];
+  /** マネできるポイント。記事があれば、各章の終わりに順番に出す */
   tips: CaseCard[];
+  /** MeerKitLabの見解（ページの本文）。lead と paragraphs はHTML（strong と br だけ） */
+  article?: { heading: string; lead: string[]; sections: { heading: string; paragraphs: string[] }[] } | null;
   before: CaseCard[];
   did: CaseCard[];
   after: CaseCard[];

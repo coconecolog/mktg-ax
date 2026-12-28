@@ -1,6 +1,6 @@
 ---
-// 事例ページ（2026-12-27〜 検討用サイト）。運営者の画像の構成。データはNotionの事例DB（src/data/cases.ts が読み込む）
-// 並び順：成果の数字 → マネできるポイント（いちばん目立たせる）→ 課題 → やったこと → 変化 → しくみ → 企業情報 → 出典
+// 事例ページ（2026-12-28 運営者がモックで決定。検討用サイト）。データはNotionの事例DB（src/data/cases.ts が読み込む）
+// 意見（MeerKitLabの見解）は上の記事だけ、会社の事実は下のカードだけに書いて分ける
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import { CASES, type CaseCard, type CaseStudy } from "@/data/cases";
@@ -17,59 +17,90 @@ const related = getLibraryItems()
   .filter((i) => overlap(i.measures) > 0)
   .sort((a, b) => overlap(b.measures) - overlap(a.measures))
   .slice(0, 3);
+// 時点がすべて同じなら、右端に1回だけ出す
+const sameWhen = c.results.every((r) => r.when === c.results[0].when) ? c.results[0].when : "";
+const ICON = {
+  tips: ["M4 4h16v4H4zM5 8v12h14V8M10 12h4", "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L21 21", "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"],
+  external: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6",
+};
 const sections: { no: string; en: string; heading: string; word: string; cards: CaseCard[] }[] = [
   { no: "01", en: "BEFORE", heading: "取り組む前の課題", word: "課題", cards: c.before },
   { no: "02", en: "ACTION", heading: "やったこと", word: "施策", cards: c.did },
   { no: "03", en: "AFTER", heading: "得られた変化", word: "変化", cards: c.after },
 ];
-const others = CASES.filter((x) => x.slug !== c.slug).slice(0, 2);
-const tag = "rounded bg-neutral-100 px-2.5 py-1 text-xs font-bold text-neutral-600";
+// カードのアイコン。ラベルの言葉で選び、当てはまらなければ吹き出しを出す
+const CARD_ICONS: [RegExp, string][] = [
+  [/価格|売上/, "M3 7l6 6 4-4 8 8M21 11v6h-6"],
+  [/開拓|営業|採用|新規顧客/, "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 20c1-4 4-5 8-5s7 1 8 5"],
+  [/Q&A|名刺|顧客情報|費用/, "M4 6c0-3 16-3 16 0v12c0 3-16 3-16 0zM4 6c0 3 16 3 16 0M4 12c0 3 16 3 16 0"],
+  [/検索|SEO/, "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L21 21"],
+  [/相談|信頼/, "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4"],
+  [/個人/, "M12 21v-8L5 6M12 13l7-7M5 11V6h5M14 6h5v5"],
+  [/問い合わせ|メール/, "M3 6h18v12H3zM3 7l9 6 9-6"],
+  [/商圏|認知|アクセス/, "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"],
+  [/受注/, "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6"],
+  [/サイト|ブログ|更新|技術|写真/, "M3 5h18v14H3zM3 9h18M7 13h6M7 16h4"],
+];
+const cardIcon = (label: string) => CARD_ICONS.find(([re]) => re.test(label))?.[1] ?? "M4 5h16v11H9l-5 4z";
+const official = c.profile.find((p) => p.href)?.href;
+const chars = c.article ? [...c.article.lead, ...c.article.sections.flatMap((s) => s.paragraphs)].join("").replace(/<[^>]+>/g, "").length : 0;
+const tags = [c.industry, c.size, c.pref, c.deal === "両方" ? "BtoB・BtoC" : c.deal];
+// 記事がある会社は章ごとに1つずつ、ない会社はまとめて「マネできるポイント」を出す（章より多い分は最後の章に出す）
+const all = c.tips.map((_, i) => i);
+const blocks = c.article
+  ? c.article.sections.map((s, i, list) => ({ ...s, tips: all.filter((n) => n === i || (i === list.length - 1 && n > i)) }))
+  : [{ heading: "", paragraphs: [] as string[], tips: all }];
 ---
 
 <BaseLayout title={`${c.title}（${c.name}） | MeerKitLab`} description={c.description || `${c.name}の事例。${c.tips.map((t) => t.title).join("、")}など、自社でマネできるポイントをまとめています。`}>
   <Breadcrumb narrow items={[{ name: "トップ", href: "/" }, { name: "事例検索", href: "/cases" }, { name: c.name, href: `/cases/${c.slug}` }]} />
   <article class="mx-auto max-w-[912px] px-5 pb-20 pt-7">
-    <header>
-      <p class="flex flex-wrap gap-2">{c.measures.map((m) => <span class={tag}>{m}</span>)}</p>
-      <h1 class="card-title mt-4 text-[1.7rem] font-bold leading-[1.45] tracking-tight text-ink-950 md:text-[2.1rem]">{c.title}</h1>
-      <p class="mt-5 flex flex-wrap items-center gap-2"><span class="mr-2 font-bold text-ink-950">{c.name}</span>{[c.industry, c.size, c.pref, c.deal === "両方" ? "BtoB・BtoC" : c.deal].map((t) => <span class="rounded-full border border-neutral-200 bg-white px-3 py-0.5 text-xs font-bold text-neutral-600">{t}</span>)}</p>
-      <dl class="mt-5 flex flex-wrap gap-x-9 gap-y-1.5 rounded-xl bg-neutral-100 px-5 py-3">
-        {c.results.map((r) => (
-          <div class="flex flex-wrap items-baseline gap-x-2">
-            <dt class="text-xs font-bold text-neutral-600">{r.label}</dt>
-            <dd class="whitespace-nowrap text-lg font-bold leading-snug text-umber">{r.value}{r.when && <span class="ml-1.5 text-xs font-normal text-neutral-600">{r.when}</span>}</dd>
-          </div>
-        ))}
-      </dl>
-    </header>
+    <h1 class="card-title text-[1.7rem] font-bold leading-[1.45] tracking-tight text-ink-950 md:text-[2.25rem]">{c.title}</h1>
+    <div class="mt-4 flex flex-wrap items-center gap-2">
+      <span class="mr-2 text-[0.95rem] font-bold text-ink-950">{c.name}</span>
+      {tags.map((t) => <span class="rounded bg-neutral-200/70 px-2.5 py-0.5 text-[0.8rem] font-bold text-neutral-600">{t}</span>)}
+      {official && <a href={official} class="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-bold text-ink-950 hover:border-umber sm:ml-auto">公式サイトを見る<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ICON.external} /></svg></a>}
+    </div>
+    <div class="mt-4 flex flex-wrap items-baseline gap-x-6 gap-y-1.5 rounded-xl bg-neutral-100 px-6 py-3.5">
+      {c.results.map((r) => <p class="whitespace-nowrap"><span class="mr-2 text-[0.8rem] font-bold text-neutral-600">{r.label}</span><span class="text-xl font-bold text-umber">{r.value}</span>{!sameWhen && r.when && <span class="ml-1.5 text-[0.8rem] text-neutral-600">{r.when}</span>}</p>)}
+      {sameWhen && <span class="ml-auto text-[0.8rem] text-neutral-600">{sameWhen}</span>}
+    </div>
 
-    <section class="mt-8 rounded-2xl bg-night p-5 sm:p-8" aria-labelledby="case-tips">
-      <h2 id="case-tips" class="flex items-center gap-3 text-2xl font-bold tracking-tight text-white md:text-[2rem]">
-        <svg class="h-7 w-7 shrink-0 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.200 1 2V16h5.200v-.2c0-.8.4-1.500 1-2A6 6 0 0 0 12 3z" /></svg>
-        マネできるポイント
-      </h2>
-      <ol class="mt-6 grid gap-4 md:grid-cols-3">
-        {c.tips.map((t, i) => (
-            <li class="flex flex-col rounded-xl border border-night-line bg-night-card p-5">
-              <p class="text-xs font-bold text-gold">STEP {i + 1}｜{t.label}</p>
-              <h3 class="card-title mt-2 text-lg font-bold leading-relaxed text-white">{t.title}</h3>
-              <p class="mt-2 text-sm leading-relaxed text-night-sub">{t.body}</p>
-            </li>
-        ))}
-      </ol>
+    <section class="mt-7 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-9" aria-labelledby="case-view">
+      <div class="border-b border-neutral-200 pb-5">
+        <p class="flex items-center justify-between gap-3 text-[0.8rem]"><span class="rounded bg-umber px-3 py-1 font-bold text-white">MeerKitLabの見解</span>{c.article && <span class="text-neutral-600">読了の目安：約{Math.max(1, Math.round(chars / 500))}分</span>}</p>
+        <h2 id="case-view" class="card-title mt-3 text-2xl font-bold leading-[1.45] tracking-tight text-ink-950 md:text-[1.85rem]">{c.article?.heading || "マネできるポイント"}</h2>
+      </div>
+      {c.article && c.article.lead.length > 0 && <div class="mt-8 space-y-4">{c.article.lead.map((p) => <p class="text-[1.05rem] leading-[1.9] text-ink-950" set:html={p} />)}</div>}
+      {blocks.map((b) => (
+        <div class="mt-9 space-y-4">
+          {b.heading && <h3 class="card-title text-xl font-bold leading-normal text-ink-950 md:text-[1.4rem]">{b.heading}</h3>}
+          {b.paragraphs.map((p) => <p class="text-[1.05rem] leading-[1.9] text-ink-950" set:html={p} />)}
+          {b.tips.map((i) => (
+            <div class="flex flex-col gap-3 rounded-xl bg-night px-5 py-5 sm:flex-row sm:items-center sm:gap-7 sm:px-6">
+              <p class="flex shrink-0 items-center gap-3.5 text-[0.8rem] font-bold leading-relaxed text-gold sm:w-[190px]">
+                <svg class="h-7 w-7 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ICON.tips[i % 3]} /></svg>
+                <span>マネできるポイント {String(i + 1).padStart(2, "0")}<br />{c.tips[i].label}</span>
+              </p>
+              <div><p class="card-title text-lg font-bold leading-relaxed text-white">{c.tips[i].title}</p><p class="mt-0.5 text-sm leading-relaxed text-neutral-300">{c.tips[i].body}</p></div>
+            </div>
+          ))}
+        </div>
+      ))}
+      <p class="mt-9 border-t border-neutral-200 pt-5 text-[0.95rem] leading-relaxed text-neutral-600">ここまではMeerKitLabの見解です。ここからは、{c.name.replace("株式会社", "")}が実際に取り組んだことを、出典をもとに整理します。</p>
     </section>
 
-    {sections.map((s) => (
-      <section class="mt-14" aria-labelledby={`case-${s.no}`}>
+    {sections.filter((s) => s.cards.length > 0).map((s) => (
+      <section class="mt-11" aria-labelledby={`case-${s.no}`}>
         <div class="flex flex-wrap items-center gap-3 border-b border-neutral-200 pb-3">
-          <span class="rounded bg-callout px-2.5 py-1 text-xs font-bold text-umber" aria-hidden="true">{s.no}｜{s.en}</span>
-          <h2 id={`case-${s.no}`} class="text-2xl font-bold tracking-tight text-ink-950 md:text-[1.75rem]">{s.heading}</h2>
+          <span class="rounded bg-callout px-3 py-1 text-[0.8rem] font-bold text-umber-dark" aria-hidden="true">{s.no}｜{s.en}</span>
+          <h2 id={`case-${s.no}`} class="text-2xl font-bold tracking-tight text-ink-950 md:text-[1.7rem]">{s.heading}</h2>
         </div>
         <ul class:list={["mt-5 grid gap-4", s.cards.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"]}>
           {s.cards.map((x, i) => (
             <li class="rounded-xl border border-neutral-200 bg-white p-5">
-              <p class="text-xs font-bold text-umber">{s.word} {String(i + 1).padStart(2, "0")}｜{x.label}</p>
-              <h3 class="card-title mt-2 text-[1.05rem] font-bold leading-relaxed text-ink-950">{x.title}</h3>
+              <p class="flex items-center justify-between gap-2 text-[0.8rem] font-bold text-umber">{s.word} {String(i + 1).padStart(2, "0")}｜{x.label}<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={cardIcon(x.label)} /></svg></p>
+              <h3 class="card-title mt-2 text-[1.1rem] font-bold leading-normal text-ink-950">{x.title}</h3>
               <p class="mt-1.5 text-sm leading-relaxed text-neutral-600">{x.body}</p>
             </li>
           ))}
@@ -78,52 +109,48 @@ const tag = "rounded bg-neutral-100 px-2.5 py-1 text-xs font-bold text-neutral-6
     ))}
 
     {c.flow.length > 0 && (
-      <section class="mt-14 rounded-2xl border border-neutral-200 bg-neutral-100 p-5 sm:p-8" aria-labelledby="case-flow">
-        <h2 id="case-flow" class="text-2xl font-bold tracking-tight text-ink-950">実現したしくみ</h2>
-        <ol class="mt-6 flex flex-col gap-7 md:flex-row md:gap-8">
-          {c.flow.map((f, i) => (
-            <li class="relative flex-1 rounded-xl border border-neutral-200 bg-white px-3 py-5 text-center">
-              <span class="mx-auto flex h-8 w-8 items-center justify-center rounded-full bg-umber text-sm font-bold text-white">{i + 1}</span>
-              <span class="mt-3 block font-bold text-ink-950">{f.title}</span>
-              <span class="mt-1 block text-xs text-neutral-600">{f.note}</span>
-              {i < c.flow.length - 1 && <svg class="absolute -bottom-6 left-1/2 h-5 w-5 -translate-x-1/2 rotate-90 text-umber md:-right-[1.65rem] md:bottom-auto md:left-auto md:top-1/2 md:-translate-y-1/2 md:translate-x-0 md:rotate-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg>}
-            </li>
-          ))}
-        </ol>
-      </section>
+    <section class="mt-11 rounded-2xl bg-umber p-5 text-white sm:p-7" aria-labelledby="case-flow">
+      <h2 id="case-flow" class="text-2xl font-bold tracking-tight md:text-[1.7rem]">実現したしくみ</h2>
+      <ol class="mt-5 grid gap-3.5 sm:grid-cols-2 md:grid-cols-4">
+        {c.flow.map((f, i) => (
+          <li class="rounded-xl bg-umber-dark p-4">
+            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gold text-sm font-bold text-ink-950">{i + 1}</span>
+            <span class="mt-2.5 block font-bold">{f.title}</span>
+            <span class="block text-sm text-callout">{f.note}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
     )}
 
-    <section class="mt-8 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-8" aria-labelledby="case-profile">
-      <h2 id="case-profile" class="text-xl font-bold tracking-tight text-ink-950">会社の情報</h2>
-      <dl class="mt-3 grid gap-x-8 sm:grid-cols-2">
-        {c.profile.map((p) => (
-          <div class="border-t border-neutral-200 py-3"><dt class="text-xs font-bold text-neutral-600">{p.label}</dt><dd class="mt-0.5 break-words text-ink-950">{p.href ? <a href={p.href} class="font-bold text-umber underline underline-offset-2">{p.value}</a> : p.value}</dd></div>
-        ))}
-      </dl>
-      <h2 class="mt-8 text-xl font-bold tracking-tight text-ink-950">出典</h2>
-      <ul class="mt-3">
-        {c.sources.map((s) => <li class="border-t border-neutral-200 py-3"><a href={s.href} class="font-bold text-umber underline underline-offset-2">{s.label}</a><span class="mt-0.5 block text-sm text-neutral-600">{s.note}</span></li>)}
-      </ul>
-      <p class="flex flex-wrap justify-between gap-2 border-t border-neutral-200 pt-4 text-sm text-neutral-600"><span>最終確認日：{c.checkedAt}</span><a href="/contact" class="underline underline-offset-2">掲載内容の修正・削除を依頼する</a></p>
-    </section>
+    <div class="mt-11 grid gap-5 md:grid-cols-2">
+      <section class="rounded-xl border border-neutral-200 bg-white p-6" aria-labelledby="case-profile">
+        <h2 id="case-profile" class="text-xl font-bold text-ink-950">会社の情報</h2>
+        <dl class="mt-3 grid grid-cols-[5.5rem_1fr] gap-x-3 gap-y-2 text-[0.95rem] leading-relaxed">
+          {c.profile.filter((p) => !p.href).map((p) => <Fragment><dt class="font-bold text-ink-950">{p.label}</dt><dd class="text-ink-950">{p.value}</dd></Fragment>)}
+        </dl>
+      </section>
+      <section class="rounded-xl border border-neutral-200 bg-white p-6" aria-labelledby="case-source">
+        <h2 id="case-source" class="text-xl font-bold text-ink-950">出典</h2>
+        <ol class="mt-3 space-y-2 text-[0.95rem] leading-relaxed">
+          {c.sources.map((s, i) => <li>［{i + 1}］<a href={s.href} class="text-umber underline underline-offset-2">{s.label}</a><span class="block pl-9 text-[0.8rem] text-neutral-600">{s.note}</span></li>)}
+        </ol>
+        <p class="mt-4 flex flex-wrap justify-between gap-2 text-[0.8rem] text-neutral-600"><span>最終確認日：{c.checkedAt}</span><a href="/contact" class="underline underline-offset-2">掲載内容の修正・削除を依頼する</a></p>
+      </section>
+    </div>
 
     {related.length > 0 && (
-      <section class="mt-8 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-8" aria-labelledby="case-related">
-        <h2 id="case-related" class="text-xl font-bold tracking-tight text-ink-950">関連する記事・資料</h2>
+      <section class="mt-5 rounded-xl border border-neutral-200 bg-white p-6" aria-labelledby="case-related">
+        <h2 id="case-related" class="text-xl font-bold text-ink-950">関連する記事・資料</h2>
         <ul class="mt-3">
           {related.map((r) => <li class="border-t border-neutral-200 py-3"><span class="block text-xs font-bold text-neutral-600">{r.kind === "post" ? "記事" : "無料資料"}</span><a href={r.href} class="mt-0.5 block font-bold text-umber underline underline-offset-2">{r.title}</a></li>)}
         </ul>
       </section>
     )}
 
-    <section class="mt-8 rounded-2xl bg-night p-5 sm:p-8" aria-labelledby="case-others">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <h2 id="case-others" class="text-xl font-bold tracking-tight text-white md:text-2xl">{others.length > 0 ? "ほかの会社の事例" : "事例をさがす"}</h2>
-        <a href="/cases" class="rounded-lg bg-bronze px-5 py-3 text-sm font-bold text-black hover:bg-gold">事例検索にもどる<span aria-hidden="true" class="ml-1.5">→</span></a>
-      </div>
-      {others.length > 0 && <ul class="mt-5 grid gap-4 md:grid-cols-2">
-        {others.map((o) => <li><a href={`/cases/${o.slug}`} class="flex h-full flex-col rounded-xl border border-night-line bg-night-card p-5 hover:border-gold"><span class="text-xs text-night-sub">{o.name}｜{o.size}</span><span class="card-title mt-1 font-bold leading-relaxed text-white">{o.title}</span></a></li>)}
-      </ul>}
+    <section class="mt-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-night px-6 py-6 sm:px-7">
+      <h2 class="card-title text-xl font-bold leading-normal text-white">業種や社員数の近い会社の事例も探せます</h2>
+      <a href="/cases" class="rounded-lg bg-bronze px-5 py-3 text-sm font-bold text-black hover:bg-gold">事例検索にもどる<span aria-hidden="true" class="ml-1.5">→</span></a>
     </section>
   </article>
 </BaseLayout>

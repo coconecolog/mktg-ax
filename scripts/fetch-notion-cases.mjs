@@ -8,12 +8,14 @@
 //   検討用サイト（DEMO_ONLY=1）＝「照合済み」と「公開」／本番＝「公開」だけ
 //
 // 本文の項目は、1行に1つを「｜」で区切って書く（例：ラベル｜見出し｜説明）。
+// ページの本文は「MeerKitLabの見解」の記事。見出し2＝記事のタイトル、段落＝リード文、見出し3＝章、その下の段落＝章の本文。
+// 太字は使える。ほかの種類のブロックは出さずに警告する。本文が空なら、マネできるポイントだけを出す。
 // 取得に失敗したときはビルドを止める。理由：事例が全部消えたサイトを出さず、前回の内容を残すため。
 // 必須の項目が空の事例は、その1社だけを飛ばす。
 
 import fs from "node:fs/promises";
 import path from "node:path";
-import { resolveDataSourceId, queryAllPages } from "./lib/notion-client.mjs";
+import { resolveDataSourceId, queryAllPages, fetchBlockChildrenRecursive } from "./lib/notion-client.mjs";
 import {
   getTitleText,
   getRichTextPlain,
@@ -40,6 +42,25 @@ function rows(page, name) {
     .map((line) => line.split(/[｜|]/).map((v) => v.trim()));
 }
 const cards = (page, name) => rows(page, name).map(([label = "", title = "", ...body]) => ({ label, title, body: body.join("｜") }));
+
+const escapeHtml = (v) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const toHtml = (richText = []) =>
+  richText.map((t) => (t.annotations?.bold ? `<strong>${escapeHtml(t.plain_text)}</strong>` : escapeHtml(t.plain_text))).join("").replaceAll("\n", "<br>");
+
+/** ページの本文（ブロック）を記事の形にする。書かれていなければ null */
+export function toArticle(blocks, name = "") {
+  const article = { heading: "", lead: [], sections: [] };
+  for (const block of blocks) {
+    const richText = block[block.type]?.rich_text;
+    const plain = (richText ?? []).map((t) => t.plain_text).join("").trim();
+    if (block.type === "heading_2" && plain) article.heading ||= plain;
+    else if (block.type === "heading_3" && plain) article.sections.push({ heading: plain, paragraphs: [] });
+    else if (block.type === "paragraph") {
+      if (plain) (article.sections.at(-1)?.paragraphs ?? article.lead).push(toHtml(richText));
+    } else console.warn(`::warning::事例「${name}」の本文に、出せないブロックがあります：${block.type}`);
+  }
+  return article.sections.length > 0 ? article : null;
+}
 
 function toCase(page) {
   const text = (name) => getRichTextPlain(page, name).trim();
@@ -113,6 +134,7 @@ async function main() {
       console.warn(`::warning::事例「${c.name}」を飛ばしました。スラッグ「${c.slug}」がほかの事例と重なっています`);
       continue;
     }
+    c.article = toArticle(await fetchBlockChildrenRecursive(token, page.id), c.name);
     cases.push(c);
   }
   // 公開日の新しい順。公開日が空のものは後ろ
@@ -123,7 +145,7 @@ async function main() {
   console.log(`[fetch-notion-cases] 完了: ${pages.length}件中 ${cases.length}件を .notion-cache/cases.json に書き出しました。`);
 }
 
-main().catch((err) => {
+if (process.argv[1]?.endsWith("fetch-notion-cases.mjs")) main().catch((err) => {
   console.error("\n[fetch-notion-cases] 事例DBの取得に失敗しました:");
   console.error(err?.message || err);
   if (err?.status === 404) console.error("事例DBが、サイト用のNotion連携（インテグレーション）に共有されているか確認してください。");
