@@ -5,19 +5,45 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import CaseBody from "@/components/CaseBody.astro";
 import { CASES, type CaseBlock, type CaseCard, type CaseStudy } from "@/data/cases";
-import { getLibraryItems } from "@/lib/library";
+import { getLibraryItems, type LibraryItem } from "@/lib/library";
 
 export function getStaticPaths() {
   return CASES.map((c) => ({ params: { slug: c.slug }, props: { c } }));
 }
 const { c } = Astro.props as { c: CaseStudy };
 
-// 関連する記事・資料：同じ「施策」のものを3件まで自動で出す。重なる施策が多い順、同じなら新しい順。なければ枠ごと出さない
+// 関連する記事・資料：事例DBの「CTA1」〜「CTA3」に入れたものを、その順に出す。
+// 3つとも空（または、どれも見つからない）なら、同じ「施策」のものを3件まで自動で出す。重なる施策が多い順、同じなら新しい順。なければ枠ごと出さない
+const items = getLibraryItems();
+/** サイトのURL（/lab/…）か、NotionのページのURLから、記事・資料を引く */
+function findByUrl(value: string): LibraryItem | undefined {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return undefined;
+  }
+  if (/(^|\.)notion\.(so|com|site)$/.test(url.hostname)) {
+    // DBを開いたままコピーしたURLは、?p= にページのIDが入る
+    const id = (url.searchParams.get("p") || url.pathname).replaceAll("-", "").match(/[0-9a-f]{32}$/i)?.[0].toLowerCase();
+    return items.find((i) => i.id.replaceAll("-", "").toLowerCase() === id);
+  }
+  const path = decodeURI(url.pathname).replace(/\/$/, "");
+  return items.find((i) => i.href === path);
+}
+const picked: LibraryItem[] = [];
+for (const url of c.ctas ?? []) {
+  const item = findByUrl(url);
+  if (!item) console.warn(`::warning::事例「${c.name}」のCTAに、サイトに出ていない記事・資料があります：${url}`);
+  else if (!picked.includes(item)) picked.push(item);
+}
 const overlap = (measures: string[]) => measures.filter((m) => c.measures.includes(m)).length;
-const related = getLibraryItems()
-  .filter((i) => overlap(i.measures) > 0)
-  .sort((a, b) => overlap(b.measures) - overlap(a.measures))
-  .slice(0, 3);
+const related = picked.length > 0
+  ? picked
+  : items
+      .filter((i) => overlap(i.measures) > 0)
+      .sort((a, b) => overlap(b.measures) - overlap(a.measures))
+      .slice(0, 3);
 // 時点がすべて同じなら、右端に1回だけ出す
 const sameWhen = c.results.every((r) => r.when === c.results[0].when) ? c.results[0].when : "";
 const ICON = {
