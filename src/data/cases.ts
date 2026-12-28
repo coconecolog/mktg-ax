@@ -9,6 +9,8 @@ export const SIZES = ["〜20名", "21〜50名", "51〜100名", "101〜300名", "
 export const DEALS = ["BtoB", "BtoC", "両方"];
 
 export interface CaseCard { label: string; title: string; body: string }
+/** 本文の1かたまり。文字列は段落、head・body はコールアウト（どちらもHTML。strong と br だけ） */
+export type CaseBlock = string | { head: string; body: string[] };
 export interface CaseStudy {
   slug: string;
   title: string;
@@ -24,8 +26,8 @@ export interface CaseStudy {
   results: { label: string; value: string; when: string }[];
   /** マネできるポイント。記事があれば、各章の終わりに順番に出す */
   tips: CaseCard[];
-  /** MeerKitLabの見解（ページの本文）。lead と paragraphs はHTML（strong と br だけ） */
-  article?: { heading: string; lead: string[]; sections: { heading: string; paragraphs: string[] }[] } | null;
+  /** MeerKitLabの見解（ページの本文）。段落とコールアウトを書かれた順に持つ */
+  article?: { heading: string; lead: CaseBlock[]; sections: { heading: string; paragraphs: CaseBlock[] }[] } | null;
   before: CaseCard[];
   did: CaseCard[];
   after: CaseCard[];

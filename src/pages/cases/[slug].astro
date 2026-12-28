@@ -3,7 +3,8 @@
 // 意見（MeerKitLabの見解）は上の記事だけ、会社の事実は下のカードだけに書いて分ける
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
-import { CASES, type CaseCard, type CaseStudy } from "@/data/cases";
+import CaseBody from "@/components/CaseBody.astro";
+import { CASES, type CaseBlock, type CaseCard, type CaseStudy } from "@/data/cases";
 import { getLibraryItems } from "@/lib/library";
 
 export function getStaticPaths() {
@@ -45,7 +46,7 @@ const CARD_ICONS: [RegExp, string][] = [
 ];
 const cardIcon = (label: string) => CARD_ICONS.find(([re]) => re.test(label))?.[1] ?? "M4 5h16v11H9l-5 4z";
 const official = c.profile.find((p) => p.href)?.href;
-const chars = c.article ? [...c.article.lead, ...c.article.sections.flatMap((s) => s.paragraphs)].join("").replace(/<[^>]+>/g, "").length : 0;
+const chars = c.article ? [...c.article.lead, ...c.article.sections.flatMap((s) => s.paragraphs)].map((b) => (typeof b === "string" ? b : b.head + b.body.join(""))).join("").replace(/<[^>]+>/g, "").length : 0;
 // 企業プロフィール。短い項目から3列に並べ、事業内容は最後（長いときは横いっぱい）に出す
 const facts: { label: string; value: string; href?: string }[] = [
   { label: "社名", value: c.name },
@@ -60,7 +61,7 @@ const tags = [c.industry, c.size, c.pref, c.deal === "両方" ? "BtoB・BtoC" : 
 const all = c.tips.map((_, i) => i);
 const blocks = c.article
   ? c.article.sections.map((s, i, list) => ({ ...s, tips: all.filter((n) => n === i || (i === list.length - 1 && n > i)) }))
-  : [{ heading: "", paragraphs: [] as string[], tips: all }];
+  : [{ heading: "", paragraphs: [] as CaseBlock[], tips: all }];
 ---
 
 <BaseLayout title={`${c.title}（${c.name}） | MeerKitLab`} description={c.description || `${c.name}の事例。${c.tips.map((t) => t.title).join("、")}など、自社でマネできるポイントをまとめています。`}>
@@ -82,11 +83,11 @@ const blocks = c.article
         <p class="flex items-center justify-between gap-3 text-[0.8rem]"><span class="rounded bg-umber px-3 py-1 font-bold text-white">MeerKitLabの見解</span>{c.article && <span class="text-neutral-600">読了の目安：約{Math.max(1, Math.round(chars / 500))}分</span>}</p>
         <h2 id="case-view" class="card-title mt-3 text-2xl font-bold leading-[1.45] tracking-tight text-ink-950 md:text-[1.85rem]">{c.article?.heading || "マネできるポイント"}</h2>
       </div>
-      {c.article && c.article.lead.length > 0 && <div class="mt-8 space-y-4">{c.article.lead.map((p) => <p class="text-[1.05rem] leading-[1.9] text-ink-950" set:html={p} />)}</div>}
+      {c.article && c.article.lead.length > 0 && <div class="mt-8 space-y-4"><CaseBody blocks={c.article.lead} /></div>}
       {blocks.map((b) => (
         <div class="mt-9 space-y-4">
           {b.heading && <h3 class="card-title text-xl font-bold leading-normal text-ink-950 md:text-[1.4rem]">{b.heading}</h3>}
-          {b.paragraphs.map((p) => <p class="text-[1.05rem] leading-[1.9] text-ink-950" set:html={p} />)}
+          <CaseBody blocks={b.paragraphs} />
           {b.tips.map((i) => (
             <div class="flex flex-col gap-3 rounded-xl bg-night px-5 py-5 sm:flex-row sm:items-center sm:gap-7 sm:px-6">
               <p class="flex shrink-0 items-center gap-3.5 text-[0.8rem] font-bold leading-relaxed text-gold sm:w-[190px]">
