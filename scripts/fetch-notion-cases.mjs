@@ -127,7 +127,7 @@ function toCase(page) {
     checkedAt: (getDateISO(page, "最終確認日") || "").slice(0, 10).replaceAll("-", "."),
   };
   // カードは1項目4枚まで
-  for (const [name, key] of [["取り組む前の課題", "before"], ["やったこと", "did"], ["得られた変化", "after"], ["実現したしくみ", "flow"]]) {
+  for (const [name, key] of [["成果", "results"], ["取り組む前の課題", "before"], ["やったこと", "did"], ["得られた変化", "after"], ["実現したしくみ", "flow"]]) {
     if (c[key].length > 4) console.warn(`::warning::事例「${c.name}」の「${name}」は${c[key].length}行あります。先の4行だけを出します`);
     c[key] = c[key].slice(0, 4);
   }
