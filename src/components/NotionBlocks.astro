@@ -6,6 +6,7 @@ import RichText from "./RichText.astro";
 import NotionBlocksSelf from "./NotionBlocks.astro";
 import { SITE_URL } from "@/consts";
 import { isExternalHref } from "@/lib/externalLink";
+import { splitFirstLine } from "@/lib/richTextLines";
 import { citeId, collectCites, sourceNumber } from "@/lib/cite";
 
 interface Props {
@@ -47,18 +48,6 @@ function splitPointCallout(items: RichTextItem[] | undefined): RichTextItem[] | 
     remove = 0;
   }
   return rest;
-}
-
-// コールアウトの1行目と、2行目以降に分ける（書式は残す）
-function splitFirstLine(items: RichTextItem[]): { head: RichTextItem[]; rest: RichTextItem[] } {
-  const i = items.findIndex((r) => r.text.includes("\n"));
-  if (i < 0) return { head: items, rest: [] };
-  const at = items[i].text.indexOf("\n");
-  const cut = (text: string) => ({ ...items[i], text });
-  return {
-    head: [...items.slice(0, i), cut(items[i].text.slice(0, at))].filter((r) => r.text),
-    rest: [cut(items[i].text.slice(at + 1).replace(/^\n+/, "")), ...items.slice(i + 1)].filter((r) => r.text),
-  };
 }
 
 type ListKind = "bulleted" | "numbered" | "todo";
@@ -226,9 +215,7 @@ const groups = groupBlocks(blocks);
       case "code":
         return (
           <div>
-            <pre>
-              <code>{(block.richText || []).map((r) => r.text).join("")}</code>
-            </pre>
+            <pre><code>{(block.richText || []).map((r) => r.text).join("")}</code></pre>
             {block.language && (
               <p class="mt-1 text-right text-xs text-neutral-400">{block.language}</p>
             )}

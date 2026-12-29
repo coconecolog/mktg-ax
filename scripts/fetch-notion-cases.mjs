@@ -9,9 +9,10 @@
 //
 // 会社の事実と、検索・一覧に使うものは項目に、編集部が書く文章はページの本文に書く（2026-12-29 運営者決定）。
 // 向いている会社・取り組む前の課題・やったことは、1行に1文。成果は1行に1つ、「項目｜数字｜いつの数字か｜補足」（補足は省略できる）。
-// ページの本文は「編集部の見解」の記事。見出し2＝記事のタイトル、段落＝リード文、見出し3＝章（01、02の番号は自動。手で付けた番号は外す）、その下＝章の本文。
-// 番号付きリスト＝施策の枠（1行目が見出し、2行目から説明）。コールアウト＝記事と同じ見た目（2行以上なら1行目が見出し）。見出しに「落とし穴」を含む章のコールアウトは、注意の枠になる。
-// ほかの種類のブロックは出さずに警告する。本文が空なら、編集部の見解は枠ごと出さない。
+// ページの本文は「編集部の見解」の記事。最初の見出し2＝記事のタイトル、その下＝リード文、見出し3＝章（01、02の番号は自動。手で付けた番号は外す）、2つめからの見出し2＝番号なしの章。
+// 本文のブロックは、記事で出せるものをすべて出す（変換は lib/transform.mjs、見た目は NotionBlocks.astro を記事と共有。2026-12-29 運営者決定）。
+// 事例だけの見た目：番号付きリスト＝施策の枠（1行目が見出し、2行目から説明）。見出しに「落とし穴」を含む章のコールアウト＝注意の枠。
+// 本文が空なら、編集部の見解は枠ごと出さない。
 // 取得に失敗したときはビルドを止める。理由：事例が全部消えたサイトを出さず、前回の内容を残すため。
 // 必須の項目が空の事例は、その1社だけを飛ばす。
 
@@ -26,6 +27,9 @@ import {
   getDateISO,
   isScheduledForFuture,
   resolveSlug,
+  makeAnchorFactory,
+  transformBlocks,
+  buildNotionLinkMap,
 } from "./lib/transform.mjs";
 
 const DEFAULT_CASES_DATABASE_ID = "44316da1dade81e6a01edbfaa509f6e0";
@@ -57,53 +61,36 @@ export function splitChange(v) {
   return m ? [splitValue(m[1]), splitValue(m[2])] : null;
 }
 
-const escapeHtml = (v) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const toHtml = (richText = []) =>
-  richText
-    .map((t) => t.plain_text.split("\n").map((v) => (t.annotations?.bold && v ? `<strong>${escapeHtml(v)}</strong>` : escapeHtml(v))).join("<br>"))
-    .join("");
+const plainOf = (node) => (node.richText ?? []).map((t) => t.text).join("").trim();
 
-/** コールアウト。1行目を見出し、残りを本文にする（1行だけなら本文）。中の段落・箇条書きも出す。空なら null */
-function toCallout(block, name) {
-  const lines = toHtml(block.callout.rich_text).split("<br>");
-  for (const child of block._children ?? []) {
-    const richText = child[child.type]?.rich_text;
-    if (!richText) {
-      console.warn(`::warning::事例「${name}」のコールアウトに、出せないブロックがあります：${child.type}`);
-      continue;
-    }
-    lines.push((child.type.endsWith("list_item") ? "・" : "") + toHtml(richText));
-  }
-  const filled = lines.filter((v) => v.replace(/<[^>]+>|・/g, "").trim());
-  if (filled.length === 0) return null;
-  return filled.length === 1 ? { head: "", body: filled } : { head: filled[0], body: filled.slice(1) };
-}
-
-/** 番号付きリストの1項目。1行目が見出し、残りの行と中の段落が説明 */
-function toStep(block) {
-  const [title, ...body] = toHtml(block.numbered_list_item.rich_text).split("<br>");
-  for (const child of block._children ?? []) body.push(toHtml(child[child.type]?.rich_text));
-  return { title: title.replace(/<[^>]+>/g, "").trim(), body: body.filter((v) => v.replace(/<[^>]+>/g, "").trim()) };
-}
-
-/** ページの本文（ブロック）を記事の形にする。書かれていなければ null */
-export function toArticle(blocks, name = "") {
+/** ページの本文を記事の形にする。ブロックの変換は記事（transformBlocks）と同じ。書かれていなければ null */
+export async function toArticle(rawBlocks, name = "", idHint = "case", linkMap) {
   const article = { heading: "", lead: [], sections: [] };
-  for (const block of blocks) {
-    const richText = block[block.type]?.rich_text;
-    const plain = (richText ?? []).map((t) => t.plain_text).join("").trim();
-    if (block.type === "heading_2" && plain) article.heading ||= plain;
-    else if (block.type === "heading_3" && plain) article.sections.push({ heading: plain.replace(/^\d+\s*[.．、]\s*/, "").replace(/。$/, ""), paragraphs: [] });
-    else if (block.type === "paragraph") {
-      if (plain) (article.sections.at(-1)?.paragraphs ?? article.lead).push(toHtml(richText));
-    } else if (block.type === "numbered_list_item") {
-      const target = article.sections.at(-1)?.paragraphs ?? article.lead;
-      const last = target.at(-1);
-      if (plain) last?.steps ? last.steps.push(toStep(block)) : target.push({ steps: [toStep(block)] });
-    } else if (block.type === "callout") {
-      const callout = toCallout(block, name);
-      if (callout) (article.sections.at(-1)?.paragraphs ?? article.lead).push(callout);
-    } else console.warn(`::warning::事例「${name}」の本文に、出せないブロックがあります：${block.type}`);
+  const makeAnchor = makeAnchorFactory();
+  const add = (nodes) => {
+    for (const node of nodes) {
+      const plain = plainOf(node);
+      const level = Number(node.type.match(/^heading_([123])$/)?.[1] ?? 0);
+      if (level > 0) {
+        // 最初の見出し2＝記事のタイトル。2つめからの見出し2（と見出し1）は番号なし、見出し3は番号つきの章
+        if (plain && level < 3 && !article.heading) article.heading = plain;
+        else if (plain) article.sections.push({ level: level < 3 ? 2 : 3, heading: plain.replace(/^\d+\s*[.．、]\s*/, "").replace(/。$/, ""), blocks: [] });
+        add(node.children ?? []);
+        continue;
+      }
+      const target = article.sections.at(-1)?.blocks ?? article.lead;
+      // 空の行・空のコールアウトは出さない
+      if (["paragraph", "callout"].includes(node.type) && !plain && !node.children?.length) continue;
+      if (node.type === "paragraph") {
+        if (plain) target.push({ ...node, children: [] });
+        add(node.children ?? []);
+      } else target.push(node);
+    }
+  };
+  for (const block of rawBlocks) {
+    const nodes = await transformBlocks([block], makeAnchor, idHint, linkMap);
+    if (nodes.length === 0 && block.type !== "table_of_contents") console.warn(`::warning::事例「${name}」の本文に、記事でも出せないブロックがあります：${block.type}`);
+    add(nodes);
   }
   return article.sections.length > 0 || article.lead.length > 0 ? article : null;
 }
@@ -176,6 +163,7 @@ async function main() {
   const pages = await queryAllPages(token, dataSourceId);
 
   const cases = [];
+  const pageIds = new Map();
   for (const page of pages) {
     if (!VISIBLE.includes(getSelectName(page, "ステータス"))) continue;
     if (!DEMO_ONLY && isScheduledForFuture(page, "公開日")) continue;
@@ -188,9 +176,13 @@ async function main() {
       console.warn(`::warning::事例「${c.name}」を飛ばしました。スラッグ「${c.slug}」がほかの事例と重なっています`);
       continue;
     }
-    c.article = toArticle(await fetchBlockChildrenRecursive(token, page.id), c.name);
+    pageIds.set(c, page.id);
     cases.push(c);
   }
+  // 本文の「@」で選んだページを、サイト内のURLにする（記事・資料に、事例も足す）
+  const linkMap = await buildNotionLinkMap(token);
+  for (const [c, id] of pageIds) linkMap.set(id, `/cases/${c.slug}`);
+  for (const [c, id] of pageIds) c.article = await toArticle(await fetchBlockChildrenRecursive(token, id), c.name, id, linkMap);
   // 公開日の新しい順。公開日が空のものは後ろ
   cases.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 
