@@ -32,8 +32,16 @@ const related = picked.length > 0
       .slice(0, 3);
 // 1件だけのときは横長のカードにし、右にボタンを置く
 const single = related.length === 1;
-// 時点がすべて同じなら、右端に1回だけ出す
-const sameWhen = c.results.every((r) => r.when === c.results[0].when) ? c.results[0].when : "";
+// 成果の時点は、右下に1つにまとめて出す。（）の前の時期が同じなら、いちばん多い書き方を1回だけ。時期が違うときは項目名を付けて並べる
+const whens = c.results.filter((r) => r.when);
+const period = (v: string) => v.replace(/[（(].*$/, "").trim();
+const times = (v: string) => whens.filter((r) => r.when === v).length;
+const when = new Set(whens.map((r) => period(r.when))).size > 1
+  ? whens.map((r) => `${r.label}：${period(r.when)}`).join("、")
+  : [...whens].sort((a, b) => times(b.when) - times(a.when))[0]?.when;
+// カードの列数。1〜4枚のどの数でも、右側が空かないようにする
+const COLS = ["", "", "md:grid-cols-2", "md:grid-cols-3", "md:grid-cols-2"];
+const FLOW_COLS = ["", "", "sm:grid-cols-2", "md:grid-cols-3", "sm:grid-cols-2 md:grid-cols-4"];
 const ICON = {
   tips: ["M4 4h16v4H4zM5 8v12h14V8M10 12h4", "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L21 21", "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"],
   post: "M4 5h7a1 1 0 0 1 1 1v14a2 2 0 0 0-2-2H4zM20 5h-7a1 1 0 0 0-1 1v14a2 2 0 0 1 2-2h6z",
@@ -88,8 +96,8 @@ const blocks = c.article
       {official && <a href={official} class="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-bold text-ink-950 hover:border-umber sm:ml-auto">公式サイトを見る<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ICON.external} /></svg></a>}
     </div>
     <div class="mt-4 flex flex-wrap items-baseline gap-x-6 gap-y-1.5 rounded-xl bg-neutral-100 px-6 py-3.5">
-      {c.results.map((r) => <p class="whitespace-nowrap"><span class="mr-2 text-[0.8rem] font-bold text-neutral-600">{r.label}</span><span class="text-xl font-bold text-umber">{r.value}</span>{!sameWhen && r.when && <span class="ml-1.5 text-[0.8rem] text-neutral-600">{r.when}</span>}</p>)}
-      {sameWhen && <span class="ml-auto text-[0.8rem] text-neutral-600">{sameWhen}</span>}
+      {c.results.map((r) => <p class="whitespace-nowrap"><span class="mr-2 text-[0.8rem] font-bold text-neutral-600">{r.label}</span><span class="text-xl font-bold text-umber">{r.value}</span></p>)}
+      {when && <span class="ml-auto text-right text-xs text-neutral-600">{when}</span>}
     </div>
 
     <section class="mt-7 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-9" aria-labelledby="case-view">
@@ -121,7 +129,7 @@ const blocks = c.article
           <span class="rounded bg-callout px-3 py-1 text-[0.8rem] font-bold text-umber-dark" aria-hidden="true">{s.no}｜{s.en}</span>
           <h2 id={`case-${s.no}`} class="text-2xl font-bold tracking-tight text-ink-950 md:text-[1.7rem]">{s.heading}</h2>
         </div>
-        <ul class:list={["mt-5 grid gap-4", s.cards.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"]}>
+        <ul class:list={["mt-5 grid gap-4", COLS[s.cards.length]]}>
           {s.cards.map((x, i) => (
             <li class="rounded-xl border border-neutral-200 bg-white p-5">
               <p class="flex items-center justify-between gap-2 text-[0.8rem] font-bold text-umber">{s.word} {String(i + 1).padStart(2, "0")}｜{x.label}<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={cardIcon(x.label)} /></svg></p>
@@ -136,7 +144,7 @@ const blocks = c.article
     {c.flow.length > 0 && (
     <section class="mt-11 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-7" aria-labelledby="case-flow">
       <h2 id="case-flow" class="border-b border-neutral-200 pb-4 text-2xl font-bold tracking-tight text-ink-950 md:text-[1.7rem]">実現したしくみ</h2>
-      <ol class:list={["mt-5 grid gap-3.5 sm:grid-cols-2", c.flow.length === 3 ? "md:grid-cols-3" : "md:grid-cols-4"]}>
+      <ol class:list={["mt-5 grid gap-3.5", FLOW_COLS[c.flow.length]]}>
         {c.flow.map((f, i) => (
           <li class="rounded-xl border border-neutral-200 bg-neutral-100 p-4">
             <span class="flex items-center gap-2.5"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-umber text-sm font-bold text-white">{i + 1}</span><span class="font-bold text-ink-950">{f.title}</span></span>
