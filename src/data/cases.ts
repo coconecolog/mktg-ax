@@ -31,7 +31,8 @@ export interface CaseStudy {
   before: string[];
   did: string[];
   profile: { label: string; value: string; href?: string }[];
-  sources: { label: string; note: string; href: string }[];
+  /** date＝いつの記事か（例：2015年10月）。媒体名の横に出す */
+  sources: { label: string; note: string; date: string; href: string }[];
   /** 事例DBの「CTA記事」。関連する記事・資料に出す記事のページID。空なら自動で選ぶ */
   ctaPostIds?: string[];
   description: string;

@@ -136,7 +136,9 @@ export function toCase(page) {
     sources: rows(page, "出典").map((parts) => {
       const href = parts.find((v) => /^https?:\/\//.test(v)) || "";
       const [label = "", note = ""] = parts.filter((v) => v !== href);
-      return { label: label || href, note, href };
+      // いつの記事か。説明の中の年月（なければ「公開日不明」）を取り出し、媒体名の横に出す
+      const date = note.match(/\d{4}年(?:\d{1,2}月)?(?:\d{1,2}日)?(?:頃|確認)?|公開日不明/g)?.at(-1) ?? "";
+      return { label: label || href, note, date, href };
     }),
     // 関連する記事・資料に出す記事（記事DBのページID。選んだ順）。空なら自動で選ぶ
     ctaPostIds: (page.properties?.["CTA記事"]?.relation ?? []).map((r) => r.id),
