@@ -3,6 +3,7 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import CaseLayout from "@/components/CaseLayout.astro";
+import CaseSource from "@/components/CaseSource.astro";
 import { CASES, type CaseStudy } from "@/data/cases";
 import { getLibraryItems, type LibraryItem } from "@/lib/library";
 
@@ -29,13 +30,6 @@ const related = picked.length > 0
       .filter((i) => overlap(i.measures) > 0)
       .sort((a, b) => overlap(b.measures) - overlap(a.measures))
       .slice(0, 3);
-// 1件だけのときは横長のカードにし、右にボタンを置く
-const single = related.length === 1;
-const ICON = {
-  post: "M4 5h7a1 1 0 0 1 1 1v14a2 2 0 0 0-2-2H4zM20 5h-7a1 1 0 0 0-1 1v14a2 2 0 0 1 2-2h6z",
-  resource: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6",
-};
-const official = c.profile.find((p) => p.href)?.href;
 // 企業プロフィール。短い項目から3列に並べ、事業内容は最後（長いときは横いっぱい）に出す
 const facts: { label: string; value: string; href?: string }[] = [
   { label: "社名", value: c.name },
@@ -50,51 +44,19 @@ const facts: { label: string; value: string; href?: string }[] = [
 <BaseLayout title={`${c.title}（${c.name}） | MeerKitLab`} description={c.description || c.summary || `${c.name}の事例。取り組む前の課題、やったこと、成果の数字と、編集部の見解をまとめています。`}>
   <Breadcrumb narrow items={[{ name: "トップ", href: "/" }, { name: "成功事例データベース", href: "/cases" }, ...(c.industry ? [{ name: c.industry, href: `/cases?industry=${encodeURIComponent(c.industry)}` }] : []), { name: c.name, href: `/cases/${c.slug}` }]} />
   <article class="mx-auto max-w-[912px] px-5 pb-20 pt-7">
-    <CaseLayout c={c} official={official} />
-
-    <section class="mt-11 rounded-2xl border border-neutral-200 bg-white px-5 py-5 sm:px-7" aria-labelledby="case-profile">
-      <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 pb-2.5">
-        <h2 id="case-profile" class="text-lg font-bold text-ink-950">企業プロフィール・出典</h2>
-        <span class="text-[0.8rem] text-neutral-600">最終確認日：{c.checkedAt}</span>
-      </div>
-      <dl class="mt-3 grid grid-cols-2 gap-x-5 gap-y-2 text-sm leading-normal md:grid-cols-3">
-        {facts.map((p) => (
-          <div class:list={["min-w-0", p.value.length > 24 && !p.href && "col-span-full"]}>
-            <dt class="text-xs font-bold text-neutral-600">{p.label}</dt>
-            <dd class="break-words text-ink-950">{p.href ? <a href={p.href} class="text-umber underline underline-offset-2">{p.value}</a> : p.value}</dd>
-          </div>
-        ))}
-      </dl>
-      <div class="mt-3 flex flex-wrap items-baseline gap-x-5 gap-y-1 border-t border-neutral-200 pt-2.5 text-sm">
-        <h3 class="text-xs font-bold text-neutral-600">出典</h3>
-        {c.sources.map((s) => <span><a href={s.href} title={s.note} class="text-umber underline underline-offset-2">{s.label}</a>{s.date && <span class="inline-block text-neutral-600">（{s.date}）</span>}</span>)}
-        <a href="/contact" class="text-xs text-neutral-600 underline underline-offset-2 sm:ml-auto">掲載内容の修正・削除を依頼する</a>
-      </div>
-    </section>
+    <CaseLayout c={c} />
+    <CaseSource c={c} facts={facts} />
 
     {related.length > 0 && (
-      <section class="mt-7 rounded-2xl bg-umber p-5 text-white sm:p-8" aria-labelledby="case-related">
-        <div class="border-b border-white/25 pb-5">
-          <div class="flex flex-wrap items-center gap-3">
-            <span class="rounded bg-umber-dark px-3 py-1 text-[0.8rem] font-bold text-white">{related.every((r) => r.kind === "resource") ? "無料ダウンロード" : "無料で読める"}</span>
-            <h2 id="case-related" class="text-2xl font-bold tracking-tight md:text-[1.7rem]">関連する記事・資料</h2>
-          </div>
-          <p class="mt-2 text-sm text-callout">この事例の進め方を、自社で試すときに使えます。</p>
-        </div>
+      <section class="mt-12 rounded-2xl bg-umber-dark p-5 text-white sm:p-8" aria-labelledby="case-related">
+        <span class="inline-block rounded bg-bronze px-2.5 py-1 text-[0.8rem] font-bold text-black">次の一手</span>
+        <h2 id="case-related" class="mt-2 text-xl font-bold">関連する記事・資料</h2>
         <ul class:list={["mt-6 grid gap-4", related.length === 3 ? "md:grid-cols-3" : related.length === 2 && "md:grid-cols-2"]}>
           {related.map((r) => (
-            <li class:list={["group relative flex flex-col rounded-xl border border-white/20 bg-umber-dark p-5 transition hover:-translate-y-0.5 hover:border-gold", single && "md:flex-row md:items-center md:gap-8 md:p-6"]}>
-              <div class:list={["flex flex-1 flex-col", single && "md:min-w-0"]}>
-              <p class:list={["flex items-center", single ? "justify-between md:justify-start md:gap-3" : "justify-between"]}>
-                <span class="rounded bg-ink-950/35 px-2.5 py-0.5 text-xs font-bold text-white">{r.kind === "post" ? "記事" : "無料資料"}</span>
-                <svg class="h-6 w-6 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={r.kind === "post" ? ICON.post : ICON.resource} /></svg>
-              </p>
-              <h3 class="card-title mt-2.5 text-[1.1rem] font-bold leading-normal">{r.title}</h3>
-              <p class:list={["mb-4 mt-2 line-clamp-3 text-sm leading-relaxed text-callout", single && "md:mb-0"]}>{r.ctaDescription || r.description}</p>
-              </div>
-              <div class:list={["mt-auto border-t border-white/20 pt-4", single && "md:mt-0 md:shrink-0 md:border-0 md:pt-0"]}>
-                <a href={r.href} aria-label={`${r.title}：${r.kind === "post" ? "記事を読む" : "資料を見る"}`} class="inline-flex items-center gap-1.5 rounded-lg bg-gold px-4 py-2 text-sm font-bold text-ink-950 after:absolute after:inset-0 after:rounded-xl group-hover:bg-callout">{r.kind === "post" ? "記事を読む" : "資料を見る"}<span aria-hidden="true">→</span></a>
-              </div>
+            <li class="group relative flex flex-col rounded-xl border border-bronze bg-night/45 p-4 transition hover:border-gold">
+              <span class="text-xs font-bold text-gold">{r.kind === "post" ? "記事" : "無料資料"}</span>
+              <h3 class="card-title mb-3 mt-1.5 text-[0.95rem] font-bold leading-normal">{r.title}</h3>
+              <a href={r.href} aria-label={`${r.title}：${r.kind === "post" ? "記事を読む" : "資料を見る"}`} class="mt-auto text-sm text-gold after:absolute after:inset-0 after:rounded-xl group-hover:underline">{r.kind === "post" ? "記事を読む" : "資料を見る"} <span aria-hidden="true">→</span></a>
             </li>
           ))}
         </ul>
