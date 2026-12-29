@@ -506,7 +506,9 @@ async function main() {
     const publishedAt = getDateISO(page, PROP.publishedAt) || page.created_time;
     // 「更新日」に入力された日付だけ（空ならnull）。トップの「新着・更新」に使う。最終編集日時は誤字の修正でも変わるため使わない
     const updatedDate = getDateISO(page, PROP.updatedAt) || null;
-    const updatedAt = updatedDate || page.last_edited_time;
+    // サイトマップ・構造化データ・ページに出す更新日。「更新日」が空なら公開日を使う（2026-12-29〜）。
+    // 最終編集日時は使わない：タグ付けなどの一括変更で、本文を直していないページまで新しい日付になるため
+    const updatedAt = updatedDate || publishedAt;
     // 「この記事でわかること」は本文（Notionのページ本文）に書く。記事DBの「記事の要点」プロパティは使わない（2026-11-05〜）。
     // 「CTA資料」は資料DBとのリレーション（単一選択想定）。名前ではなくページIDを保持し、
     // 記事ページ側で資料キャッシュ（resources.json）のidと突き合わせて表紙・説明文を引く。

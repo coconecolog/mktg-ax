@@ -136,7 +136,9 @@ async function main() {
     const publishedAt = getDateISO(page, RESOURCE_PROP.publishedAt) || page.created_time;
     // 「更新日」に入力された日付だけ（空ならnull）。トップの「新着・更新」に使う。最終編集日時は誤字の修正でも変わるため使わない
     const updatedDate = getDateISO(page, RESOURCE_PROP.updatedAt) || null;
-    const updatedAt = updatedDate || page.last_edited_time;
+    // サイトマップ・構造化データ・ページに出す更新日。「更新日」が空なら公開日を使う（2026-12-29〜）。
+    // 最終編集日時は使わない：タグ付けなどの一括変更で、本文を直していないページまで新しい日付になるため
+    const updatedAt = updatedDate || publishedAt;
 
     // 資料ファイル本体はNotionにはアップロードせず、GitHubリポジトリの
     // public/files/resources/ に直接アップロードしてもらう運用。
