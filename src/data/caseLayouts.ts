@@ -9,6 +9,7 @@ export interface CaseLayout {
   labels: string[];
   when: string;
   summary: string;
+  /** 向いている会社。要約の下にチェックリストで出す */
   fits: string[];
   place: string[];
   business: string;
@@ -17,11 +18,10 @@ export interface CaseLayout {
   /** 以下、** で囲んだ部分は太字 */
   before: string[];
   after: string[];
-  view: { reading: string; heading: string; body: string; points: string[] };
+  view: { reading: string; heading: string; body: string };
   background: string[];
   actions: { title: string; body: string }[];
   pitfalls: { title: string; body: string }[];
-  checklist: { note: string; items: string[] };
 }
 
 const LAYOUTS: Record<string, CaseLayout> = {
@@ -31,7 +31,7 @@ const LAYOUTS: Record<string, CaseLayout> = {
     labels: ["課題：新規開拓・下請け脱却", "施策：SEO・Q&A資産化／Web完結導線"],
     when: "2026年12月",
     summary: "専門用語が多く価格表が出せない受託加工でも、見積もり前の疑問をWeb上で解消する仕組みに変えることで、営業人員を増やさずに問い合わせの質を引き上げた事例。",
-    fits: ["BtoB受託・オーダーメイド", "専任営業・マーケ不在", "見積もり前の技術相談が多い"],
+    fits: ["商材・サービスがオーダーメイド／受託型で、一律の価格表を出しにくい", "問い合わせのたびに、同じような技術・仕様・対応可否の説明をしている", "専任の営業担当やマーケティング部門を置く余裕がない", "まずは「問い合わせ数」より「確度の高い相談」を増やしたい"],
     place: ["福井県", "社員数 30名"],
     business: "商材形態：多品種少量の表面処理（受託加工）／ 営業体制：専任なし（技術・代表が問い合わせ対応を兼務）",
     results: [
@@ -49,7 +49,6 @@ const LAYOUTS: Record<string, CaseLayout> = {
       reading: "約3〜4分（約2,000字）",
       heading: "三和メッキ工業に学ぶ、地方・中小企業がマネできるWeb集客",
       body: "地方・中小企業の成功事例を読むと、「5,000件のQ&Aを公開して月間15万セッション」といった数字ばかりが目に入ります。しかし、私たちがこの事例で本当に注目すべきだと考えるのは、**「記事を大量に書いたこと」ではなく、日々の問い合わせ対応をそのままWeb資産に変換する運用設計**です。",
-      points: ["営業担当がいなくても「見積もり前の疑問」を先に解消するページの作り方", "専門知識を持つ現場スタッフから負担なくQ&Aを引き出すルール設計", "PV数ではなく「商談の質・工数削減」を指標に置く考え方"],
     },
     background: [
       "下請け加工が中心だった当時、同社は「価格競争に巻き込まれやすい」「元請けの生産計画に売上が左右される」という典型的な中小製造業の課題を抱えていました。しかし、地方・30名規模という制約の中で、新規開拓のために専任の営業部隊を新たに採用することは現実的ではありませんでした。",
@@ -63,10 +62,6 @@ const LAYOUTS: Record<string, CaseLayout> = {
     pitfalls: [
       { title: "いきなり「5,000件書く」ことを目標にしてしまう", body: "同じ件数を目指す必要はありません。まずは**過去半年間にメール・電話で3回以上聞かれた質問を20〜30個ピックアップ**し、Web上で明確に回答するだけでも、見積もり前の工数削減と問い合わせの質向上は十分に体感できます。" },
     ],
-    checklist: {
-      note: "2つ以上当てはまる場合、この事例のアプローチを自社向けに小さく試す価値が高いと言えます。",
-      items: ["商材・サービスがオーダーメイド／受託型で、一律の価格表を出しにくい", "問い合わせのたびに、同じような技術・仕様・対応可否の説明をしている", "専任の営業担当やマーケティング部門を置く余裕がない", "まずは「問い合わせ数」より「確度の高い相談」を増やしたい"],
-    },
   },
 };
 

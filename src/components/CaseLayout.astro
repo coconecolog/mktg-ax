@@ -1,5 +1,5 @@
 ---
-// 事例ページの新しい形（2026-12-29 運営者が見本の画像で決定）。ラベルからチェックリストまで
+// 事例ページの新しい形（2026-12-29 運営者が見本の画像で決定）。ラベルから編集部の見解まで
 import type { CaseLayout } from "@/data/caseLayouts";
 const { d, name, official } = Astro.props as { d: CaseLayout; name: string; official?: string };
 const html = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-ink-950">$1</strong>');
@@ -7,12 +7,13 @@ const RESULT_COLS = ["", "", "sm:grid-cols-2", "sm:grid-cols-3", "sm:grid-cols-2
 const TAG = "rounded border border-neutral-200 bg-neutral-100 px-2.5 py-1 text-neutral-600";
 const PILL = "rounded-full border border-neutral-200 px-3 py-0.5 text-[0.8rem] text-neutral-600";
 const CARD = "rounded-2xl border border-neutral-200 bg-white";
-const sections = [
+const sections = ([
   { id: "background", heading: "取り組みの背景と当時の制約" },
-  { id: "actions", heading: `具体的に変えた${d.actions.length}つの施策` },
+  { id: "actions", heading: d.actions.length > 1 ? `具体的に変えた${d.actions.length}つの施策` : "具体的に変えたこと" },
   { id: "pitfalls", heading: "マネする際の落とし穴と回避策" },
-  { id: "checklist", heading: "自社に当てはまるか？チェックリスト" },
-];
+] as const).filter((s) => d[s.id].length > 0);
+// 項目の数は会社ごとに違う。どの数でも右側を空けない（チェックリストは偶数なら2列、奇数なら1列）
+const fitHeading = d.fits.length > 2 ? "2つ以上当てはまる会社に向いています" : "こんな会社に向いています";
 ---
 
 <div class="flex flex-wrap items-center gap-2 text-[0.8rem]">
@@ -24,10 +25,14 @@ const sections = [
 
 <div class="mt-5 rounded-r-xl border-l-4 border-umber bg-neutral-100 px-5 py-4 sm:px-6 sm:py-5">
   <p class="font-medium leading-[1.8] text-ink-950">{d.summary}</p>
-  <div class="mt-3.5 flex flex-wrap items-center gap-2 border-t border-neutral-200 pt-3.5">
-    <p class="mr-1 text-[0.85rem] font-bold text-umber-dark">こんな環境に近い方向け：</p>
-    {d.fits.map((t) => <span class:list={[PILL, "bg-white"]}>{t}</span>)}
-  </div>
+  {d.fits.length > 0 && (
+    <div class="mt-3.5 border-t border-neutral-200 pt-3.5">
+      <p class="text-[0.9rem] font-bold text-umber-dark">{fitHeading}</p>
+      <ul class:list={["mt-1.5 grid gap-x-6", d.fits.length % 2 === 0 && "sm:grid-cols-2"]}>
+        {d.fits.map((t) => <li><label class="flex cursor-pointer items-start gap-2.5 py-1 text-[0.95rem] leading-relaxed text-ink-950"><input type="checkbox" class="mt-1 h-4 w-4 shrink-0 accent-umber" />{t}</label></li>)}
+      </ul>
+    </div>
+  )}
 </div>
 
 <div class:list={[CARD, "mt-7 p-5 sm:p-7"]}>
@@ -64,28 +69,21 @@ const sections = [
   </section>
 </div>
 
-<section class:list={[CARD, "mt-7 p-5 sm:p-8"]} aria-labelledby="case-view">
+<section class="mt-7 rounded-2xl border-2 border-umber bg-white p-5 sm:p-8" aria-labelledby="case-view">
   <p class="flex flex-wrap items-center justify-between gap-3 text-[0.8rem]"><span class="rounded bg-umber px-2.5 py-1 font-bold text-white">編集部の見解</span><span class="text-neutral-600">読了目安：{d.view.reading}</span></p>
   <h2 id="case-view" class="card-title mt-4 text-xl font-bold leading-normal text-ink-950 md:text-[1.4rem]">{d.view.heading}</h2>
   <p class="mt-3 leading-[1.9] text-neutral-700" set:html={html(d.view.body)} />
-  <div class="mt-5 rounded-xl border border-neutral-200 bg-neutral-100 px-5 py-4">
-    <p class="text-[0.85rem] font-bold text-umber-dark">この記事から持ち帰れるポイント</p>
-    <ol class="mt-2 list-inside list-decimal space-y-1.5 text-[0.95rem] leading-relaxed text-neutral-700">
-      {d.view.points.map((t) => <li>{t}</li>)}
-    </ol>
-  </div>
-</section>
 
 {sections.map((s, n) => (
   <section class="mt-10" aria-labelledby={`case-${s.id}`}>
-    <h2 id={`case-${s.id}`} class="flex items-center gap-3 text-xl font-bold leading-normal text-ink-950 md:text-[1.4rem]"><span class="rounded bg-callout px-2.5 py-0.5 text-[0.85rem] text-umber" aria-hidden="true">{String(n + 1).padStart(2, "0")}</span><span class="card-title text-balance">{s.heading}</span></h2>
+    <h3 id={`case-${s.id}`} class="flex items-center gap-3 text-xl font-bold leading-normal text-ink-950 md:text-[1.4rem]"><span class="rounded bg-callout px-2.5 py-0.5 text-[0.85rem] text-umber" aria-hidden="true">{String(n + 1).padStart(2, "0")}</span><span class="card-title text-balance">{s.heading}</span></h3>
     {s.id === "background" && <div class="mt-4 space-y-4 leading-[1.9] text-neutral-700">{d.background.map((t) => <p set:html={html(t)} />)}</div>}
     {s.id === "actions" && (
       <ol class="mt-4 space-y-3">
         {d.actions.map((a, i) => (
-          <li class:list={[CARD, "flex gap-4 p-5 sm:px-6"]}>
-            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-umber text-sm font-bold text-white" aria-hidden="true">{i + 1}</span>
-            <div><h3 class="card-title text-[1.05rem] font-bold leading-normal text-ink-950">{a.title}</h3><p class="mt-1 text-[0.95rem] leading-[1.8] text-neutral-700" set:html={html(a.body)} /></div>
+          <li class="flex gap-4 rounded-2xl border border-neutral-200 bg-neutral-50 p-5 sm:px-6">
+            {d.actions.length > 1 && <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-umber text-sm font-bold text-white" aria-hidden="true">{i + 1}</span>}
+            <div><h4 class="card-title text-[1.05rem] font-bold leading-normal text-ink-950">{a.title}</h4><p class="mt-1 text-[0.95rem] leading-[1.8] text-neutral-700" set:html={html(a.body)} /></div>
           </li>
         ))}
       </ol>
@@ -95,18 +93,11 @@ const sections = [
         {d.pitfalls.map((p) => (
           <li class="flex gap-3 rounded-2xl border border-gold bg-[#fdf7f1] p-5 sm:px-6">
             <span class="shrink-0 text-lg font-bold leading-normal text-[#c2562b]" aria-hidden="true">!</span>
-            <div><h3 class="card-title font-bold leading-relaxed text-ink-950">落とし穴：{p.title}</h3><p class="mt-1.5 text-[0.95rem] leading-[1.8] text-neutral-700" set:html={html(p.body)} /></div>
+            <div><h4 class="card-title font-bold leading-relaxed text-ink-950">落とし穴：{p.title}</h4><p class="mt-1.5 text-[0.95rem] leading-[1.8] text-neutral-700" set:html={html(p.body)} /></div>
           </li>
         ))}
       </ul>
     )}
-    {s.id === "checklist" && (
-      <div class:list={[CARD, "mt-4 p-5 sm:px-6"]}>
-        <p class="text-[0.85rem] text-neutral-600">{d.checklist.note}</p>
-        <ul class="mt-2.5 space-y-1">
-          {d.checklist.items.map((t) => <li><label class="flex cursor-pointer items-start gap-3 py-1 text-[0.95rem] leading-relaxed text-ink-950"><input type="checkbox" class="mt-1 h-4 w-4 shrink-0 accent-umber" />{t}</label></li>)}
-        </ul>
-      </div>
-    )}
   </section>
 ))}
+</section>

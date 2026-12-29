@@ -13,7 +13,7 @@ export function getStaticPaths() {
   return CASES.map((c) => ({ params: { slug: c.slug }, props: { c } }));
 }
 const { c } = Astro.props as { c: CaseStudy };
-// 新しい形の内容がある会社は、チェックリストまでを新しい形で出す（やったこと・得られた変化・実現したしくみは、内容が重なるので出さない）
+// 新しい形の内容がある会社は、編集部の見解までを新しい形で出す（やったこと・得られた変化・実現したしくみは、内容が重なるので出さない）
 const layout = getCaseLayout(c.slug);
 
 // 関連する記事・資料：事例DBの「CTA記事」で選んだ記事を、選んだ順に3件まで出す（4件めからは出さない）。
