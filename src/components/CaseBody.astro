@@ -1,14 +1,28 @@
 ---
-// 事例ページの本文（段落とコールアウト）。コールアウトの見た目は記事（NotionBlocks.astro）と同じ
+// 事例ページの本文（段落、番号付きの枠、コールアウト）。コールアウトの見た目は記事（NotionBlocks.astro）と同じ。「落とし穴」の章だけ注意の枠にする
 import type { CaseBlock } from "@/data/cases";
-const { blocks } = Astro.props as { blocks: CaseBlock[] };
+const { blocks, warn = false } = Astro.props as { blocks: CaseBlock[]; warn?: boolean };
 ---
 
 {blocks.map((b) =>
   typeof b === "string" ? (
-    <p class="text-[1.05rem] leading-[1.9] text-ink-950" set:html={b} />
+    <p class="leading-[1.9] text-neutral-700 [&_strong]:text-ink-950" set:html={b} />
+  ) : "steps" in b ? (
+    <ol class="space-y-3">
+      {b.steps.map((s, i) => (
+        <li class="flex gap-4 rounded-2xl border border-neutral-200 bg-neutral-50 p-5 sm:px-6">
+          {b.steps.length > 1 && <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-umber text-sm font-bold text-white" aria-hidden="true">{i + 1}</span>}
+          <div><h4 class="card-title text-[1.05rem] font-bold leading-normal text-ink-950" set:html={s.title} />{s.body.map((v) => <p class="mt-1 text-[0.95rem] leading-[1.8] text-neutral-700" set:html={v} />)}</div>
+        </li>
+      ))}
+    </ol>
+  ) : warn ? (
+    <div class="flex gap-3 rounded-2xl border border-gold bg-[#fdf7f1] p-5 sm:px-6">
+      <span class="shrink-0 text-lg font-bold leading-normal text-[#c2562b]" aria-hidden="true">!</span>
+      <div>{b.head && <h4 class="card-title font-bold leading-relaxed text-ink-950" set:html={b.head} />}{b.body.map((v) => <p class="mt-1.5 text-[0.95rem] leading-[1.8] text-neutral-700" set:html={v} />)}</div>
+    </div>
   ) : (
-    <div class="rounded-xl bg-callout px-5 py-4 text-[1.05rem] leading-[1.9] text-ink-950">
+    <div class="rounded-xl bg-callout px-5 py-4 leading-[1.9] text-ink-950">
       {b.head && <p class="font-bold text-umber-dark" set:html={b.head} />}
       {b.body.map((v, i) => <p class:list={[(b.head || i > 0) && "mt-1"]} set:html={v} />)}
     </div>

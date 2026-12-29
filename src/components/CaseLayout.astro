@@ -1,103 +1,97 @@
 ---
-// 事例ページの新しい形（2026-12-29 運営者が見本の画像で決定）。ラベルから編集部の見解まで
-import type { CaseLayout } from "@/data/caseLayouts";
-const { d, name, official } = Astro.props as { d: CaseLayout; name: string; official?: string };
-const html = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-ink-950">$1</strong>');
-const RESULT_COLS = ["", "", "sm:grid-cols-2", "sm:grid-cols-3", "sm:grid-cols-2 md:grid-cols-4"];
+// 事例ページの上から編集部の見解まで（2026-12-29 運営者が見本の画像で決定）。項目の数は会社ごとに違うので、どの数でも右側を空けない
+import CaseBody from "@/components/CaseBody.astro";
+import type { CaseStudy } from "@/data/cases";
+const { c, official } = Astro.props as { c: CaseStudy; official?: string };
+const RESULT_COLS = ["", "", "sm:grid-cols-2", "sm:grid-cols-3", "grid-cols-2 md:grid-cols-4"];
 const TAG = "rounded border border-neutral-200 bg-neutral-100 px-2.5 py-1 text-neutral-600";
 const PILL = "rounded-full border border-neutral-200 px-3 py-0.5 text-[0.8rem] text-neutral-600";
 const CARD = "rounded-2xl border border-neutral-200 bg-white";
-const sections = ([
-  { id: "background", heading: "取り組みの背景と当時の制約" },
-  { id: "actions", heading: d.actions.length > 1 ? `具体的に変えた${d.actions.length}つの施策` : "具体的に変えたこと" },
-  { id: "pitfalls", heading: "マネする際の落とし穴と回避策" },
-] as const).filter((s) => d[s.id].length > 0);
-// 項目の数は会社ごとに違う。どの数でも右側を空けない（チェックリストは偶数なら2列、奇数なら1列）
-const fitHeading = d.fits.length > 2 ? "2つ以上当てはまる会社に向いています" : "こんな会社に向いています";
+const labels = [["課題", c.issues], ["施策", c.measures]].filter(([, v]) => v.length > 0).map(([k, v]) => `${k}：${(v as string[]).join("／")}`);
+// 時点は、右上に「情報時点」として1つにまとめて出す。（）の補足は省く。時期が違うときは項目名を付けて並べる
+const plain = (v: string) => v.replace(/[（(].*$/, "").trim();
+const whens = c.results.filter((r) => r.when);
+const when = new Set(whens.map((r) => plain(r.when))).size > 1
+  ? whens.map((r) => `${r.label} ${plain(r.when)}`).join("、")
+  : plain(whens[0]?.when ?? "");
+const staff = plain(c.profile.find((p) => p.label === "社員数")?.value ?? "").replace("未確認", "") || c.size;
+const place = [c.pref, staff && `社員数 ${staff}`].filter(Boolean);
+const business = (c.profile.find((p) => p.label === "事業内容")?.value ?? "").replace("未確認", "");
+const fitHeading = c.fits.length > 2 ? "2つ以上当てはまる会社に向いています" : "こんな会社に向いています";
+// 読了目安。1分500字で計算する
+const text = (b: unknown): string => typeof b === "string" ? b : Array.isArray(b) ? b.map(text).join("") : b && typeof b === "object" ? Object.values(b).map(text).join("") : "";
+const chars = c.article ? text([c.article.lead, c.article.sections]).replace(/<[^>]+>/g, "").length : 0;
 ---
 
 <div class="flex flex-wrap items-center gap-2 text-[0.8rem]">
   <span class="rounded bg-umber px-2.5 py-1 font-bold text-white">成功事例</span>
-  {d.labels.map((t) => <span class={TAG}>{t}</span>)}
-  <span class="ml-auto text-neutral-600">情報時点：{d.when}</span>
+  {labels.map((t) => <span class={TAG}>{t}</span>)}
+  {when && <span class="ml-auto text-right text-neutral-600">情報時点：{when}</span>}
 </div>
-<h1 class="card-title mt-4 text-[1.7rem] font-bold leading-[1.35] tracking-tight text-ink-950 md:text-[2.25rem]">{d.title}</h1>
+<h1 class="card-title mt-4 text-[1.7rem] font-bold leading-[1.35] tracking-tight text-ink-950 md:text-[2.25rem]">{c.title}</h1>
 
+{(c.summary || c.fits.length > 0) && (
 <div class="mt-5 rounded-r-xl border-l-4 border-umber bg-neutral-100 px-5 py-4 sm:px-6 sm:py-5">
-  <p class="font-medium leading-[1.8] text-ink-950">{d.summary}</p>
-  {d.fits.length > 0 && (
-    <div class="mt-3.5 border-t border-neutral-200 pt-3.5">
+  {c.summary && <p class="font-medium leading-[1.8] text-ink-950">{c.summary}</p>}
+  {c.fits.length > 0 && (
+    <div class:list={[c.summary && "mt-3.5 border-t border-neutral-200 pt-3.5"]}>
       <p class="text-[0.9rem] font-bold text-umber-dark">{fitHeading}</p>
-      <ul class:list={["mt-1.5 grid gap-x-6", d.fits.length % 2 === 0 && "sm:grid-cols-2"]}>
-        {d.fits.map((t) => <li><label class="flex cursor-pointer items-start gap-2.5 py-1 text-[0.95rem] leading-relaxed text-ink-950"><input type="checkbox" class="mt-1 h-4 w-4 shrink-0 accent-umber" />{t}</label></li>)}
+      <ul class:list={["mt-1.5 grid gap-x-6", c.fits.length % 2 === 0 && "sm:grid-cols-2"]}>
+        {c.fits.map((t) => <li><label class="flex cursor-pointer items-start gap-2.5 py-1 text-[0.95rem] leading-relaxed text-ink-950"><input type="checkbox" class="mt-1 h-4 w-4 shrink-0 accent-umber" />{t}</label></li>)}
       </ul>
     </div>
   )}
 </div>
+)}
 
 <div class:list={[CARD, "mt-7 p-5 sm:p-7"]}>
   <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-neutral-200 pb-5">
     <div class="min-w-0 md:flex-1">
-      <p class="flex flex-wrap items-center gap-2"><span class="mr-1 text-xl font-bold text-ink-950">{name}</span>{d.place.map((t) => <span class:list={[PILL, "bg-neutral-100"]}>{t}</span>)}</p>
-      <p class="mt-1.5 text-[0.85rem] leading-relaxed text-neutral-600">{d.business}</p>
+      <p class="flex flex-wrap items-center gap-2"><span class="mr-1 text-xl font-bold text-ink-950">{c.name}</span>{place.map((t) => <span class:list={[PILL, "bg-neutral-100"]}>{t}</span>)}</p>
+      {business && <p class="mt-1.5 text-[0.85rem] leading-relaxed text-neutral-600">{business}</p>}
     </div>
     {official && <a href={official} class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-[0.85rem] font-bold text-ink-950 hover:border-umber">公式サイトを見る<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" /></svg></a>}
   </div>
-  <dl class:list={["mt-5 grid gap-y-4 rounded-xl bg-callout/70 py-4 sm:divide-x sm:divide-neutral-300", RESULT_COLS[d.results.length]]}>
-    {d.results.map((r) => (
-      <div class="px-5 sm:px-6">
+  <dl class:list={["mt-5 grid gap-y-4 rounded-xl bg-callout/70 py-4 md:divide-x md:divide-neutral-300", c.results.length < 4 && "sm:divide-x sm:divide-neutral-300", RESULT_COLS[c.results.length]]}>
+    {c.results.map((r) => (
+      <div class="px-4 sm:px-6">
         <dt class="text-[0.85rem] text-neutral-600">{r.label}</dt>
-        <dd class="font-bold text-ink-950">{r.pre && <span class="mr-1 text-sm">{r.pre}</span>}<span class="text-[1.9rem] leading-tight">{r.value}</span><span class="ml-1">{r.unit}</span></dd>
-        <dd class="mt-0.5 text-[0.8rem] text-neutral-600">{r.note}</dd>
+        <dd class="font-bold text-ink-950">{r.pre && <span class="mr-1 text-sm">{r.pre}</span>}<span class:list={["leading-tight", c.results.length > 3 ? "text-[1.45rem] sm:text-[1.9rem]" : "text-[1.9rem]"]}>{r.value}</span>{r.unit && <span class="ml-1 inline-block">{r.unit}</span>}</dd>
+        {r.note && <dd class="mt-0.5 text-[0.8rem] text-neutral-600">※{r.note.replace(/^※/, "")}</dd>}
       </div>
     ))}
   </dl>
 </div>
 
-<div class="mt-7 grid gap-4 md:grid-cols-2">
+<div class:list={["mt-7 grid gap-4", c.before.length > 0 && c.did.length > 0 && "md:grid-cols-2"]}>
+  {c.before.length > 0 && (
   <section class="rounded-2xl border border-neutral-200 bg-neutral-100 p-5 sm:p-6" aria-labelledby="case-before">
     <h2 id="case-before" class="flex flex-wrap items-center gap-2.5 font-bold text-ink-950"><span class="rounded bg-neutral-200 px-2.5 py-0.5 text-[0.8rem] tracking-wide text-neutral-600" aria-hidden="true">BEFORE</span>取り組み前のボトルネック</h2>
     <ul class="mt-3.5 space-y-2.5 text-[0.95rem] leading-relaxed text-neutral-700">
-      {d.before.map((t) => <li class="flex gap-3"><span class="text-neutral-400" aria-hidden="true">•</span><span set:html={html(t)} /></li>)}
+      {c.before.map((t) => <li class="flex gap-3"><span class="text-neutral-400" aria-hidden="true">•</span><span>{t}</span></li>)}
     </ul>
   </section>
+  )}
+  {c.did.length > 0 && (
   <section class="rounded-2xl border-2 border-neutral-300 bg-white p-5 sm:p-6" aria-labelledby="case-after">
     <h2 id="case-after" class="flex flex-wrap items-center gap-2.5 font-bold text-ink-950"><span class="rounded bg-umber px-2.5 py-0.5 text-[0.8rem] tracking-wide text-white" aria-hidden="true">AFTER</span>何を変えたか（再現のキモ）</h2>
     <ul class="mt-3.5 space-y-2.5 text-[0.95rem] leading-relaxed text-neutral-700">
-      {d.after.map((t) => <li class="flex gap-2.5"><svg class="mt-1.5 h-4 w-4 shrink-0 text-umber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 6L19 5" /></svg><span set:html={html(t)} /></li>)}
+      {c.did.map((t) => <li class="flex gap-2.5"><svg class="mt-1.5 h-4 w-4 shrink-0 text-umber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 6L19 5" /></svg><span>{t}</span></li>)}
     </ul>
   </section>
+  )}
 </div>
 
-<section class="mt-7 rounded-2xl border-2 border-umber bg-white p-5 sm:p-8" aria-labelledby="case-view">
-  <p class="flex flex-wrap items-center justify-between gap-3 text-[0.8rem]"><span class="rounded bg-umber px-2.5 py-1 font-bold text-white">編集部の見解</span><span class="text-neutral-600">読了目安：{d.view.reading}</span></p>
-  <h2 id="case-view" class="card-title mt-4 text-xl font-bold leading-normal text-ink-950 md:text-[1.4rem]">{d.view.heading}</h2>
-  <p class="mt-3 leading-[1.9] text-neutral-700" set:html={html(d.view.body)} />
-
-{sections.map((s, n) => (
-  <section class="mt-10" aria-labelledby={`case-${s.id}`}>
-    <h3 id={`case-${s.id}`} class="flex items-center gap-3 text-xl font-bold leading-normal text-ink-950 md:text-[1.4rem]"><span class="rounded bg-callout px-2.5 py-0.5 text-[0.85rem] text-umber" aria-hidden="true">{String(n + 1).padStart(2, "0")}</span><span class="card-title text-balance">{s.heading}</span></h3>
-    {s.id === "background" && <div class="mt-4 space-y-4 leading-[1.9] text-neutral-700">{d.background.map((t) => <p set:html={html(t)} />)}</div>}
-    {s.id === "actions" && (
-      <ol class="mt-4 space-y-3">
-        {d.actions.map((a, i) => (
-          <li class="flex gap-4 rounded-2xl border border-neutral-200 bg-neutral-50 p-5 sm:px-6">
-            {d.actions.length > 1 && <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-umber text-sm font-bold text-white" aria-hidden="true">{i + 1}</span>}
-            <div><h4 class="card-title text-[1.05rem] font-bold leading-normal text-ink-950">{a.title}</h4><p class="mt-1 text-[0.95rem] leading-[1.8] text-neutral-700" set:html={html(a.body)} /></div>
-          </li>
-        ))}
-      </ol>
-    )}
-    {s.id === "pitfalls" && (
-      <ul class="mt-4 space-y-3">
-        {d.pitfalls.map((p) => (
-          <li class="flex gap-3 rounded-2xl border border-gold bg-[#fdf7f1] p-5 sm:px-6">
-            <span class="shrink-0 text-lg font-bold leading-normal text-[#c2562b]" aria-hidden="true">!</span>
-            <div><h4 class="card-title font-bold leading-relaxed text-ink-950">落とし穴：{p.title}</h4><p class="mt-1.5 text-[0.95rem] leading-[1.8] text-neutral-700" set:html={html(p.body)} /></div>
-          </li>
-        ))}
-      </ul>
-    )}
+{c.article && (
+  <section class="mt-7 rounded-2xl border-2 border-umber bg-white p-5 sm:p-8" aria-labelledby="case-view">
+    <p class="flex flex-wrap items-center justify-between gap-3 text-[0.8rem]"><span class="rounded bg-umber px-2.5 py-1 font-bold text-white">編集部の見解</span><span class="text-neutral-600">読了目安：約{Math.max(1, Math.round(chars / 500))}分（約{(Math.max(1, Math.round(chars / 100)) * 100).toLocaleString("ja-JP")}字）</span></p>
+    <h2 id="case-view" class="card-title mt-4 text-xl font-bold leading-normal text-ink-950 md:text-[1.4rem]">{c.article.heading || `${c.name}の事例から学べること`}</h2>
+    <div class="mt-3 space-y-4"><CaseBody blocks={c.article.lead} /></div>
+    {c.article.sections.map((s, n) => (
+      <section class="mt-10" aria-labelledby={`case-${n + 1}`}>
+        <h3 id={`case-${n + 1}`} class="flex items-start gap-3 text-xl font-bold leading-normal text-ink-950 md:text-[1.4rem]"><span class="mt-1 rounded bg-callout px-2.5 py-0.5 text-[0.85rem] text-umber" aria-hidden="true">{String(n + 1).padStart(2, "0")}</span><span class="card-title text-balance">{s.heading}</span></h3>
+        <div class="mt-4 space-y-4"><CaseBody blocks={s.paragraphs} warn={s.heading.includes("落とし穴")} /></div>
+      </section>
+    ))}
   </section>
-))}
-</section>
+)}

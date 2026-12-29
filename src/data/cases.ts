@@ -8,9 +8,8 @@ export const INDUSTRIES = ["製造", "建設", "卸・小売", "飲食・宿泊"
 export const SIZES = ["〜20名", "21〜50名", "51〜100名", "101〜300名", "301名〜"];
 export const DEALS = ["BtoB", "BtoC", "両方"];
 
-export interface CaseCard { label: string; title: string; body: string }
-/** 本文の1かたまり。文字列は段落、head・body はコールアウト（どちらもHTML。strong と br だけ） */
-export type CaseBlock = string | { head: string; body: string[] };
+/** 本文の1かたまり。文字列は段落、steps は番号付きの枠、head・body はコールアウト（どれもHTML。strong と br だけ） */
+export type CaseBlock = string | { steps: { title: string; body: string[] }[] } | { head: string; body: string[] };
 export interface CaseStudy {
   slug: string;
   title: string;
@@ -22,16 +21,15 @@ export interface CaseStudy {
   /** 課題・施策の名前（src/data/taxonomy.ts と同じ名前） */
   issues: string[];
   measures: string[];
-  /** 事例ページの上の帯に出す数字 */
-  results: { label: string; value: string; when: string }[];
-  /** マネできるポイント。記事があれば、各章の終わりに順番に出す */
-  tips: CaseCard[];
-  /** MeerKitLabの見解（ページの本文）。段落とコールアウトを書かれた順に持つ */
+  summary: string;
+  /** 向いている会社。要約の下にチェックリストで出す */
+  fits: string[];
+  /** 成果の数字。pre・unit は数字の前後に小さく出す */
+  results: { label: string; pre: string; value: string; unit: string; when: string; note: string }[];
+  /** 編集部の見解（ページの本文）。段落などを書かれた順に持つ */
   article?: { heading: string; lead: CaseBlock[]; sections: { heading: string; paragraphs: CaseBlock[] }[] } | null;
-  before: CaseCard[];
-  did: CaseCard[];
-  after: CaseCard[];
-  flow: { title: string; note: string }[];
+  before: string[];
+  did: string[];
   profile: { label: string; value: string; href?: string }[];
   sources: { label: string; note: string; href: string }[];
   /** 事例DBの「CTA記事」。関連する記事・資料に出す記事のページID。空なら自動で選ぶ */

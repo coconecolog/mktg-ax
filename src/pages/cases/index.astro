@@ -59,14 +59,14 @@ const chip = "rounded-full border border-neutral-200 bg-white px-4 py-2.5 text-x
               {c.before.length > 0 && (
                 <span class="mb-3 block">
                   <span class="block text-xs font-bold text-neutral-600">取り組む前の課題</span>
-                  <span class="card-title mt-1 block text-[1.05rem] font-bold leading-relaxed text-ink-950">{c.before[0].title}</span>
+                  <span class="card-title mt-1 block text-[1.05rem] font-bold leading-relaxed text-ink-950">{c.before[0]}</span>
                 </span>
               )}
               <span class="block text-sm text-ink-950">{c.name}</span>
               <span class="mb-5 mt-3 flex flex-wrap gap-1.5">{[c.industry, c.size, c.pref, c.deal === "両方" ? "BtoB・BtoC" : c.deal].map((t) => <span class="rounded bg-neutral-100 px-2 py-0.5 text-xs font-bold text-neutral-600">{t}</span>)}</span>
               <span class="mt-auto block border-t border-neutral-200 pt-4 text-sm">
-                <span class="block text-xs font-bold text-neutral-600">マネできるポイント</span>
-                <span class="mt-1 flex items-end justify-between gap-3 font-bold text-umber group-hover:underline">{c.tips[0].title}<span aria-hidden="true">→</span></span>
+                <span class="block text-xs font-bold text-neutral-600">何を変えたか</span>
+                <span class="mt-1 flex items-end justify-between gap-3 font-bold text-umber group-hover:underline">{c.did[0] ?? "事例を見る"}<span aria-hidden="true">→</span></span>
               </span>
             </span>
           </a>
