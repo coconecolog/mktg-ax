@@ -51,13 +51,13 @@ function rows(page, name) {
 const lines = (page, name) => rows(page, name).map((v) => v[1] || v[0]);
 /** 数字を、前の言葉・数字・単位に分ける（例：約100社 → 約 / 100 / 社）。数字がなければ、そのまま大きく出す */
 export function splitValue(v) {
-  const m = v.match(/^(\D*)([\d,.]+[万億千]?[割%％倍]?)(.*)$/);
+  const m = v.match(/^(\D*)(\d[\d,.]*(?:\s*[〜～]\s*\d[\d,.]*|分の\d+)?[万億千]?[割%％倍]?)(.*)$/);
   return m ? { pre: m[1].trim(), value: m[2], unit: m[3].trim() } : { pre: "", value: v, unit: "" };
 }
 
-/** 「AからB」「A→B」の形なら、前と後の数字に分ける（例：約100件から約200件）。両方に数字がなければ null */
+/** 「A→B」「AからB」の形なら、前と後に分ける（例：ほぼなし→1,000件超、約100件から約200件）。「→」は数字がなくても分ける。「から」は「導入から3か月」と区別するため、前が数字か「ほぼなし」「ゼロ」などのときだけ分ける */
 export function splitChange(v) {
-  const m = v.match(/^(.*\d.*?)\s*(?:から|→|⇒)\s*(.*\d.*)$/);
+  const m = v.match(/^(.+?)\s*[→⇒]\s*(.+)$/) ?? v.match(/^(.*\d.*?|(?:ほぼ|ほとんど)?(?:なし|ゼロ))\s*から\s*(.*\d.*)$/);
   return m ? [splitValue(m[1]), splitValue(m[2])] : null;
 }
 
@@ -130,10 +130,12 @@ export function toCase(page) {
     sources: rows(page, "出典").map((parts) => {
       const href = parts.find((v) => /^https?:\/\//.test(v)) || "";
       const [label = "", note = ""] = parts.filter((v) => v !== href);
-      // いつの記事か。説明の中の年月（なければ「公開日不明」）を取り出し、媒体名の横に出す
-      const date = note.match(/\d{4}年(?:\d{1,2}月)?(?:\d{1,2}日)?(?:頃|確認)?|公開日不明/g)?.at(-1) ?? "";
+      // いつの記事か。説明の中の年月（なければ「公開日不明」）を取り出し、媒体名の横に出す。更新日もあるときは「公開」の年月を使う。日は出さない
+      const date = (note.match(/\d{4}年\d{1,2}月(?:\d{1,2}日)?(?=公開)/)?.[0] ?? note.match(/\d{4}年(?:\d{1,2}月)?(?:\d{1,2}日)?(?:頃|確認)?|公開日不明/g)?.at(-1) ?? "").replace(/\d{1,2}日/, "");
       return { label: label || href, note, date, href };
     }),
+    // 情報元の掲載日。DBは「〇年〇月1日」で入れ、サイトには年月だけを出す（2026-12-30 運営者決定）
+    sourceMonth: (getDateISO(page, "情報元の掲載日") || "").replace(/^(\d{4})-0?(\d{1,2}).*$/, "$1年$2月"),
     // 関連する記事・資料に出す記事（記事DBのページID。選んだ順）。空なら自動で選ぶ
     ctaPostIds: (page.properties?.["CTA記事"]?.relation ?? []).map((r) => r.id),
     description: text("ディスクリプション"),

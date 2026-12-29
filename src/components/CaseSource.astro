@@ -2,20 +2,20 @@
 // 事例ページの「根拠となる事例データ」（2026-12-29 運営者が見本の画像で決定）。会社の事実と出典を1つの枠にまとめる。項目の数は会社ごとに違うので、どの数でも右側を空けない
 import type { CaseStudy } from "@/data/cases";
 const { c } = Astro.props as { c: CaseStudy };
-// 時点は「情報時点」として1つにまとめる。（）の補足は省く。時期が違うときは項目名を付けて並べる
+// 右上には「情報元の掲載日」を出す（2026-12-30 運営者決定）。空なら、成果の時点を「情報時点」として1つにまとめる。（）の補足は省く。時期が違うときは項目名を付けて並べる
 const plain = (v: string) => v.replace(/[（(].*$/, "").trim();
 const whens = c.results.filter((r) => r.when);
 const when = new Set(whens.map((r) => plain(r.when))).size > 1
   ? whens.map((r) => `${r.label} ${plain(r.when)}`).join("、")
   : plain(whens[0]?.when ?? "");
-// 企業情報（2026-12-30 運営者決定）：1段めは事業内容と公式サイト、2段めは業種〜所在地を1行で。社員数・年商の（）の補足は出さない（時点は出典に書いてあるため）
+// 企業情報（2026-12-30 運営者決定）：1段めは事業内容と公式サイト、2段めは業種〜所在地を1行で。社員数の（）の補足は出さない（時点は出典に書いてあるため）
 const of = (label: string) => c.profile.find((p) => p.label === label);
 const val = (label: string) => of(label)?.value || "未確認";
 const official = of("公式サイト");
 const facts = [
   ["業種", c.industry || "未確認"],
   ["創業", val("創業")],
-  ["年商", plain(val("年商"))],
+  ["年商", val("年商")],
   ["取引先", (c.deal === "両方" ? "BtoB・BtoC" : c.deal) || "未確認"],
   ["社員数", plain(val("社員数"))],
   ["所在地", val("所在地")],
@@ -31,7 +31,7 @@ const lists = [{ id: "before", h: "取り組み前のボトルネック", items:
         <span class="inline-block rounded border border-neutral-300 bg-white px-2 py-0.5 text-xs font-bold text-umber-dark">外部公表事例の要約</span>
         <p class="mt-1.5 text-xl font-bold text-ink-950">{c.name}</p>
       </div>
-      {when && <p class="text-[0.8rem] text-neutral-600">情報時点：{when}</p>}
+      {(c.sourceMonth || when) && <p class="text-[0.8rem] text-neutral-600">{c.sourceMonth ? `情報元の掲載日：${c.sourceMonth}` : `情報時点：${when}`}</p>}
     </div>
     {c.summary && <p class="mt-4 text-[0.95rem] leading-[1.8] text-neutral-700">{c.summary}</p>}
     {/* 成果は1行に並べる。「AからB」は A → B を改行せずに出す */}
