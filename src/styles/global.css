@@ -236,3 +236,16 @@ a.is-external.flex::after {
     font-size: 1.35em;
   }
 }
+
+/* 事例ページの本文（2026-12-29）：記事と同じ部品を、事例の文字の大きさで出す（CaseBody.astro） */
+.prose-notion.case-body {
+  font-size: 1rem;
+  color: var(--color-neutral-700);
+}
+.prose-notion.case-body-sm {
+  font-size: 0.95rem;
+  line-height: 1.8;
+}
+.prose-notion.case-body li::marker {
+  color: var(--color-umber);
+}
