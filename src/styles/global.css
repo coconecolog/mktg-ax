@@ -16,6 +16,7 @@
   --color-umber-dark: #57472d; /* 主ボタンにマウスを乗せたとき */
   --color-bronze: #8c734b; /* 中間の茶：黒い面の上の札（文字は黒） */
   --color-gold: #dfc18a; /* 明るい金：黒い面の上の線・アイコン・強調 */
+  --color-sand: #e5dac6; /* ベージュ：事例カードの帯（文字は umber-dark） */
   --color-callout: #f2e9d8; /* 薄い茶：コールアウトの面 */
   --color-night: #0d0e10; /* 黒い面 */
   --color-night-card: #1a1c22;
