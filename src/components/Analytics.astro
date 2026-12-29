@@ -8,9 +8,33 @@ import { GTM_ID, GA4_ID, CLARITY_ID } from "@/consts";
 ---
 
 {
+  /*
+    運営者のアクセスを計測から外す。?notrack=1 を付けて一度開いたブラウザでは、GTM（GA4・Clarityを含む）も独自タグ（mk-tag.js）も動かさない。
+    ?notrack=0 で戻す。印は Cookie の mkl_internal（以前からGTMで使っていた名前。設定済みのブラウザはそのまま外れる）。
+    ブラウザ側で期限が短くされることがあるため、開くたびに期限を延ばす。
+    このスクリプトは、ほかの計測タグより前に置くこと。
+  */
+}
+<script is:inline>
+  (function () {
+    var off = false;
+    try {
+      var q = new URLSearchParams(location.search).get("notrack");
+      off = q === "1" || (q !== "0" && /(?:^|;\s*)mkl_internal=1(?:;|$)/.test(document.cookie));
+      if (off) document.cookie = "mkl_internal=1; max-age=63072000; path=/; SameSite=Lax; Secure";
+      else if (q === "0") document.cookie = "mkl_internal=; max-age=0; path=/; SameSite=Lax; Secure";
+    } catch (e) {
+      /* Cookieが使えないときは、URLの指定だけで判定する */
+    }
+    window.__mkNoTrack = off;
+  })();
+</script>
+
+{
   GTM_ID && (
     <script is:inline define:vars={{ GTM_ID }}>
       (function (w, d, s, l, i) {
+        if (w.__mkNoTrack) return;
         w[l] = w[l] || [];
         w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
         var f = d.getElementsByTagName(s)[0],
@@ -29,6 +53,7 @@ import { GTM_ID, GA4_ID, CLARITY_ID } from "@/consts";
     <>
       <script async is:inline src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`}></script>
       <script is:inline define:vars={{ GA4_ID }}>
+        window["ga-disable-" + GA4_ID] = window.__mkNoTrack === true;
         window.dataLayer = window.dataLayer || [];
         function gtag() {
           dataLayer.push(arguments);
@@ -82,6 +107,7 @@ import { GTM_ID, GA4_ID, CLARITY_ID } from "@/consts";
   CLARITY_ID && (
     <script is:inline define:vars={{ CLARITY_ID }}>
       (function (c, l, a, r, i, t, y) {
+        if (c.__mkNoTrack) return;
         c[a] =
           c[a] ||
           function () {

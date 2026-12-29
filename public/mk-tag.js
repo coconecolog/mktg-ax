@@ -44,7 +44,9 @@
   } catch (e) {
     return;
   }
-  // 運営者のアクセスは取らない：一度 ?mk-optout=1 を付けて開くと、そのブラウザでは送らなくなる（?mk-optout=0 で戻す）
+  // 運営者のアクセスは取らない：一度 ?notrack=1 を付けて開いたブラウザ（判定は Analytics.astro。GA4・Clarityと共通）
+  if (window.__mkNoTrack) return;
+  // 独自タグだけを止めるとき：一度 ?mk-optout=1 を付けて開くと、そのブラウザでは送らなくなる（?mk-optout=0 で戻す）
   try {
     var opt = new URLSearchParams(location.search).get("mk-optout");
     if (opt === "1") localStorage.setItem("mk_optout", "1");
