@@ -12,8 +12,9 @@ import { getResourceById } from "@/lib/resources";
 import { getToolById } from "@/lib/tools";
 import { buildArticleSchema, buildFaqSchema } from "@/lib/schema";
 import { knownIssues, knownMeasures, labFilterHref } from "@/data/taxonomy";
-import { buildToc, getAuthorByName, getAuthorPath } from "@/lib/posts";
+import { buildToc, getAuthorByName, getAuthorPath, getTagPath } from "@/lib/posts";
 import { getLibraryItems } from "@/lib/library";
+import { autoLinkTagKeywords } from "@/lib/tagKeywordLinks";
 import { formatDate, illustrationFor } from "@/lib/illustration";
 import type { BlockNode, Post } from "@/lib/types";
 
@@ -39,7 +40,8 @@ const HAS_STEP = /^(?:[①-⑳]|(?:STEP|ステップ|手順)\s*[\d０-９])/i; /
 const isSource = (text: string) => /^(出典|参考)/.test(text);
 const hasManualNumber = post.blocks.some((b) => b.type === "heading_2" && (HAS_NUMBER.test(plain(b)) || HAS_STEP.test(plain(b))));
 let h2No = 0;
-const bodyBlocks = post.blocks.map((b) => {
+// 本文に出てくる用語（サイト内の全タグ）を、用語ごとに最初の1か所だけ用語ページ（/lab/tag/…）へのリンクにする（2026-12-29に再開）
+const bodyBlocks = autoLinkTagKeywords(post.blocks).map((b) => {
   if (hasManualNumber || b.type !== "heading_2" || isSource(plain(b))) return b;
   h2No += 1;
   const number = { text: `${h2No}. `, href: null, bold: false, italic: false, strikethrough: false, underline: false, code: false, color: null };
@@ -132,6 +134,14 @@ const chip = "rounded border border-neutral-200 bg-neutral-100 px-2 py-1 font-bo
           {postIssues.map((i) => <a href={labFilterHref({ issue: i.slug })} class={chip}>{i.name}</a>)}
           {readMinutes && <span class="ml-auto text-neutral-600">読了目安 {readMinutes}分</span>}
         </div>
+        {/* 記事のタグ（用語ページへ。2026-12-29に再開） */}
+        {
+          post.tags.length > 0 && (
+            <ul aria-label="この記事のタグ" class="mt-3 flex flex-wrap gap-1.5 text-xs">
+              {post.tags.map((tag) => <li><a href={getTagPath(tag)} class="block rounded-full border border-neutral-300 bg-white px-2.5 py-1 text-neutral-600 hover:border-umber hover:text-umber">{tag}</a></li>)}
+            </ul>
+          )
+        }
         <h1 class="card-title mt-4 text-[1.6rem] font-extrabold leading-[1.45] tracking-tight text-ink-950 md:text-[2.2rem]">{post.title}</h1>
         <div class="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-neutral-200 pb-4">
           {

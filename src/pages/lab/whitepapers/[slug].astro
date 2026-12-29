@@ -107,6 +107,14 @@ const resourceTags = (resource.tags || []).filter((t) => tagPages.has(t));
             </a>
           ))}
         </div>
+        {/* 資料のタグ（用語ページへ。2026-12-29に再開） */}
+        {
+          resourceTags.length > 0 && (
+            <ul aria-label="この資料のタグ" class="mt-3 flex flex-wrap gap-1.5 text-xs">
+              {resourceTags.map((tag) => <li><a href={getTagPath(tag)} class="block rounded-full border border-neutral-300 bg-white px-2.5 py-1 text-neutral-600 no-underline hover:border-umber hover:text-umber">{tag}</a></li>)}
+            </ul>
+          )
+        }
 
         <h1 class="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-ink-950 md:text-4xl">
           {resource.title}
