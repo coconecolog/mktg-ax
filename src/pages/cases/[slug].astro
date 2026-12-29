@@ -33,7 +33,7 @@ const related = picked.length > 0
 ---
 
 <BaseLayout title={`${c.title}（${c.name}） | MeerKitLab`} description={c.description || c.summary || `${c.name}の事例。取り組む前の課題、やったこと、成果の数字と、編集部の見解をまとめています。`}>
-  <Breadcrumb narrow items={[{ name: "トップ", href: "/" }, { name: "成功事例データベース", href: "/cases" }, ...(c.industry ? [{ name: c.industry, href: `/cases?industry=${encodeURIComponent(c.industry)}` }] : []), { name: c.name, href: `/cases/${c.slug}` }]} />
+  <Breadcrumb narrow items={[{ name: "トップ", href: "/" }, { name: "事例検索", href: "/cases" }, { name: c.name, href: `/cases/${c.slug}` }]} />
   <article class="mx-auto max-w-[912px] px-5 pb-20 pt-7">
     <CaseLayout c={c} />
     <CaseSource c={c} />
