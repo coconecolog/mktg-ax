@@ -30,22 +30,13 @@ const related = picked.length > 0
       .filter((i) => overlap(i.measures) > 0)
       .sort((a, b) => overlap(b.measures) - overlap(a.measures))
       .slice(0, 3);
-// 企業プロフィール。短い項目から3列に並べ、事業内容は最後（長いときは横いっぱい）に出す
-const facts: { label: string; value: string; href?: string }[] = [
-  { label: "社名", value: c.name },
-  { label: "業種", value: c.industry },
-  ...c.profile.filter((p) => p.label !== "事業内容" && !p.href),
-  { label: "取引先", value: c.deal === "両方" ? "BtoB・BtoC" : c.deal },
-  ...c.profile.filter((p) => p.href),
-  ...c.profile.filter((p) => p.label === "事業内容"),
-];
 ---
 
 <BaseLayout title={`${c.title}（${c.name}） | MeerKitLab`} description={c.description || c.summary || `${c.name}の事例。取り組む前の課題、やったこと、成果の数字と、編集部の見解をまとめています。`}>
   <Breadcrumb narrow items={[{ name: "トップ", href: "/" }, { name: "成功事例データベース", href: "/cases" }, ...(c.industry ? [{ name: c.industry, href: `/cases?industry=${encodeURIComponent(c.industry)}` }] : []), { name: c.name, href: `/cases/${c.slug}` }]} />
   <article class="mx-auto max-w-[912px] px-5 pb-20 pt-7">
     <CaseLayout c={c} />
-    <CaseSource c={c} facts={facts} />
+    <CaseSource c={c} />
 
     {related.length > 0 && (
       <section class="mt-12 rounded-2xl bg-umber-dark p-5 text-white sm:p-8" aria-labelledby="case-related">

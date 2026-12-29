@@ -1,14 +1,25 @@
 ---
 // 事例ページの「根拠となる事例データ」（2026-12-29 運営者が見本の画像で決定）。会社の事実と出典を1つの枠にまとめる。項目の数は会社ごとに違うので、どの数でも右側を空けない
 import type { CaseStudy } from "@/data/cases";
-const { c, facts } = Astro.props as { c: CaseStudy; facts: { label: string; value: string; href?: string }[] };
-const COLS = ["", "", "grid-cols-2", "grid-cols-1 sm:grid-cols-3", "grid-cols-2 md:grid-cols-4"];
+const { c } = Astro.props as { c: CaseStudy };
 // 時点は「情報時点」として1つにまとめる。（）の補足は省く。時期が違うときは項目名を付けて並べる
 const plain = (v: string) => v.replace(/[（(].*$/, "").trim();
 const whens = c.results.filter((r) => r.when);
 const when = new Set(whens.map((r) => plain(r.when))).size > 1
   ? whens.map((r) => `${r.label} ${plain(r.when)}`).join("、")
   : plain(whens[0]?.when ?? "");
+// 企業情報（2026-12-30 運営者決定）：1段めは事業内容と公式サイト、2段めは業種〜所在地を1行で。社員数・年商の（）の補足は出さない（時点は出典に書いてあるため）
+const of = (label: string) => c.profile.find((p) => p.label === label);
+const val = (label: string) => of(label)?.value || "未確認";
+const official = of("公式サイト");
+const facts = [
+  ["業種", c.industry || "未確認"],
+  ["創業", val("創業")],
+  ["年商", plain(val("年商"))],
+  ["取引先", (c.deal === "両方" ? "BtoB・BtoC" : c.deal) || "未確認"],
+  ["社員数", plain(val("社員数"))],
+  ["所在地", val("所在地")],
+];
 const lists = [{ id: "before", h: "取り組み前のボトルネック", items: c.before }, { id: "did", h: "主な施策（公表事例より）", items: c.did }].filter((l) => l.items.length > 0);
 ---
 
@@ -23,11 +34,12 @@ const lists = [{ id: "before", h: "取り組み前のボトルネック", items:
       {when && <p class="text-[0.8rem] text-neutral-600">情報時点：{when}</p>}
     </div>
     {c.summary && <p class="mt-4 text-[0.95rem] leading-[1.8] text-neutral-700">{c.summary}</p>}
-    <dl class:list={["mt-6 grid gap-3", COLS[c.results.length]]}>
+    {/* 成果は1行に並べる。「AからB」は A → B を改行せずに出す */}
+    <dl class="mt-6 flex flex-wrap gap-3">
       {c.results.map((r) => (
-        <div class="flex min-w-0 flex-col rounded-xl border border-sand bg-white p-4">
-          <dt class="text-xs text-neutral-600">{r.label}</dt>
-          <dd class="mt-1 flex flex-wrap items-baseline gap-x-1.5 font-bold text-ink-950">
+        <div class:list={["flex grow flex-col rounded-xl border border-sand bg-white p-4 md:min-w-max md:basis-0", r.change ? "basis-full" : "basis-[calc(50%-0.75rem)]"]}>
+          <dt class="w-0 min-w-full text-xs text-neutral-600">{r.label}</dt>
+          <dd class="mt-1 flex flex-wrap items-baseline gap-x-1.5 font-bold md:flex-nowrap text-ink-950">
             {(r.change ?? [r]).map((v, n) => (
               <>
                 {n > 0 && <span role="img" aria-label="から">→</span>}
@@ -35,7 +47,7 @@ const lists = [{ id: "before", h: "取り組み前のボトルネック", items:
               </>
             ))}
           </dd>
-          {r.note && <dd class="mt-1 text-xs text-neutral-600">※{r.note.replace(/^※/, "")}</dd>}
+          {r.note && <dd class="mt-1 w-0 min-w-full text-xs text-neutral-600">※{r.note.replace(/^※/, "")}</dd>}
         </div>
       ))}
     </dl>
@@ -52,14 +64,13 @@ const lists = [{ id: "before", h: "取り組み前のボトルネック", items:
       </div>
     )}
     <section class="mt-6 border-t border-neutral-300 pt-5" aria-labelledby="case-profile">
-      <h3 id="case-profile" class="text-[0.9rem] font-bold text-ink-950">企業プロフィール</h3>
-      <dl class="mt-3 grid grid-cols-2 gap-x-5 gap-y-3 text-sm leading-normal md:grid-cols-3">
-        {facts.map((p) => (
-          <div class:list={["min-w-0", p.value.length > 24 && !p.href && "col-span-full"]}>
-            <dt class="text-xs text-neutral-600">{p.label}</dt>
-            <dd class="break-words text-ink-950">{p.href ? <a href={p.href} class="text-umber underline underline-offset-2">{p.value}</a> : p.value}</dd>
-          </div>
-        ))}
+      <h3 id="case-profile" class="text-[1.05rem] font-bold text-ink-950">{c.name}の企業情報</h3>
+      <dl class="mt-3 grid gap-x-8 gap-y-3 text-sm leading-normal md:grid-cols-3">
+        <div class:list={[official ? "md:col-span-2" : "md:col-span-3"]}><dt class="text-xs text-neutral-600">事業内容</dt><dd class="text-ink-950">{val("事業内容")}</dd></div>
+        {official && <div class="min-w-0"><dt class="text-xs text-neutral-600">公式サイト</dt><dd class="break-words text-ink-950"><a href={official.href} class="text-umber underline underline-offset-2">{official.value}</a></dd></div>}
+      </dl>
+      <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm leading-normal sm:grid-cols-3 md:flex md:flex-wrap md:justify-between">
+        {facts.map(([label, value]) => <div class="md:whitespace-nowrap"><dt class="text-xs text-neutral-600">{label}</dt><dd class="text-ink-950">{value}</dd></div>)}
       </dl>
     </section>
     <div class="mt-6 rounded-lg border border-sand bg-white px-4 py-3 text-sm">
