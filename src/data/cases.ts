@@ -22,7 +22,7 @@ export interface CaseStudy {
   /** 課題・施策の名前（src/data/taxonomy.ts と同じ名前） */
   issues: string[];
   measures: string[];
-  /** 1つめを、一覧カードの大きな数字に使う */
+  /** 事例ページの上の帯に出す数字 */
   results: { label: string; value: string; when: string }[];
   /** マネできるポイント。記事があれば、各章の終わりに順番に出す */
   tips: CaseCard[];
@@ -34,6 +34,8 @@ export interface CaseStudy {
   flow: { title: string; note: string }[];
   profile: { label: string; value: string; href?: string }[];
   sources: { label: string; note: string; href: string }[];
+  /** 事例DBの「CTA記事」。関連する記事・資料に出す記事のページID。空なら自動で選ぶ */
+  ctaPostIds?: string[];
   description: string;
   publishedAt: string;
   checkedAt: string;

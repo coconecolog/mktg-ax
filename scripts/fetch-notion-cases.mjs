@@ -120,10 +120,17 @@ function toCase(page) {
       const [label = "", note = ""] = parts.filter((v) => v !== href);
       return { label: label || href, note, href };
     }),
+    // 関連する記事・資料に出す記事（記事DBのページID。選んだ順）。空なら自動で選ぶ
+    ctaPostIds: (page.properties?.["CTA記事"]?.relation ?? []).map((r) => r.id),
     description: text("ディスクリプション"),
     publishedAt: getDateISO(page, "公開日") || "",
     checkedAt: (getDateISO(page, "最終確認日") || "").slice(0, 10).replaceAll("-", "."),
   };
+  // カードは1項目4枚まで
+  for (const [name, key] of [["取り組む前の課題", "before"], ["やったこと", "did"], ["得られた変化", "after"], ["実現したしくみ", "flow"]]) {
+    if (c[key].length > 4) console.warn(`::warning::事例「${c.name}」の「${name}」は${c[key].length}行あります。先の4行だけを出します`);
+    c[key] = c[key].slice(0, 4);
+  }
   const missing = [
     ["タイトル", c.title],
     ["社名", c.name],

@@ -52,14 +52,17 @@ const chip = "rounded-full border border-neutral-200 bg-white px-4 py-2.5 text-x
       {CASES.map((c) => (
         <li data-row data-issues={c.issues.join("|")} data-industry={c.industry} data-size={c.size} data-pref={c.pref} data-deal={c.deal} data-measures={c.measures.join("|")}>
           <a href={`/cases/${c.slug}`} class="group flex h-full flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white hover:border-umber">
-            <span class="block border-b border-neutral-200 bg-neutral-100 px-6 py-5">
-              <span class="block text-xs font-bold text-neutral-600">{c.results[0].label}</span>
-              <span class="mt-1 block whitespace-nowrap text-[2rem] font-bold leading-tight text-umber">{c.results[0].value}</span>
-              <span class="mt-1 block text-xs text-neutral-600">{c.results[0].when}</span>
+            <span class="flex min-h-[8.5rem] items-center border-b border-neutral-200 bg-neutral-100 px-6 py-5">
+              <span class="card-title block text-xl font-bold leading-normal text-umber">{c.title}</span>
             </span>
             <span class="flex flex-1 flex-col px-6 py-5">
-              <span class="card-title block text-[1.05rem] font-bold leading-relaxed text-ink-950">{c.title}</span>
-              <span class="mt-2 block text-sm text-ink-950">{c.name}</span>
+              {c.before.length > 0 && (
+                <span class="mb-3 block">
+                  <span class="block text-xs font-bold text-neutral-600">取り組む前の課題</span>
+                  <span class="card-title mt-1 block text-[1.05rem] font-bold leading-relaxed text-ink-950">{c.before[0].title}</span>
+                </span>
+              )}
+              <span class="block text-sm text-ink-950">{c.name}</span>
               <span class="mb-5 mt-3 flex flex-wrap gap-1.5">{[c.industry, c.size, c.pref, c.deal === "両方" ? "BtoB・BtoC" : c.deal].map((t) => <span class="rounded bg-neutral-100 px-2 py-0.5 text-xs font-bold text-neutral-600">{t}</span>)}</span>
               <span class="mt-auto block border-t border-neutral-200 pt-4 text-sm">
                 <span class="block text-xs font-bold text-neutral-600">マネできるポイント</span>
