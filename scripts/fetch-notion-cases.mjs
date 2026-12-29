@@ -72,9 +72,9 @@ export async function toArticle(rawBlocks, name = "", idHint = "case", linkMap) 
       const plain = plainOf(node);
       const level = Number(node.type.match(/^heading_([123])$/)?.[1] ?? 0);
       if (level > 0) {
-        // 最初の見出し2＝記事のタイトル。2つめからの見出し2（と見出し1）は番号なし、見出し3は番号つきの章
+        // 最初の見出し2＝記事のタイトル。2つめからの見出し2（と見出し1）は番号なし、見出し3と「1.」などの番号を書いた見出しは番号つきの章
         if (plain && level < 3 && !article.heading) article.heading = plain;
-        else if (plain) article.sections.push({ level: level < 3 ? 2 : 3, heading: plain.replace(/^\d+\s*[.．、]\s*/, "").replace(/。$/, ""), blocks: [] });
+        else if (plain) article.sections.push({ level: level < 3 && !/^\d+\s*[.．、]/.test(plain) ? 2 : 3, heading: plain.replace(/^\d+\s*[.．、]\s*/, "").replace(/。$/, ""), blocks: [] });
         add(node.children ?? []);
         continue;
       }

@@ -1,5 +1,5 @@
 ---
-// 事例ページの上から編集部の見解まで（2026-12-29 運営者が見本の画像で決定。ラベル → タイトル → 結論 → 編集部の見解）。会社の事実は CaseSource.astro
+// 事例ページの上から編集部の見解まで（2026-12-29 運営者が見本の画像で決定。ラベル → タイトル → 編集部の見解）。会社の事実は CaseSource.astro
 import CaseBody from "@/components/CaseBody.astro";
 import type { CaseStudy } from "@/data/cases";
 import type { BlockNode } from "@/lib/types";
@@ -28,29 +28,23 @@ const jaDate = c.publishedAt.slice(0, 10).replace(/^(\d{4})-0?(\d+)-0?(\d+)$/, "
 <h1 class="card-title mt-4 text-[1.7rem] font-bold leading-[1.35] tracking-tight text-ink-950 md:text-[2.25rem]">{c.title}</h1>
 <p class="mt-4 border-b border-neutral-200 pb-7 text-[0.8rem] leading-relaxed text-neutral-600">※本記事は他社が公表している導入事例を一次情報とし、MeerKitLab編集部が「少人数Web担当が現場で使えるか」の視点で読み解いた解説記事です。<a href="#case-source" class="inline-block text-umber underline underline-offset-2">元の事例データ・出典を見る↓</a></p>
 
-{/* 結論：本文の最初の見出し2とリード文。本文が空なら要約を出す */}
-<section class="mt-8 rounded-2xl border border-sand bg-callout p-5 sm:p-8" aria-labelledby="case-conclusion">
-  <p class="text-[0.8rem] font-bold tracking-wide text-umber">CONCLUSION / 結論</p>
-  <h2 id="case-conclusion" class="card-title mt-2 text-xl font-bold leading-[1.6] text-ink-950">{c.article?.heading || c.summary || `${c.name}の事例から学べること`}</h2>
+{/* 編集部の見解：1つの白い枠に、結論（本文の最初の見出し2とリード文。本文が空なら要約）、向いている会社、章を続ける（2026-12-30 運営者決定） */}
+<section class="mt-8 rounded-2xl border border-sand bg-white p-5 shadow-sm sm:p-10" aria-label="編集部の見解">
+  <p class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-4 text-[0.8rem] text-neutral-600"><span class="flex items-center gap-2"><span class="rounded bg-umber-dark px-2.5 py-1 font-bold text-white">編集部の見解</span>読了目安：約{Math.max(1, Math.round(chars / 500))}分</span>{jaDate && <span>公開日：{jaDate}</span>}</p>
+  <h2 id="case-conclusion" class="card-title mt-7 text-xl font-bold leading-[1.6] text-ink-950 md:text-[1.35rem]">{c.article?.heading || c.summary || `${c.name}の事例から学べること`}</h2>
   {lead.length > 0 && <div class="mt-3 space-y-3"><CaseBody blocks={lead} cites={cites} /></div>}
   {c.fits.length > 0 && (
-    <div class="mt-6 rounded-xl border border-sand bg-white px-4 py-4 sm:px-5">
+    <div class="mt-6 rounded-xl border border-sand bg-callout px-4 py-4 sm:px-5">
       <h3 class="text-[0.875rem] font-bold text-ink-950">こんな状況の担当者に参考になります：</h3>
       <ul class="mt-2.5 space-y-2 text-[0.95rem] leading-relaxed text-neutral-700">
         {c.fits.map((t) => <li class="flex gap-2.5"><svg class="mt-1.5 h-4 w-4 shrink-0 text-umber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 6L19 5" /></svg><span>{t}</span></li>)}
       </ul>
     </div>
   )}
+  {sections.map((s, n) => (
+    <section class:list={["mt-11", s.level === 2 && "border-t border-neutral-200 pt-8"]} aria-labelledby={`case-${n + 1}`}>
+      <h2 id={`case-${n + 1}`} class="flex items-start gap-3 text-xl font-bold leading-normal text-ink-950 md:text-[1.35rem]">{s.level === 3 && <span class="mt-1 rounded bg-sand px-2 py-0.5 text-[0.8rem] text-umber-dark" aria-hidden="true">{String(chapterNo(n)).padStart(2, "0")}</span>}<span class="card-title">{s.heading}</span></h2>
+      <div class="mt-4 space-y-4"><CaseBody blocks={s.blocks} cites={cites} warn={s.heading.includes("落とし穴")} /></div>
+    </section>
+  ))}
 </section>
-
-{sections.length > 0 && (
-  <section class="mt-10 rounded-2xl border border-sand bg-white p-5 shadow-sm sm:p-10" aria-label="編集部の見解">
-    <p class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-4 text-[0.8rem] text-neutral-600"><span class="flex items-center gap-2"><span class="rounded bg-umber-dark px-2.5 py-1 font-bold text-white">編集部の見解</span>読了目安：約{Math.max(1, Math.round(chars / 500))}分</span>{jaDate && <span>公開日：{jaDate}</span>}</p>
-    {sections.map((s, n) => (
-      <section class:list={[n === 0 ? "mt-8" : "mt-11", s.level === 2 && n > 0 && "border-t border-neutral-200 pt-8"]} aria-labelledby={`case-${n + 1}`}>
-        <h2 id={`case-${n + 1}`} class="flex items-start gap-3 text-xl font-bold leading-normal text-ink-950 md:text-[1.35rem]">{s.level === 3 && <span class="mt-1 rounded bg-sand px-2 py-0.5 text-[0.8rem] text-umber-dark" aria-hidden="true">{String(chapterNo(n)).padStart(2, "0")}</span>}<span class="card-title">{s.heading}</span></h2>
-        <div class="mt-4 space-y-4"><CaseBody blocks={s.blocks} cites={cites} warn={s.heading.includes("落とし穴")} /></div>
-      </section>
-    ))}
-  </section>
-)}
