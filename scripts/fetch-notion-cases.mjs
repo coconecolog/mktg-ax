@@ -51,6 +51,12 @@ export function splitValue(v) {
   return m ? { pre: m[1].trim(), value: m[2], unit: m[3].trim() } : { pre: "", value: v, unit: "" };
 }
 
+/** 「AからB」「A→B」の形なら、前と後の数字に分ける（例：約100件から約200件）。両方に数字がなければ null */
+export function splitChange(v) {
+  const m = v.match(/^(.*\d.*?)\s*(?:から|→|⇒)\s*(.*\d.*)$/);
+  return m ? [splitValue(m[1]), splitValue(m[2])] : null;
+}
+
 const escapeHtml = (v) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const toHtml = (richText = []) =>
   richText
@@ -105,7 +111,8 @@ export function toArticle(blocks, name = "") {
 export function toCase(page) {
   const text = (name) => getRichTextPlain(page, name).trim();
   const title = getTitleText(page, "タイトル");
-  const officialUrl = page.properties?.["公式URL"]?.url || "";
+  // 「未確認」など、URLでない値はリンクにしない
+  const officialUrl = (page.properties?.["公式URL"]?.url || "").match(/^https?:\/\/.+/)?.[0] ?? "";
   const slug = resolveSlug(text("スラッグ"), page.id, title);
   const pref = getSelectName(page, "都道府県") || "";
   const c = {
@@ -120,7 +127,7 @@ export function toCase(page) {
     measures: getMultiSelectNames(page, "施策"),
     summary: text("要約"),
     fits: lines(page, "向いている会社"),
-    results: rows(page, "成果").map(([label = "", value = "", when = "", note = ""]) => ({ label, ...splitValue(value), when, note })),
+    results: rows(page, "成果").map(([label = "", value = "", when = "", note = ""]) => ({ label, ...splitValue(value), change: splitChange(value), when, note })),
     before: lines(page, "取り組む前の課題"),
     did: lines(page, "やったこと"),
     profile: [

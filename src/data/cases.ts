@@ -24,8 +24,8 @@ export interface CaseStudy {
   summary: string;
   /** 向いている会社。要約の下にチェックリストで出す */
   fits: string[];
-  /** 成果の数字。pre・unit は数字の前後に小さく出す */
-  results: { label: string; pre: string; value: string; unit: string; when: string; note: string }[];
+  /** 成果の数字。pre・unit は数字の前後に小さく出す。change は「AからB」の前と後（事例ページで → でつなぐ） */
+  results: { label: string; pre: string; value: string; unit: string; change?: { pre: string; value: string; unit: string }[] | null; when: string; note: string }[];
   /** 編集部の見解（ページの本文）。段落などを書かれた順に持つ */
   article?: { heading: string; lead: CaseBlock[]; sections: { heading: string; paragraphs: CaseBlock[] }[] } | null;
   before: string[];
