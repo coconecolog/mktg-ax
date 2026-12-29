@@ -4,13 +4,17 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import CaseBody from "@/components/CaseBody.astro";
+import CaseLayout from "@/components/CaseLayout.astro";
 import { CASES, type CaseBlock, type CaseCard, type CaseStudy } from "@/data/cases";
+import { getCaseLayout } from "@/data/caseLayouts";
 import { getLibraryItems, type LibraryItem } from "@/lib/library";
 
 export function getStaticPaths() {
   return CASES.map((c) => ({ params: { slug: c.slug }, props: { c } }));
 }
 const { c } = Astro.props as { c: CaseStudy };
+// 新しい形の内容がある会社は、チェックリストまでを新しい形で出す（やったこと・得られた変化・実現したしくみは、内容が重なるので出さない）
+const layout = getCaseLayout(c.slug);
 
 // 関連する記事・資料：事例DBの「CTA記事」で選んだ記事を、選んだ順に3件まで出す（4件めからは出さない）。
 // 空（または、どれもサイトに出ていない）なら、同じ「施策」のものを3件まで自動で出す。重なる施策が多い順、同じなら新しい順。なければ枠ごと出さない
@@ -89,9 +93,10 @@ const blocks = c.article
   : [{ heading: "", paragraphs: [] as CaseBlock[], tips: all }];
 ---
 
-<BaseLayout title={`${c.title}（${c.name}） | MeerKitLab`} description={c.description || `${c.name}の事例。${c.tips.map((t) => t.title).join("、")}など、自社でマネできるポイントをまとめています。`}>
-  <Breadcrumb narrow items={[{ name: "トップ", href: "/" }, { name: "事例検索", href: "/cases" }, { name: c.name, href: `/cases/${c.slug}` }]} />
+<BaseLayout title={`${layout?.title ?? c.title}（${c.name}） | MeerKitLab`} description={c.description || layout?.summary || `${c.name}の事例。${c.tips.map((t) => t.title).join("、")}など、自社でマネできるポイントをまとめています。`}>
+  <Breadcrumb narrow items={[{ name: "トップ", href: "/" }, { name: layout ? "成功事例データベース" : "事例検索", href: "/cases" }, ...(layout ? [{ name: layout.category, href: `/cases?industry=${encodeURIComponent(c.industry)}` }] : []), { name: c.name, href: `/cases/${c.slug}` }]} />
   <article class="mx-auto max-w-[912px] px-5 pb-20 pt-7">
+    {layout ? <CaseLayout d={layout} name={c.name} official={official} /> : <>
     <div class="flex flex-wrap items-center gap-2 text-[0.8rem] font-bold">
       <span class="rounded bg-umber px-2.5 py-1 text-white">成功事例</span>
       {labels.map((t) => <span class="rounded border border-neutral-200 bg-neutral-100 px-2.5 py-1 text-neutral-600">{t}</span>)}
@@ -166,8 +171,9 @@ const blocks = c.article
       </ol>
     </section>
     )}
+    </>}
 
-    <section class="mt-7 rounded-2xl border border-neutral-200 bg-white px-5 py-5 sm:px-7" aria-labelledby="case-profile">
+    <section class:list={["rounded-2xl border border-neutral-200 bg-white px-5 py-5 sm:px-7", layout ? "mt-11" : "mt-7"]} aria-labelledby="case-profile">
       <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 pb-2.5">
         <h2 id="case-profile" class="text-lg font-bold text-ink-950">企業プロフィール・出典</h2>
         <span class="text-[0.8rem] text-neutral-600">最終確認日：{c.checkedAt}</span>
