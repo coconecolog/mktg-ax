@@ -39,25 +39,25 @@ const chapterNo = (n: number) => (c.article?.sections ?? []).slice(0, n + 1).fil
 <h1 class="card-title mt-4 text-[1.7rem] font-bold leading-[1.35] tracking-tight text-ink-950 md:text-[2.25rem]">{c.title}</h1>
 
 <div class:list={[CARD, "mt-6 overflow-hidden"]}>
-  {/* 会社・要約・成果の背景は、中間の茶（2026-12-29 運営者決定）。文字はすべて白 */}
-  <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 bg-bronze px-5 py-5 text-white sm:px-6">
+  {/* 会社・要約・成果の背景は、薄い茶と中間の茶のあいだの色（2026-12-29 運営者決定。#8c734b は濃すぎた） */}
+  <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 bg-tan px-5 py-5 text-ink-950 sm:px-6">
     <div class="min-w-0 md:flex-1">
       <p class="flex flex-wrap items-center gap-x-3 gap-y-1.5"><span class="text-xl font-bold">{c.name}</span>{staff && <span class="rounded-full bg-white px-3 py-0.5 text-[0.8rem] text-umber-dark">社員数 {staff}</span>}</p>
       {business && <p class="mt-1.5 text-[0.9rem] leading-relaxed">{business}</p>}
     </div>
     {official && <a href={official} class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white bg-white px-4 py-2 text-[0.85rem] font-bold text-ink-950 hover:border-umber">公式サイトを見る<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" /></svg></a>}
   </div>
-  <div class="border-t border-white/30 bg-bronze px-5 py-5 text-white sm:px-6">
-    {c.summary && <p class="mb-4 border-b border-white/30 pb-4 text-[1.05rem] font-bold leading-[1.7]">{c.summary}</p>}
+  <div class="border-t border-umber/25 bg-tan px-5 py-5 text-ink-950 sm:px-6">
+    {c.summary && <p class="mb-4 border-b border-umber/25 pb-4 text-[1.05rem] font-bold leading-[1.7]">{c.summary}</p>}
     <dl class:list={["grid gap-x-10 gap-y-3", RESULT_COLS[c.results.length]]}>
       {c.results.map((r, i) => (
-        <div class:list={["relative flex items-center justify-between gap-x-4", stacked && "md:flex-col md:items-start md:justify-start", i % cols !== 0 && "md:before:absolute md:before:inset-y-0 md:before:-left-5 md:before:w-px md:before:bg-white/30"]}>
+        <div class:list={["relative flex items-center justify-between gap-x-4", stacked && "md:flex-col md:items-start md:justify-start", i % cols !== 0 && "md:before:absolute md:before:inset-y-0 md:before:-left-5 md:before:w-px md:before:bg-umber/25"]}>
           <dt class="min-w-0 text-[0.85rem] leading-snug">{r.label}{r.note && <span class="mt-0.5 block text-[0.75rem]">※{r.note.replace(/^※/, "")}</span>}</dt>
           <dd class="flex shrink-0 flex-wrap items-baseline justify-end gap-x-2 font-bold">
             {(r.change ?? [r]).map((v, n) => (
               <>
                 {n > 0 && <span role="img" aria-label="から">→</span>}
-                <span class="whitespace-nowrap">{v.pre && <span class="mr-0.5 text-[0.8rem]">{v.pre}</span>}<span class:list={["leading-tight", r.change && n === 0 ? "text-[1.3rem]" : "text-[1.75rem]"]}>{v.value}</span>{v.unit && <span class="ml-0.5 text-[0.85rem]">{v.unit}</span>}</span>
+                <span class:list={["whitespace-nowrap", r.change && n > 0 && "text-umber-dark"]}>{v.pre && <span class="mr-0.5 text-[0.8rem]">{v.pre}</span>}<span class:list={["leading-tight", r.change && n === 0 ? "text-[1.3rem]" : "text-[1.75rem]"]}>{v.value}</span>{v.unit && <span class="ml-0.5 text-[0.85rem]">{v.unit}</span>}</span>
               </>
             ))}
           </dd>
