@@ -7,9 +7,11 @@
 // 出す事例（ステータス）：
 //   検討用サイト（DEMO_ONLY=1）＝「照合済み」と「公開」／本番＝「公開」だけ
 //
-// 本文の項目は、1行に1つを「｜」で区切って書く（例：ラベル｜見出し｜説明）。
-// ページの本文は「MeerKitLabの見解」の記事。見出し2＝記事のタイトル、段落＝リード文、見出し3＝章、その下の段落＝章の本文。
-// 太字とコールアウトは使える（コールアウトは記事と同じ見た目。2行以上なら1行目が見出し）。ほかの種類のブロックは出さずに警告する。本文が空なら、マネできるポイントだけを出す。
+// 会社の事実と、検索・一覧に使うものは項目に、編集部が書く文章はページの本文に書く（2026-12-29 運営者決定）。
+// 向いている会社・取り組む前の課題・やったことは、1行に1文。成果は1行に1つ、「項目｜数字｜いつの数字か｜補足」（補足は省略できる）。
+// ページの本文は「編集部の見解」の記事。見出し2＝記事のタイトル、段落＝リード文、見出し3＝章（01、02の番号は自動。手で付けた番号は外す）、その下＝章の本文。
+// 番号付きリスト＝施策の枠（1行目が見出し、2行目から説明）。コールアウト＝記事と同じ見た目（2行以上なら1行目が見出し）。見出しに「落とし穴」を含む章のコールアウトは、注意の枠になる。
+// ほかの種類のブロックは出さずに警告する。本文が空なら、編集部の見解は枠ごと出さない。
 // 取得に失敗したときはビルドを止める。理由：事例が全部消えたサイトを出さず、前回の内容を残すため。
 // 必須の項目が空の事例は、その1社だけを飛ばす。
 
@@ -41,7 +43,13 @@ function rows(page, name) {
     .filter(Boolean)
     .map((line) => line.split(/[｜|]/).map((v) => v.trim()));
 }
-const cards = (page, name) => rows(page, name).map(([label = "", title = "", ...body]) => ({ label, title, body: body.join("｜") }));
+/** 1行に1文。前の書き方（ラベル｜見出し｜説明）が残っていたら、見出しだけを使う */
+const lines = (page, name) => rows(page, name).map((v) => v[1] || v[0]);
+/** 数字を、前の言葉・数字・単位に分ける（例：約100社 → 約 / 100 / 社）。数字がなければ、そのまま大きく出す */
+export function splitValue(v) {
+  const m = v.match(/^(\D*)([\d,.]+[万億千]?[割%％倍]?)(.*)$/);
+  return m ? { pre: m[1].trim(), value: m[2], unit: m[3].trim() } : { pre: "", value: v, unit: "" };
+}
 
 const escapeHtml = (v) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const toHtml = (richText = []) =>
@@ -65,6 +73,13 @@ function toCallout(block, name) {
   return filled.length === 1 ? { head: "", body: filled } : { head: filled[0], body: filled.slice(1) };
 }
 
+/** 番号付きリストの1項目。1行目が見出し、残りの行と中の段落が説明 */
+function toStep(block) {
+  const [title, ...body] = toHtml(block.numbered_list_item.rich_text).split("<br>");
+  for (const child of block._children ?? []) body.push(toHtml(child[child.type]?.rich_text));
+  return { title: title.replace(/<[^>]+>/g, "").trim(), body: body.filter((v) => v.replace(/<[^>]+>/g, "").trim()) };
+}
+
 /** ページの本文（ブロック）を記事の形にする。書かれていなければ null */
 export function toArticle(blocks, name = "") {
   const article = { heading: "", lead: [], sections: [] };
@@ -72,18 +87,22 @@ export function toArticle(blocks, name = "") {
     const richText = block[block.type]?.rich_text;
     const plain = (richText ?? []).map((t) => t.plain_text).join("").trim();
     if (block.type === "heading_2" && plain) article.heading ||= plain;
-    else if (block.type === "heading_3" && plain) article.sections.push({ heading: plain, paragraphs: [] });
+    else if (block.type === "heading_3" && plain) article.sections.push({ heading: plain.replace(/^\d+\s*[.．、]\s*/, "").replace(/。$/, ""), paragraphs: [] });
     else if (block.type === "paragraph") {
       if (plain) (article.sections.at(-1)?.paragraphs ?? article.lead).push(toHtml(richText));
+    } else if (block.type === "numbered_list_item") {
+      const target = article.sections.at(-1)?.paragraphs ?? article.lead;
+      const last = target.at(-1);
+      if (plain) last?.steps ? last.steps.push(toStep(block)) : target.push({ steps: [toStep(block)] });
     } else if (block.type === "callout") {
       const callout = toCallout(block, name);
       if (callout) (article.sections.at(-1)?.paragraphs ?? article.lead).push(callout);
     } else console.warn(`::warning::事例「${name}」の本文に、出せないブロックがあります：${block.type}`);
   }
-  return article.sections.length > 0 ? article : null;
+  return article.sections.length > 0 || article.lead.length > 0 ? article : null;
 }
 
-function toCase(page) {
+export function toCase(page) {
   const text = (name) => getRichTextPlain(page, name).trim();
   const title = getTitleText(page, "タイトル");
   const officialUrl = page.properties?.["公式URL"]?.url || "";
@@ -99,12 +118,11 @@ function toCase(page) {
     deal: getSelectName(page, "取引先") || "",
     issues: getMultiSelectNames(page, "課題"),
     measures: getMultiSelectNames(page, "施策"),
-    results: rows(page, "成果").map(([label = "", value = "", when = ""]) => ({ label, value, when })),
-    tips: cards(page, "マネできるポイント"),
-    before: cards(page, "取り組む前の課題"),
-    did: cards(page, "やったこと"),
-    after: cards(page, "得られた変化"),
-    flow: rows(page, "実現したしくみ").map(([t = "", note = ""]) => ({ title: t, note })),
+    summary: text("要約"),
+    fits: lines(page, "向いている会社"),
+    results: rows(page, "成果").map(([label = "", value = "", when = "", note = ""]) => ({ label, ...splitValue(value), when, note })),
+    before: lines(page, "取り組む前の課題"),
+    did: lines(page, "やったこと"),
     profile: [
       { label: "事業内容", value: text("事業内容") || "未確認" },
       { label: "所在地", value: pref || "未確認" },
@@ -126,8 +144,8 @@ function toCase(page) {
     publishedAt: getDateISO(page, "公開日") || "",
     checkedAt: (getDateISO(page, "最終確認日") || "").slice(0, 10).replaceAll("-", "."),
   };
-  // カードは1項目4枚まで
-  for (const [name, key] of [["成果", "results"], ["取り組む前の課題", "before"], ["やったこと", "did"], ["得られた変化", "after"], ["実現したしくみ", "flow"]]) {
+  // 1項目4行まで
+  for (const [name, key] of [["向いている会社", "fits"], ["成果", "results"], ["取り組む前の課題", "before"], ["やったこと", "did"]]) {
     if (c[key].length > 4) console.warn(`::warning::事例「${c.name}」の「${name}」は${c[key].length}行あります。先の4行だけを出します`);
     c[key] = c[key].slice(0, 4);
   }
@@ -136,7 +154,6 @@ function toCase(page) {
     ["社名", c.name],
     ["スラッグ", slug !== page.id],
     ["成果", c.results.length],
-    ["マネできるポイント", c.tips.length],
     ["出典", c.sources.length],
   ].filter(([, v]) => !v).map(([k]) => k);
   return { c, missing };
