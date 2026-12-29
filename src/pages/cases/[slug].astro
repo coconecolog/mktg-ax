@@ -12,31 +12,17 @@ export function getStaticPaths() {
 }
 const { c } = Astro.props as { c: CaseStudy };
 
-// 関連する記事・資料：事例DBの「CTA1」〜「CTA3」に入れたものを、その順に出す。
-// 3つとも空（または、どれも見つからない）なら、同じ「施策」のものを3件まで自動で出す。重なる施策が多い順、同じなら新しい順。なければ枠ごと出さない
+// 関連する記事・資料：事例DBの「CTA記事」で選んだ記事を、選んだ順に3件まで出す（4件めからは出さない）。
+// 空（または、どれもサイトに出ていない）なら、同じ「施策」のものを3件まで自動で出す。重なる施策が多い順、同じなら新しい順。なければ枠ごと出さない
 const items = getLibraryItems();
-/** サイトのURL（/lab/…）か、NotionのページのURLから、記事・資料を引く */
-function findByUrl(value: string): LibraryItem | undefined {
-  let url: URL;
-  try {
-    url = new URL(value);
-  } catch {
-    return undefined;
-  }
-  if (/(^|\.)notion\.(so|com|site)$/.test(url.hostname)) {
-    // DBを開いたままコピーしたURLは、?p= にページのIDが入る
-    const id = (url.searchParams.get("p") || url.pathname).replaceAll("-", "").match(/[0-9a-f]{32}$/i)?.[0].toLowerCase();
-    return items.find((i) => i.id.replaceAll("-", "").toLowerCase() === id);
-  }
-  const path = decodeURI(url.pathname).replace(/\/$/, "");
-  return items.find((i) => i.href === path);
-}
-const picked: LibraryItem[] = [];
-for (const url of c.ctas ?? []) {
-  const item = findByUrl(url);
-  if (!item) console.warn(`::warning::事例「${c.name}」のCTAに、サイトに出ていない記事・資料があります：${url}`);
-  else if (!picked.includes(item)) picked.push(item);
-}
+const picked = (c.ctaPostIds ?? [])
+  .map((id) => {
+    const item = items.find((i) => i.id === id);
+    if (!item) console.warn(`::warning::事例「${c.name}」のCTA記事に、サイトに出ていない記事があります：https://app.notion.com/p/${id.replaceAll("-", "")}`);
+    return item;
+  })
+  .filter((i): i is LibraryItem => !!i)
+  .slice(0, 3);
 const overlap = (measures: string[]) => measures.filter((m) => c.measures.includes(m)).length;
 const related = picked.length > 0
   ? picked
@@ -44,6 +30,8 @@ const related = picked.length > 0
       .filter((i) => overlap(i.measures) > 0)
       .sort((a, b) => overlap(b.measures) - overlap(a.measures))
       .slice(0, 3);
+// 1件だけのときは横長のカードにし、右にボタンを置く
+const single = related.length === 1;
 // 時点がすべて同じなら、右端に1回だけ出す
 const sameWhen = c.results.every((r) => r.when === c.results[0].when) ? c.results[0].when : "";
 const ICON = {
@@ -190,14 +178,16 @@ const blocks = c.article
         </div>
         <ul class:list={["mt-6 grid gap-4", related.length === 3 ? "md:grid-cols-3" : related.length === 2 && "md:grid-cols-2"]}>
           {related.map((r) => (
-            <li class="group relative flex flex-col rounded-xl border border-white/20 bg-umber-dark p-5 transition hover:-translate-y-0.5 hover:border-gold">
-              <p class="flex items-center justify-between">
+            <li class:list={["group relative flex flex-col rounded-xl border border-white/20 bg-umber-dark p-5 transition hover:-translate-y-0.5 hover:border-gold", single && "md:flex-row md:items-center md:gap-8 md:p-6"]}>
+              <div class:list={["flex flex-1 flex-col", single && "md:min-w-0"]}>
+              <p class:list={["flex items-center", single ? "justify-between md:justify-start md:gap-3" : "justify-between"]}>
                 <span class="rounded bg-ink-950/35 px-2.5 py-0.5 text-xs font-bold text-white">{r.kind === "post" ? "記事" : "無料資料"}</span>
                 <svg class="h-6 w-6 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={r.kind === "post" ? ICON.post : ICON.resource} /></svg>
               </p>
               <h3 class="card-title mt-2.5 text-[1.1rem] font-bold leading-normal">{r.title}</h3>
-              <p class="mb-4 mt-2 line-clamp-3 text-sm leading-relaxed text-callout">{r.ctaDescription || r.description}</p>
-              <div class="mt-auto border-t border-white/20 pt-4">
+              <p class:list={["mb-4 mt-2 line-clamp-3 text-sm leading-relaxed text-callout", single && "md:mb-0"]}>{r.ctaDescription || r.description}</p>
+              </div>
+              <div class:list={["mt-auto border-t border-white/20 pt-4", single && "md:mt-0 md:shrink-0 md:border-0 md:pt-0"]}>
                 <a href={r.href} aria-label={`${r.title}：${r.kind === "post" ? "記事を読む" : "資料を見る"}`} class="inline-flex items-center gap-1.5 rounded-lg bg-gold px-4 py-2 text-sm font-bold text-ink-950 after:absolute after:inset-0 after:rounded-xl group-hover:bg-callout">{r.kind === "post" ? "記事を読む" : "資料を見る"}<span aria-hidden="true">→</span></a>
               </div>
             </li>

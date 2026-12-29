@@ -120,8 +120,8 @@ function toCase(page) {
       const [label = "", note = ""] = parts.filter((v) => v !== href);
       return { label: label || href, note, href };
     }),
-    // 関連する記事・資料に出すもの（最大3件・CTA1から順）。サイトかNotionのページのURL。全部空なら自動で選ぶ
-    ctas: ["CTA1", "CTA2", "CTA3"].map((name) => (page.properties?.[name]?.url || "").trim()).filter(Boolean),
+    // 関連する記事・資料に出す記事（記事DBのページID。選んだ順）。空なら自動で選ぶ
+    ctaPostIds: (page.properties?.["CTA記事"]?.relation ?? []).map((r) => r.id),
     description: text("ディスクリプション"),
     publishedAt: getDateISO(page, "公開日") || "",
     checkedAt: (getDateISO(page, "最終確認日") || "").slice(0, 10).replaceAll("-", "."),

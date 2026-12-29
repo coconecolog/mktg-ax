@@ -34,8 +34,8 @@ export interface CaseStudy {
   flow: { title: string; note: string }[];
   profile: { label: string; value: string; href?: string }[];
   sources: { label: string; note: string; href: string }[];
-  /** Notionの「CTA1」〜「CTA3」。関連する記事・資料に出すページのURL（サイトかNotion）。全部空なら自動で選ぶ */
-  ctas?: string[];
+  /** 事例DBの「CTA記事」。関連する記事・資料に出す記事のページID。空なら自動で選ぶ */
+  ctaPostIds?: string[];
   description: string;
   publishedAt: string;
   checkedAt: string;
