@@ -3,7 +3,7 @@
 // 2026-12-23〜：上に種類・施策・課題の絞り込み、下に記事と資料を混ぜた3列カード（新しい順・ページ送り）
 // 絞り込みはページ内のJS。状態はURLのクエリと同期する（/lab?type=post&issue=numbers&measure=analysis&page=2）。
 //   type=post で記事のみ、type=resource で無料資料のみ。課題・施策のslugは src/data/taxonomy.ts。
-// 旧カテゴリ・タグのページは残しているが、ここからはリンクしない（2026-12-17決定）。
+// 旧カテゴリのページは残しているが、ここからはリンクしない（2026-12-17決定）。用語ページ（タグ）へは用語集（/lab/tag）を通してつなぐ。
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import ItemCard from "@/components/ItemCard.astro";
@@ -94,6 +94,8 @@ const chip =
             </div>
           </div>
         </section>
+        {/* 用語集へのリンク（スマホで絞り込みを閉じていても見えるよう、絞り込みの外に置く。2026-12-29） */}
+        <p class="mt-5 text-sm"><a href="/lab/tag" class="font-bold text-umber hover:underline">用語集を見る<span aria-hidden="true" class="ml-1.5">→</span></a></p>
       </div>
     </div>
 
