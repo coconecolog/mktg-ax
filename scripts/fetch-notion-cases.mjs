@@ -4,8 +4,9 @@
 // 実行方法: npm run fetch-notion-cases （npm run build の中で自動的に呼ばれます）
 // 必要な環境変数: NOTION_TOKEN（事例DBのIDは下の既定値を使う）
 //
-// 出す事例（ステータス）：
-//   検討用サイト（DEMO_ONLY=1）＝「照合済み」と「公開」／本番＝「公開」だけ
+// 出す事例（記事DBと同じ決まり。2026-12-30 運営者決定）：
+//   本番＝ステータスが「公開」のもの。「公開後の編集中」は、前回公開した内容のまま出す（cases-status-snapshot.json）。「未公開」は出さない
+//   検討用サイト（DEMO_ONLY=1）＝「デモ用」に✅があるもの。ステータスに関係なく最新の内容を出す
 //
 // 会社の事実と、検索・一覧に使うものは項目に、編集部が書く文章はページの本文に書く（2026-12-29 運営者決定）。
 // 向いている会社・取り組む前の課題・やったことは、1行に1文。成果は1行に1つ、「項目｜数字｜いつの数字か｜補足」（補足は省略できる）。
@@ -23,9 +24,11 @@ import {
   getTitleText,
   getRichTextPlain,
   getSelectName,
+  getStatusOrSelectName,
   getMultiSelectNames,
   getDateISO,
   isScheduledForFuture,
+  POST_STATUS,
   resolveSlug,
   makeAnchorFactory,
   transformBlocks,
@@ -34,10 +37,21 @@ import {
 
 const DEFAULT_CASES_DATABASE_ID = "44316da1dade81e6a01edbfaa509f6e0";
 const DEMO_ONLY = process.env.DEMO_ONLY === "1";
-const VISIBLE = DEMO_ONLY ? ["照合済み", "公開"] : ["公開"];
 
 const CACHE_DIR = path.resolve(process.cwd(), ".notion-cache");
 const CACHE_FILE = path.join(CACHE_DIR, "cases.json");
+// 「公開後の編集中」の事例を前回公開した内容のまま出すための控え。GitHub Actionsのキャッシュでビルドをまたいで持ち越す（deploy.yml）
+const SNAPSHOT_FILE = path.join(CACHE_DIR, "cases-status-snapshot.json");
+
+/** 前回公開した内容（NotionのページID → 事例）。控えがなければ空 */
+async function readSnapshot() {
+  try {
+    const { cases } = JSON.parse(await fs.readFile(SNAPSHOT_FILE, "utf-8"));
+    return new Map((cases ?? []).map((c) => [c.id, c]));
+  } catch {
+    return new Map();
+  }
+}
 
 /** 1行に1つ、「｜」区切り。空の行は飛ばす。半角の | も同じに扱う */
 function rows(page, name) {
@@ -164,11 +178,27 @@ async function main() {
   const dataSourceId = await resolveDataSourceId(token, process.env.NOTION_CASES_DATABASE_ID || DEFAULT_CASES_DATABASE_ID);
   const pages = await queryAllPages(token, dataSourceId);
 
+  const previous = DEMO_ONLY ? new Map() : await readSnapshot();
   const cases = [];
-  const pageIds = new Map();
+  const kept = new Set(); // 前回公開した内容のまま出す事例。本文を取り直さない
   for (const page of pages) {
-    if (!VISIBLE.includes(getSelectName(page, "ステータス"))) continue;
-    if (!DEMO_ONLY && isScheduledForFuture(page, "公開日")) continue;
+    const status = getStatusOrSelectName(page, "ステータス");
+    if (DEMO_ONLY) {
+      if (page.properties?.["デモ用"]?.checkbox !== true) continue;
+    } else {
+      if (status !== POST_STATUS.published && status !== POST_STATUS.editing) continue;
+      if (isScheduledForFuture(page, "公開日")) continue;
+    }
+    if (!DEMO_ONLY && status === POST_STATUS.editing) {
+      const prev = previous.get(page.id);
+      if (!prev) console.warn(`::warning::「公開後の編集中」の事例に、前回公開した内容がないため飛ばしました。一度「公開」にしてから編集中にしてください：${page.url}`);
+      else if (cases.some((x) => x.slug === prev.slug)) console.warn(`::warning::事例「${prev.name}」を飛ばしました。スラッグ「${prev.slug}」がほかの事例と重なっています`);
+      else {
+        kept.add(prev);
+        cases.push(prev);
+      }
+      continue;
+    }
     const { c, missing } = toCase(page);
     if (missing.length > 0) {
       console.warn(`::warning::事例「${c.name || c.title || page.id}」を飛ばしました。空か不正な項目：${missing.join("、")}`);
@@ -178,18 +208,19 @@ async function main() {
       console.warn(`::warning::事例「${c.name}」を飛ばしました。スラッグ「${c.slug}」がほかの事例と重なっています`);
       continue;
     }
-    pageIds.set(c, page.id);
-    cases.push(c);
+    cases.push({ id: page.id, ...c });
   }
   // 本文の「@」で選んだページを、サイト内のURLにする（記事・資料に、事例も足す）
   const linkMap = await buildNotionLinkMap(token);
-  for (const [c, id] of pageIds) linkMap.set(id, `/cases/${c.slug}`);
-  for (const [c, id] of pageIds) c.article = await toArticle(await fetchBlockChildrenRecursive(token, id), c.name, id, linkMap);
+  for (const c of cases) linkMap.set(c.id, `/cases/${c.slug}`);
+  for (const c of cases) if (!kept.has(c)) c.article = await toArticle(await fetchBlockChildrenRecursive(token, c.id), c.name, c.id, linkMap);
   // 公開日の新しい順。公開日が空のものは後ろ
   cases.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 
   await fs.mkdir(CACHE_DIR, { recursive: true });
-  await fs.writeFile(CACHE_FILE, JSON.stringify({ generatedAt: new Date().toISOString(), cases }, null, 2));
+  const output = JSON.stringify({ generatedAt: new Date().toISOString(), cases }, null, 2);
+  await fs.writeFile(CACHE_FILE, output);
+  if (!DEMO_ONLY) await fs.writeFile(SNAPSHOT_FILE, output);
   console.log(`[fetch-notion-cases] 完了: ${pages.length}件中 ${cases.length}件を .notion-cache/cases.json に書き出しました。`);
 }
 
