@@ -17,6 +17,16 @@ const sections = c.article?.sections ?? [];
 const lead = c.article?.lead ?? [];
 // 章の番号は、見出し3だけに付ける
 const chapterNo = (n: number) => sections.slice(0, n + 1).filter((x) => x.level === 3).length;
+// 企業情報（2026-12-30 運営者決定）：薄い茶色の枠の左に置く。右は「こんな状況の担当者に参考になります」。社員数の（）の補足は出さない（時点は出典に書いてあるため）
+const val = (label: string) => c.profile.find((p) => p.label === label)?.value || "未確認";
+const facts = [
+  ["業種", c.industry || "未確認"],
+  ["創業", val("創業")],
+  ["年商", val("年商")],
+  ["取引先", (c.deal === "両方" ? "BtoB・BtoC" : c.deal) || "未確認"],
+  ["社員数", val("社員数").replace(/[（(].*$/, "").trim()],
+  ["所在地", val("所在地")],
+];
 const jaDate = c.publishedAt.slice(0, 10).replace(/^(\d{4})-0?(\d+)-0?(\d+)$/, "$1年$2月$3日");
 ---
 
@@ -33,14 +43,23 @@ const jaDate = c.publishedAt.slice(0, 10).replace(/^(\d{4})-0?(\d+)-0?(\d+)$/, "
   <p class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-4 text-[0.8rem] text-neutral-600"><span class="flex items-center gap-2"><span class="rounded bg-umber-dark px-2.5 py-1 font-bold text-white">編集部の見解</span>読了目安：約{Math.max(1, Math.round(chars / 500))}分</span>{jaDate && <span>公開日：{jaDate}</span>}</p>
   <h2 id="case-conclusion" class="card-title mt-7 text-xl font-bold leading-[1.6] text-ink-950 md:text-[1.35rem]">{c.article?.heading || c.summary || `${c.name}の事例から学べること`}</h2>
   {lead.length > 0 && <div class="mt-3 space-y-3"><CaseBody blocks={lead} cites={cites} /></div>}
-  {c.fits.length > 0 && (
-    <div class="mt-6 rounded-xl border border-sand bg-callout px-4 py-4 sm:px-5">
-      <h3 class="text-[0.875rem] font-bold text-ink-950">こんな状況の担当者に参考になります：</h3>
-      <ul class="mt-2.5 space-y-2 text-[0.95rem] leading-relaxed text-neutral-700">
-        {c.fits.map((t) => <li class="flex gap-2.5"><svg class="mt-1.5 h-4 w-4 shrink-0 text-umber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 6L19 5" /></svg><span>{t}</span></li>)}
-      </ul>
-    </div>
-  )}
+  <div class:list={["mt-6 grid gap-x-8 gap-y-5 rounded-xl border border-sand bg-callout p-4 sm:p-5", c.fits.length > 0 && "md:grid-cols-2"]}>
+    <section aria-labelledby="case-profile">
+      <h3 id="case-profile" class="text-[0.875rem] font-bold text-ink-950">{c.name}の企業情報</h3>
+      <dl class="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm leading-normal sm:grid-cols-3">
+        <div class="col-span-full"><dt class="text-xs text-neutral-600">事業内容</dt><dd class="text-ink-950">{val("事業内容")}</dd></div>
+        {facts.map(([label, value]) => <div class="min-w-0"><dt class="text-xs text-neutral-600">{label}</dt><dd class="text-ink-950">{value}</dd></div>)}
+      </dl>
+    </section>
+    {c.fits.length > 0 && (
+      <section class="border-t border-umber/25 pt-5 md:border-l md:border-t-0 md:pl-8 md:pt-0" aria-labelledby="case-fits">
+        <h3 id="case-fits" class="text-[0.875rem] font-bold text-ink-950">こんな状況の担当者に参考になります：</h3>
+        <ul class="mt-2.5 space-y-2 text-[0.95rem] leading-relaxed text-neutral-700">
+          {c.fits.map((t) => <li class="flex gap-2.5"><svg class="mt-1.5 h-4 w-4 shrink-0 text-umber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 6L19 5" /></svg><span>{t}</span></li>)}
+        </ul>
+      </section>
+    )}
+  </div>
   {sections.map((s, n) => (
     <section class:list={["mt-11", s.level === 2 && "border-t border-neutral-200 pt-8"]} aria-labelledby={`case-${n + 1}`}>
       <h2 id={`case-${n + 1}`} class="flex items-start gap-3 text-xl font-bold leading-normal text-ink-950 md:text-[1.35rem]">{s.level === 3 && <span class="mt-1 rounded bg-sand px-2 py-0.5 text-[0.8rem] text-umber-dark" aria-hidden="true">{String(chapterNo(n)).padStart(2, "0")}</span>}<span class="card-title">{s.heading}</span></h2>

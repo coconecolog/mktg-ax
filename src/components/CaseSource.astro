@@ -8,30 +8,21 @@ const whens = c.results.filter((r) => r.when);
 const when = new Set(whens.map((r) => plain(r.when))).size > 1
   ? whens.map((r) => `${r.label} ${plain(r.when)}`).join("、")
   : plain(whens[0]?.when ?? "");
-// 企業情報（2026-12-30 運営者決定）：公式サイトは見出しと同じ行の右端。1段めは事業内容、2段めは業種〜所在地を1行で。社員数の（）の補足は出さない（時点は出典に書いてあるため）
-const of = (label: string) => c.profile.find((p) => p.label === label);
-const val = (label: string) => of(label)?.value || "未確認";
-const official = of("公式サイト");
-const facts = [
-  ["業種", c.industry || "未確認"],
-  ["創業", val("創業")],
-  ["年商", val("年商")],
-  ["取引先", (c.deal === "両方" ? "BtoB・BtoC" : c.deal) || "未確認"],
-  ["社員数", plain(val("社員数"))],
-  ["所在地", val("所在地")],
-];
+// 企業情報は、ページ上の「編集部の見解」の枠に出す（CaseLayout.astro）。ここには公式サイトだけを、社名と同じ行の右端に置く（2026-12-30 運営者決定）
+const official = c.profile.find((p) => p.label === "公式サイト");
 const lists = [{ id: "before", h: "取り組み前のボトルネック", items: c.before }, { id: "did", h: "主な施策（公表事例より）", items: c.did }].filter((l) => l.items.length > 0);
 ---
 
 <section id="case-source" class="mt-14 scroll-mt-24" aria-labelledby="case-source-h">
   <h2 id="case-source-h" class="flex items-center gap-3 text-[0.8rem] font-bold tracking-wide text-umber before:h-px before:flex-1 before:bg-neutral-300 after:h-px after:flex-1 after:bg-neutral-300">SOURCE / 根拠となる事例データ</h2>
   <div class="mt-4 rounded-2xl border border-sand bg-[#fbf7ef] p-5 sm:p-8">
-    <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-      <div>
-        <span class="inline-block rounded border border-neutral-300 bg-white px-2 py-0.5 text-xs font-bold text-umber-dark">外部公表事例の要約</span>
-        <p class="mt-1.5 text-xl font-bold text-ink-950">{c.name}</p>
-      </div>
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+      <span class="inline-block rounded border border-neutral-300 bg-white px-2 py-0.5 text-xs font-bold text-umber-dark">外部公表事例の要約</span>
       {(c.sourceMonth || when) && <p class="text-[0.8rem] text-neutral-600">{c.sourceMonth ? `情報元の掲載日：${c.sourceMonth}` : `情報時点：${when}`}</p>}
+    </div>
+    <div class="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+      <p class="text-xl font-bold text-ink-950">{c.name}</p>
+      {official && <p class="min-w-0 break-words text-sm"><span class="text-xs text-neutral-600">公式サイト：</span><a href={official.href} class="text-umber underline underline-offset-2">{official.value}</a></p>}
     </div>
     {c.summary && <p class="mt-4 text-[0.95rem] leading-[1.8] text-neutral-700">{c.summary}</p>}
     {/* 成果は1行に並べる。「AからB」は A → B を改行せずに出す */}
@@ -63,16 +54,6 @@ const lists = [{ id: "before", h: "取り組み前のボトルネック", items:
         ))}
       </div>
     )}
-    <section class="mt-6 border-t border-neutral-300 pt-5" aria-labelledby="case-profile">
-      <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h3 id="case-profile" class="text-[1.05rem] font-bold text-ink-950">{c.name}の企業情報</h3>
-        {official && <p class="min-w-0 break-words text-sm"><span class="text-xs text-neutral-600">公式サイト：</span><a href={official.href} class="text-umber underline underline-offset-2">{official.value}</a></p>}
-      </div>
-      <dl class="mt-3 text-sm leading-normal"><div><dt class="text-xs text-neutral-600">事業内容</dt><dd class="text-ink-950">{val("事業内容")}</dd></div></dl>
-      <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm leading-normal sm:grid-cols-3 md:flex md:flex-wrap md:justify-between">
-        {facts.map(([label, value]) => <div class="md:whitespace-nowrap"><dt class="text-xs text-neutral-600">{label}</dt><dd class="text-ink-950">{value}</dd></div>)}
-      </dl>
-    </section>
     <div class="mt-6 rounded-lg border border-sand bg-white px-4 py-3 text-sm">
       <h3 class="text-[0.8rem] font-bold text-ink-950">出典・引用元</h3>
       <ul class="mt-1.5 space-y-1">
