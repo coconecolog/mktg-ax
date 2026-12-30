@@ -10,6 +10,8 @@ export const SIZES = ["〜20名", "21〜50名", "51〜100名", "101〜300名", "
 export const DEALS = ["BtoB", "BtoC", "両方"];
 
 export interface CaseStudy {
+  /** NotionのページID */
+  id: string;
   slug: string;
   title: string;
   name: string;
