@@ -72,8 +72,7 @@ export const HOME_TOOLS_ITEMS = [
 export const NAV_LINKS = [
   { href: "/lab", label: "Lab（記事・資料）" },
   { href: "/tools", label: "無料ツール" },
-  { href: "/service", label: "サービスについて" },
-  { href: "/contact", label: "お問い合わせ" },
+  { href: "/cases", label: "事例検索" },
 ] as const;
 
 export const POSTS_PER_PAGE = 12; // 記事一覧は3列なので3の倍数にする（2026-10-29）

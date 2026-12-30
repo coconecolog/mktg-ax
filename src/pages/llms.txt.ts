@@ -6,6 +6,7 @@ import type { APIRoute } from "astro";
 import { SITE_NAME, SITE_NAME_KANA, SITE_NAME_PARTS, SITE_URL, SITE_DESCRIPTION, SITE_TAGLINE } from "@/consts";
 import { getStandardPages } from "@/lib/standards";
 import { OTHER_TOOLS } from "@/data/tools";
+import { CASES } from "@/data/cases";
 import { getAllCategories, getAllPosts, getCategoryPath } from "@/lib/posts";
 import { getAllResources } from "@/lib/resources";
 
@@ -23,6 +24,7 @@ export const GET: APIRoute = ({ site }) => {
   const resources = getAllResources().map((r) =>
     link(r.title, `/lab/whitepapers/${r.slug}`, r.metaDescription || r.description),
   );
+  const cases = CASES.map((c) => link(`${c.title}（${c.name}）`, `/cases/${c.slug}`, c.summary));
   const parts = SITE_NAME_PARTS.map((p) => `${p.en}（${p.kana}）＝${p.meaning}`).join("、");
 
   const section = (title: string, lines: string[]) => (lines.length > 0 ? `## ${title}\n\n${lines.join("\n")}\n` : "");
@@ -39,9 +41,10 @@ ${section("数字の基準", standards)}
 ${section("Labのカテゴリ", categories)}
 ${section("記事", posts)}
 ${section("無料ダウンロード資料", resources)}
+${section("中小企業のマーケティング事例", cases)}
 ## Optional
 
-${[link("無料ツール", "/tools", "登録不要で使える無料ツールの一覧"), link("Lab（記事・資料）", "/lab", "記事とダウンロード資料の一覧"), link("サービスについて", "/service", "運営とサイト名の由来"), link("全文版（llms-full.txt）", "/llms-full.txt", "記事・資料の本文をまとめたもの"), ...otherTools].join("\n")}
+${[link("無料ツール", "/tools", "登録不要で使える無料ツールの一覧"), link("Lab（記事・資料）", "/lab", "記事とダウンロード資料の一覧"), link("事例検索", "/cases", "中小企業のマーケティング事例を、施策・課題・業種・社員数から探せる"), link("サービスについて", "/service", "運営とサイト名の由来"), link("全文版（llms-full.txt）", "/llms-full.txt", "記事・資料の本文をまとめたもの"), ...otherTools].join("\n")}
 `;
   return new Response(body.replace(/\n{3,}/g, "\n\n"), {
     headers: { "Content-Type": "text/plain; charset=utf-8" },

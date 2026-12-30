@@ -71,6 +71,10 @@ for (const resource of readCache("resources.json")?.resources ?? []) {
   const lastmod = toLastmod(resource.updatedAt || resource.publishedAt);
   if (resource.slug && lastmod) LASTMOD_BY_PATH.set(`/lab/whitepapers/${resource.slug}`, lastmod);
 }
+for (const c of readCache("cases.json")?.cases ?? []) {
+  const lastmod = toLastmod(c.publishedAt);
+  if (c.slug && lastmod) LASTMOD_BY_PATH.set(`/cases/${c.slug}`, lastmod);
+}
 
 // https://astro.build/config
 export default defineConfig({

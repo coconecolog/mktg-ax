@@ -1,0 +1,58 @@
+---
+// 事例ページの本文。記事と同じ部品（NotionBlocks.astro）で出す。記事の部品を増やすと、事例にもそのまま出る。
+// 事例だけの見た目は2つ：番号付きリスト＝番号付きの枠、「落とし穴」の章のコールアウト＝注意の枠
+import type { BlockNode } from "@/lib/types";
+import { splitFirstLine } from "@/lib/richTextLines";
+import NotionBlocks from "./NotionBlocks.astro";
+import RichText from "./RichText.astro";
+const { blocks, cites = [], warn = false } = Astro.props as { blocks: BlockNode[]; cites?: number[]; warn?: boolean };
+
+// 同じ見た目のブロックが続くところをまとめる
+const kindOf = (b: BlockNode) => (b.type === "numbered_list_item" ? "steps" : warn && b.type === "callout" ? "warn" : "common");
+const groups: { kind: string; items: BlockNode[] }[] = [];
+for (const b of blocks) {
+  const kind = kindOf(b);
+  const last = groups.at(-1);
+  if (last?.kind === kind) last.items.push(b);
+  else groups.push({ kind, items: [b] });
+}
+const split = (b: BlockNode) => splitFirstLine(b.richText ?? []);
+---
+
+{groups.map((g) =>
+  g.kind === "common" ? (
+    <div class="prose-notion case-body"><NotionBlocks blocks={g.items} cites={cites} /></div>
+  ) : g.kind === "steps" ? (
+    <ol class="space-y-3">
+      {g.items.map((b, i) => {
+        const { head, rest } = split(b);
+        return (
+          <li class="flex gap-4 rounded-2xl border border-neutral-200 bg-neutral-50 p-5 sm:px-6">
+            {g.items.length > 1 && <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-umber text-sm font-bold text-white" aria-hidden="true">{i + 1}</span>}
+            <div class="min-w-0 flex-1">
+              <h4 class="card-title text-[1.05rem] font-bold leading-normal text-ink-950"><RichText items={head} cites={cites} /></h4>
+              {rest.length > 0 && <p class="mt-1 text-[0.95rem] leading-[1.8] text-neutral-700"><RichText items={rest} cites={cites} /></p>}
+              {!!b.children?.length && <div class="prose-notion case-body case-body-sm mt-1"><NotionBlocks blocks={b.children} cites={cites} /></div>}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  ) : (
+    g.items.map((b) => {
+      const { head, rest } = split(b);
+      const hasHead = head.length > 0 && (rest.length > 0 || !!b.children?.length);
+      const body = hasHead ? rest : (b.richText ?? []);
+      return (
+        <div class="flex gap-3 rounded-2xl border border-gold bg-[#fdf7f1] p-5 sm:px-6">
+          <span class="shrink-0 text-lg font-bold leading-normal text-[#c2562b]" aria-hidden="true">!</span>
+          <div class="min-w-0 flex-1">
+            {hasHead && <h4 class="card-title font-bold leading-relaxed text-ink-950"><RichText items={head} cites={cites} /></h4>}
+            {body.length > 0 && <p class="mt-1.5 text-[0.95rem] leading-[1.8] text-neutral-700"><RichText items={body} cites={cites} /></p>}
+            {!!b.children?.length && <div class="prose-notion case-body case-body-sm mt-1.5"><NotionBlocks blocks={b.children} cites={cites} /></div>}
+          </div>
+        </div>
+      );
+    })
+  )
+)}

@@ -49,6 +49,15 @@ jobs:
           restore-keys: |
             notion-build-assets-
 
+      - name: 「公開後の編集中」の事例用の控えを復元
+        # 上のキャッシュの path に足すと、キャッシュが別物として扱われて記事の控えが消えるため、分けて持つ
+        uses: actions/cache/restore@v4
+        with:
+          path: .notion-cache/cases-status-snapshot.json
+          key: notion-cases-${{ github.run_id }}
+          restore-keys: |
+            notion-cases-
+
       - name: Notionから記事・資料データを取得してビルド
         run: npm run build
         env:
@@ -74,6 +83,12 @@ jobs:
             public/images/notion/
             public/images/generated/
           key: notion-build-assets-${{ github.run_id }}
+
+      - name: 「公開後の編集中」の事例用の控えを保存
+        uses: actions/cache/save@v4
+        with:
+          path: .notion-cache/cases-status-snapshot.json
+          key: notion-cases-${{ github.run_id }}
 
       - name: Cloudflare Pagesへデプロイ（direct upload / 無料枠のビルド回数を消費しない）
         uses: cloudflare/wrangler-action@v3
