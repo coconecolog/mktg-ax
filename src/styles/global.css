@@ -16,6 +16,7 @@
   --color-umber-dark: #57472d; /* 主ボタンにマウスを乗せたとき */
   --color-bronze: #8c734b; /* 中間の茶：黒い面の上の札（文字は黒） */
   --color-gold: #dfc18a; /* 明るい金：黒い面の上の線・アイコン・強調 */
+  --color-sand: #e5dac6; /* ベージュ：事例カードの帯（文字は umber-dark） */
   --color-callout: #f2e9d8; /* 薄い茶：コールアウトの面 */
   --color-night: #0d0e10; /* 黒い面 */
   --color-night-card: #1a1c22;
@@ -234,4 +235,17 @@ a.is-external.flex::after {
   .prose-notion.log-article > h2 {
     font-size: 1.35em;
   }
+}
+
+/* 事例ページの本文（2026-12-29）：記事と同じ部品を、事例の文字の大きさで出す（CaseBody.astro） */
+.prose-notion.case-body {
+  font-size: 1rem;
+  color: var(--color-neutral-700);
+}
+.prose-notion.case-body-sm {
+  font-size: 0.95rem;
+  line-height: 1.8;
+}
+.prose-notion.case-body li::marker {
+  color: var(--color-umber);
 }

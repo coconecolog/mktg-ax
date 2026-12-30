@@ -1,0 +1,138 @@
+---
+// 事例検索（2026-12-30〜 本番）。データはNotionの事例DB（src/data/cases.ts が読み込む）
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import { CASES, INDUSTRIES, SIZES } from "@/data/cases";
+import { ISSUES, MEASURES } from "@/data/taxonomy";
+import { MEASURE_ICONS } from "@/data/measure-icons";
+
+type Case = (typeof CASES)[number];
+const count = (fn: (c: Case) => boolean) => CASES.filter(fn).length;
+/** 「両方」は、BtoBでもBtoCでも出す */
+const dealsOf = (c: Case) => (c.deal === "両方" ? ["BtoB", "BtoC"] : [c.deal].filter(Boolean));
+const measures = MEASURES.map((m) => ({ name: m.name, icon: MEASURE_ICONS[m.slug], n: count((c) => c.measures.includes(m.name)) }));
+const iconOf = (name: string) => measures.find((m) => m.name === name)?.icon;
+const selects = [
+  { key: "issue", label: "いまの課題", options: ISSUES.map((i) => ({ v: i.name, n: count((c) => c.issues.includes(i.name)) })) },
+  { key: "industry", label: "業種", options: INDUSTRIES.map((v) => ({ v, n: count((c) => c.industry === v) })) },
+  { key: "size", label: "社員数", options: SIZES.map((v) => ({ v, n: count((c) => c.size === v) })) },
+  { key: "pref", label: "地域", options: [...new Set(CASES.map((c) => c.pref).filter(Boolean))].map((v) => ({ v, n: count((c) => c.pref === v) })) },
+  { key: "deal", label: "取引先", options: ["BtoB", "BtoC"].map((v) => ({ v, n: count((c) => dealsOf(c).includes(v)) })) },
+];
+// カードは事例DBの今ある項目だけで作る（2026-12-29 運営者決定）。施策名とアイコンは施策の1つ目、数字は成果の1行目
+const cards = CASES.map((c) => {
+  const r = c.results[0];
+  return {
+    c,
+    measure: c.measures[0] ?? "",
+    number: (r.change ?? [r]).map((v) => `${v.pre}${v.value}${v.unit}`).join(" → "),
+    numberLabel: r.label,
+    heading: (c.before[0] ?? c.title).replace(/。$/, ""),
+    did: (c.did[0] ?? "").replace(/。$/, ""),
+    tags: [c.industry, c.size, c.pref, dealsOf(c).join("・")].filter(Boolean),
+  };
+});
+/** 「・」のうしろで改行できるようにする */
+const parts = (name: string) => name.split(/(?<=・)/);
+---
+
+<BaseLayout title="中小企業のマーケティング事例検索 | MeerKitLab" description="中小企業のマーケティング事例を、施策・課題・業種・社員数から探せます。成果の数字と、自社でマネできるポイントをまとめています。" pagefindIgnore>
+  <Breadcrumb items={[{ name: "トップ", href: "/" }, { name: "事例検索", href: "/cases" }]} />
+  <div class="mx-auto max-w-6xl px-5 pb-20 pt-8" data-cases>
+    <h1 class="text-[2rem] font-bold leading-snug tracking-tight text-ink-950 md:text-4xl">事例検索</h1>
+    <p class="mt-3 text-neutral-600">自社に近い会社の取り組みから、マネできるポイントを探せます。</p>
+
+    <section class="mt-8 rounded-2xl border border-neutral-200 bg-white p-5 md:p-7" aria-label="絞り込み">
+      <div class="flex items-center justify-between gap-4">
+        <h2 class="text-sm font-bold text-ink-950">施策</h2>
+        <button type="button" data-clear class="rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm font-bold text-ink-950 hover:border-umber">条件をクリア</button>
+      </div>
+      <div class="mt-3 grid grid-cols-3 gap-1.5 sm:grid-cols-5 lg:grid-cols-7" role="group" aria-label="施策で絞り込む">
+        {measures.map((m) => (
+          <button type="button" data-measure={m.name} aria-pressed="false" disabled={m.n === 0} class="group flex min-h-24 flex-col items-center gap-1.5 rounded-lg border border-neutral-100 bg-neutral-100 px-1 py-2.5 text-xs leading-snug text-ink-950 transition-colors hover:border-umber aria-pressed:border-umber-dark aria-pressed:bg-umber-dark aria-pressed:text-white disabled:cursor-not-allowed disabled:text-neutral-600 disabled:hover:border-neutral-100">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-7 shrink-0 text-umber group-aria-pressed:text-white"><path d={m.icon} /></svg>
+            <span>{parts(m.name).map((v) => <span class="inline-block">{v}</span>)}</span>
+            <span class="mt-auto">{m.n}件</span>
+          </button>
+        ))}
+      </div>
+      <div class="mt-5 grid grid-cols-2 gap-4 border-t border-neutral-200 pt-5 md:grid-cols-3 lg:grid-cols-5">
+        {selects.map((s) => (
+          <label class="block min-w-0 text-sm font-bold text-ink-950">
+            {s.label}
+            <select data-key={s.key} class="mt-1.5 h-11 w-full rounded-lg border border-neutral-300 bg-white px-2.5 text-sm font-normal">
+              <option value="">すべて</option>
+              {s.options.map((o) => <option value={o.v} disabled={o.n === 0}>{o.v}（{o.n}）</option>)}
+            </select>
+          </label>
+        ))}
+      </div>
+    </section>
+
+    <h2 class="mt-10 text-2xl font-bold tracking-tight text-ink-950" aria-live="polite"><span data-count>{CASES.length}</span>件の事例</h2>
+    <p data-empty hidden class="mt-6 rounded-xl bg-neutral-100 px-6 py-12 text-center text-neutral-600">条件に合う事例はまだありません。条件を減らしてお試しください。</p>
+
+    <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {cards.map(({ c, measure, number, numberLabel, heading, did, tags }) => (
+        <li data-row data-issue={c.issues.join("|")} data-measure={c.measures.join("|")} data-industry={c.industry} data-size={c.size} data-pref={c.pref} data-deal={dealsOf(c).join("|")}>
+          <a href={`/cases/${c.slug}`} class="group flex h-full flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white hover:border-umber">
+            <span class="flex min-h-32 items-center justify-between gap-3 bg-sand px-5 py-4 text-umber-dark">
+              <span class="block min-w-0">
+                <span class="block text-[0.8125rem] font-bold">{measure}</span>
+                <span class:list={["mt-1.5 block font-bold leading-tight", number.length > 9 ? "text-xl" : "text-3xl"]}>{number.split(" → ").map((v, n) => <>{n > 0 && " "}<span class="inline-block">{n > 0 && "→ "}{v}</span></>)}</span>
+                <span class="mt-1 block text-[0.8125rem]">{numberLabel}</span>
+              </span>
+              {iconOf(measure) && <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="size-15 shrink-0"><path d={iconOf(measure)} /></svg>}
+            </span>
+            <span class="flex flex-1 flex-col px-5 pb-4 pt-5">
+              <span class="card-title line-clamp-2 min-h-[3.1em] text-[1.0625rem] font-bold leading-[1.55] text-ink-950">{heading}</span>
+              <span class="mt-1.5 block text-sm text-neutral-600">{c.name}</span>
+              <span class="mb-4 mt-2.5 flex flex-wrap gap-1.5">{tags.map((t) => <span class="rounded bg-neutral-100 px-2 py-0.5 text-xs text-neutral-700">{t}</span>)}</span>
+              <span class="mt-auto block border-t border-neutral-200 pt-3.5 text-sm">
+                {did && <span class="block text-xs text-neutral-600">取り組み</span>}
+                {did && <span class="mt-0.5 line-clamp-2 min-h-[3.4em] leading-[1.7] text-ink-950">{did}</span>}
+                <span class="mt-2 block text-right font-bold text-umber-dark group-hover:underline">事例を見る <span aria-hidden="true">→</span></span>
+              </span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</BaseLayout>
+
+<script>
+  // 絞り込み。選んだ条件はURLに残すので、事例ページから戻っても消えない
+  const root = document.querySelector<HTMLElement>("[data-cases]")!;
+  const rows = [...root.querySelectorAll<HTMLElement>("[data-row]")];
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>("button[data-measure]")];
+  const selects = [...root.querySelectorAll<HTMLSelectElement>("[data-key]")];
+  let measure = "";
+  const has = (row: HTMLElement, key: string, v: string) => !v || row.dataset[key]!.split("|").includes(v);
+  function apply() {
+    let n = 0;
+    rows.forEach((r) => {
+      const ok = has(r, "measure", measure) && selects.every((s) => has(r, s.dataset.key!, s.value));
+      r.hidden = !ok;
+      if (ok) n++;
+    });
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.measure === measure)));
+    root.querySelector("[data-count]")!.textContent = String(n);
+    root.querySelector<HTMLElement>("[data-empty]")!.hidden = n > 0;
+    const q = new URLSearchParams();
+    if (measure) q.set("measure", measure);
+    selects.forEach((s) => s.value && q.set(s.dataset.key!, s.value));
+    history.replaceState(null, "", q.size ? `?${q}` : location.pathname);
+  }
+  const q = new URLSearchParams(location.search);
+  if (buttons.some((b) => b.dataset.measure === q.get("measure"))) measure = q.get("measure")!;
+  selects.forEach((s) => {
+    const v = q.get(s.dataset.key!) || "";
+    s.value = [...s.options].some((o) => o.value === v) ? v : "";
+    s.addEventListener("change", apply);
+  });
+  // もう一度押すと、選択を外す
+  buttons.forEach((b) => b.addEventListener("click", () => { measure = measure === b.dataset.measure ? "" : b.dataset.measure!; apply(); }));
+  root.querySelector("[data-clear]")!.addEventListener("click", () => { measure = ""; selects.forEach((s) => (s.value = "")); apply(); });
+  apply();
+</script>

@@ -1,0 +1,62 @@
+---
+// 事例ページ（2026-12-29 運営者が見本の画像で決定）。データはNotionの事例DB（src/data/cases.ts が読み込む）
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import CaseLayout from "@/components/CaseLayout.astro";
+import CaseSource from "@/components/CaseSource.astro";
+import { CASES, type CaseStudy } from "@/data/cases";
+import { getLibraryItems, type LibraryItem } from "@/lib/library";
+
+export function getStaticPaths() {
+  return CASES.map((c) => ({ params: { slug: c.slug }, props: { c } }));
+}
+const { c } = Astro.props as { c: CaseStudy };
+
+// 関連する記事・資料：事例DBの「CTA記事」で選んだ記事を、選んだ順に3件まで出す（4件めからは出さない）。
+// 空（または、どれもサイトに出ていない）なら、同じ「施策」のものを3件まで自動で出す。重なる施策が多い順、同じなら新しい順。なければ枠ごと出さない
+const items = getLibraryItems();
+const picked = (c.ctaPostIds ?? [])
+  .map((id) => {
+    const item = items.find((i) => i.id === id);
+    if (!item) console.warn(`::warning::事例「${c.name}」のCTA記事に、サイトに出ていない記事があります：https://app.notion.com/p/${id.replaceAll("-", "")}`);
+    return item;
+  })
+  .filter((i): i is LibraryItem => !!i)
+  .slice(0, 3);
+const overlap = (measures: string[]) => measures.filter((m) => c.measures.includes(m)).length;
+const related = picked.length > 0
+  ? picked
+  : items
+      .filter((i) => overlap(i.measures) > 0)
+      .sort((a, b) => overlap(b.measures) - overlap(a.measures))
+      .slice(0, 3);
+---
+
+<BaseLayout title={`${c.title}（${c.name}） | MeerKitLab`} description={c.description || c.summary || `${c.name}の事例。取り組む前の課題、やったこと、成果の数字と、編集部の見解をまとめています。`}>
+  <Breadcrumb narrow items={[{ name: "トップ", href: "/" }, { name: "事例検索", href: "/cases" }, { name: c.name, href: `/cases/${c.slug}` }]} />
+  <article class="mx-auto max-w-[912px] px-5 pb-20 pt-7">
+    <CaseLayout c={c} />
+    <CaseSource c={c} />
+
+    {related.length > 0 && (
+      <section class="mt-12 rounded-2xl bg-umber-dark p-5 text-white sm:p-8" aria-labelledby="case-related">
+        <span class="inline-block rounded bg-bronze px-2.5 py-1 text-[0.8rem] font-bold text-black">次の一手</span>
+        <h2 id="case-related" class="mt-2 text-xl font-bold">関連する記事・資料</h2>
+        <ul class:list={["mt-6 grid gap-4", related.length === 3 ? "md:grid-cols-3" : related.length === 2 && "md:grid-cols-2"]}>
+          {related.map((r) => (
+            <li class="group relative flex flex-col rounded-xl border border-bronze bg-night/45 p-4 transition hover:border-gold">
+              <span class="text-xs font-bold text-gold">{r.kind === "post" ? "記事" : "無料資料"}</span>
+              <h3 class="card-title mb-3 mt-1.5 text-[0.95rem] font-bold leading-normal">{r.title}</h3>
+              <a href={r.href} aria-label={`${r.title}：${r.kind === "post" ? "記事を読む" : "資料を見る"}`} class="mt-auto text-sm text-gold after:absolute after:inset-0 after:rounded-xl group-hover:underline">{r.kind === "post" ? "記事を読む" : "資料を見る"} <span aria-hidden="true">→</span></a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <section class="mt-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-night px-6 py-6 sm:px-7">
+      <h2 class="card-title text-xl font-bold leading-normal text-white">業種や社員数の近い会社の事例も探せます</h2>
+      <a href="/cases" class="rounded-lg bg-bronze px-5 py-3 text-sm font-bold text-black hover:bg-gold">事例検索にもどる<span aria-hidden="true" class="ml-1.5">→</span></a>
+    </section>
+  </article>
+</BaseLayout>
